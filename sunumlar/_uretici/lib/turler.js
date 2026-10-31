@@ -213,7 +213,10 @@ TURLER.kavram = async (pres, k) => {
 TURLER["iki-kolon"] = async (pres, k) => {
   const s = pres.addSlide({ masterName: DUZEN.ICERIK });
   baslik(s, k.baslik);
-  const gap = 0.4, w = (OLCU.icW - gap) / 2, y = OLCU.icY + 0.15, h = 5.0;
+  const gap = 0.4, w = (OLCU.icW - gap) / 2, y = OLCU.icY + 0.15;
+  // alt satırı sarınca yer kaplar: kaç satır olduğunu ölçüp kartı ona göre kısalt
+  const altH = k.alt ? satirSay(k.alt, OLCU.icW, PT.ikincil) * satirYuk(PT.ikincil) + 0.14 : 0;
+  const h = 5.0 - altH - (k.link ? 0.42 : 0);
   // En kalabalık sütun karta sığana kadar puntoyu küçült (22 → 18)
   const yuk = (kol, p) => kol.maddeler.reduce((t, m) => t + satirSay(m, w - 1.26, p) * satirYuk(p) + 0.24, 0);
   let pk = 22;
@@ -226,8 +229,17 @@ TURLER["iki-kolon"] = async (pres, k) => {
     s.addText(kol.baslik, tb({ x: x + 0.45, y: y + 0.6, w: w - 0.9, h: 0.6, fontFace: B, fontSize: 24, bold: true, color: vurgu, valign: "middle" }));
     maddeSatirlari(s, kol.maddeler, x + 0.45, y + 1.5, w - 0.9, { punto: pk, bosluk: 0.24, isaret: vurgu });
   });
+  let altY = y + h + 0.12;
+  if (k.alt) {
+    s.addText(k.alt, tb({ x: OLCU.M, y: altY, w: OLCU.icW, h: altH, fontSize: PT.ikincil, bold: true, color: R.kirmiziKoyu }));
+    altY += altH;
+  }
+  if (k.link) {
+    const metin = k.link.metin || k.link.url.replace(/^https?:\/\//, "");
+    s.addText(`${metin} →`, tb({ x: OLCU.M, y: altY, w: OLCU.icW, h: 0.4, fontSize: PT.ikincil, bold: true, color: R.kirmizi, underline: { style: "sng" }, hyperlink: { url: k.link.url } }));
+  }
   kaynakSatiri(s, k.kaynak);
-  notlar(s, k);
+  notlar(s, k, k.link ? `(Link: ${k.link.url})` : undefined);
   return [s];
 };
 
@@ -255,7 +267,14 @@ TURLER.tablo = async (pres, k) => {
     margin: [0.1, 0.12, 0.1, 0.0], valign: "middle", rowH,
   });
   if (k.alt) {
-    const yAlt = OLCU.icY + 0.25 + (k.satirlar.length + 1) * rowH + 0.25;
+    // Gerçek tablo yüksekliği: rowH bir alt sınırdır; sarılan hücreler satırı büyütür.
+    const colW = genislikler.map((g) => g * OLCU.icW / toplam);
+    const satirH = (hucreler, pt) => Math.max(rowH, Math.max(
+      ...hucreler.map((h, c) => satirSay(String(h), colW[c], pt, c === 0 ? 0.56 : 0.48)),
+    ) * satirYuk(pt) + 0.2);
+    const tabloH = satirH(k.basliklar, PT.kucuk + 1)
+      + k.satirlar.reduce((t, satir) => t + satirH(satir, PT.ikincil), 0);
+    const yAlt = Math.min(OLCU.icAlt - 0.55, OLCU.icY + 0.25 + tabloH + 0.22);
     s.addText(k.alt, tb({ x: OLCU.M, y: yAlt, w: OLCU.icW, h: 0.6, fontSize: PT.ikincil, bold: true, color: R.kirmiziKoyu }));
   }
   kaynakSatiri(s, k.kaynak);
@@ -266,22 +285,36 @@ TURLER.tablo = async (pres, k) => {
 TURLER.kod = async (pres, k) => {
   const s = pres.addSlide({ masterName: DUZEN.ICERIK });
   baslik(s, k.baslik);
-  const kodPunto = k.punto || PT.kod;
-  const { parcalar, satirSayisi } = kodParcalari(k.kod, k.vurgu || [], k.yazitipi, kodPunto);
-  const kw = 7.6, ky = OLCU.icY + 0.1;
+  // Açıklama sütunu yoksa kod kartı tüm genişliği kullanır.
+  const aciklamaVar = Array.isArray(k.aciklama) && k.aciklama.length > 0;
+  const kw = aciklamaVar ? 7.6 : OLCU.icW, ky = OLCU.icY + 0.1;
+  // Eşaralıklı yazı tipinde satır sarması: karakter genişliği ≈ 0.62 em. Sığmazsa punto küçültülür.
+  const sarilmis = (pt) => {
+    const kar = Math.max(8, Math.floor((kw - 0.7) / (pt * 0.62 / 72)));
+    return String(k.kod).replace(/\s+$/, "").split("\n")
+      .reduce((t, satir) => t + Math.max(1, Math.ceil(satir.length / kar)), 0);
+  };
+  let kodPunto = k.punto || PT.kod;
+  const KH_MAKS = 5.1;
+  while (kodPunto > 11 && sarilmis(kodPunto) * pt2in(kodPunto) * 1.25 + 0.85 > KH_MAKS) kodPunto -= 1;
+  const { parcalar } = kodParcalari(k.kod, k.vurgu || [], k.yazitipi, kodPunto);
   const satirIn = pt2in(kodPunto) * 1.25;
-  const kh = Math.min(5.1, satirSayisi * satirIn + 0.85);
+  const kh = Math.min(KH_MAKS, sarilmis(kodPunto) * satirIn + 0.85);
   kart(s, OLCU.M, ky, kw, kh, { dolgu: R.kodZemin, kenar: R.kodZemin });
   s.addText((k.dil || "python").toLocaleUpperCase("tr-TR"), tb({ x: OLCU.M + 0.35, y: ky + 0.18, w: 2, h: 0.25, fontSize: 11, bold: true, color: R.kodYorum, charSpacing: 2 }));
   s.addText(parcalar, { x: OLCU.M + 0.35, y: ky + 0.55, w: kw - 0.7, h: kh - 0.7, margin: 0, valign: "top", isTextBox: true, lineSpacingMultiple: 1.1 });
   const ax = OLCU.M + kw + 0.45, aw = OLCU.W - OLCU.M - ax;
-  const aciklamalar = k.aciklama || [];
+  const aciklamalar = aciklamaVar ? k.aciklama : [];
   const adimH = Math.min(1.6, 5.0 / Math.max(1, aciklamalar.length));
   aciklamalar.forEach((a, i) => {
     const y = ky + i * adimH;
     rozet(s, i + 1, ax, y, { cap: 0.44, punto: 14 });
     s.addText(a, tb({ x: ax + 0.6, y: y + 0.02, w: aw - 0.6, h: adimH - 0.1, fontSize: PT.ikincil }));
   });
+  if (k.alt) {
+    const ay = Math.min(OLCU.icAlt - 0.6, ky + kh + 0.3);
+    s.addText(k.alt, tb({ x: OLCU.M, y: ay, w: aciklamaVar ? kw : OLCU.icW, h: 0.6, fontSize: PT.ikincil, bold: true, color: R.kirmiziKoyu }));
+  }
   kaynakSatiri(s, k.kaynak);
   notlar(s, k);
   return [s];
@@ -396,18 +429,30 @@ TURLER.kontrol = async (pres, k, ctx) => {
     const s = pres.addSlide({ masterName: DUZEN.ICERIK });
     const anket = k.dogru === undefined || k.dogru === null;
     baslik(s, k.baslik || (anket ? "Hızlı oylama" : "Kendini yokla"));
-    s.addText(k.soru, tb({ x: OLCU.M, y: OLCU.icY + 0.1, w: OLCU.icW, h: 1.1, fontFace: B, fontSize: 28, bold: true, objectName: "!!kontrol-soru" }));
-    const gap = 0.35, w = (OLCU.icW - gap) / 2, h = 1.25;
+    // Soru 2 satırdan uzunsa şıklar aşağı kayar ve gerekirse kısalır.
+    const soruY = OLCU.icY + 0.1;
+    const soruH = Math.max(1.1, satirSay(k.soru, OLCU.icW, 28, 0.56) * satirYuk(28) + 0.1);
+    s.addText(k.soru, tb({ x: OLCU.M, y: soruY, w: OLCU.icW, h: soruH, fontFace: B, fontSize: 28, bold: true, objectName: "!!kontrol-soru" }));
+    const gap = 0.35, w = (OLCU.icW - gap) / 2;
+    const y0 = Math.max(3.0, soruY + soruH + 0.25);
+    const satirSayisiSik = Math.ceil(k.secenekler.length / 2);
+    const hBos = (5.8 - y0 - (satirSayisiSik - 1) * 0.3) / satirSayisiSik;
+    // Şık yazısı kartına sığsın: gerekirse punto küçülür (20 → 14).
+    const sikW = w - 1.75;   // doğru şıkta tik ikonu da var
+    let sikPunto = 20;
+    const sikYuk = (pt) => Math.max(...k.secenekler.map((x) => satirSay(x, sikW, pt))) * satirYuk(pt) + 0.25;
+    while (sikPunto > 14 && sikYuk(sikPunto) > hBos) sikPunto -= 2;
+    const h = Math.max(0.95, Math.min(1.25, Math.max(hBos, 0), Math.max(sikYuk(sikPunto), 0.95)) || 1.25);
     for (let i = 0; i < k.secenekler.length; i++) {
       const sec = k.secenekler[i];
-      const x = OLCU.M + (i % 2) * (w + gap), y = 3.0 + Math.floor(i / 2) * (h + 0.3);
+      const x = OLCU.M + (i % 2) * (w + gap), y = y0 + Math.floor(i / 2) * (h + 0.3);
       const dogru = i === k.dogru;
       const dolgu = cevap && dogru ? R.notrKart : R.kart;
       const kenar = cevap && dogru ? R.kirmizi : R.cizgi;
       const renk = cevap ? (dogru ? R.metin : R.pasif) : R.metin;
       kart(s, x, y, w, h, { dolgu, kenar, kalinlik: cevap && dogru ? 2 : 0.75, ad: `!!kontrol-kart-${i}` });
       s.addText(harfler[i], tb({ x: x + 0.35, y, w: 0.5, h, fontFace: B, fontSize: 26, bold: true, color: cevap && !dogru ? R.pasif : R.kirmizi, valign: "middle", objectName: `!!kontrol-harf-${i}` }));
-      s.addText(sec, tb({ x: x + 0.95, y, w: w - (cevap && dogru ? 1.75 : 1.2), h, fontSize: 20, color: renk, valign: "middle", objectName: `!!kontrol-sec-${i}` }));
+      s.addText(sec, tb({ x: x + 0.95, y, w: w - (cevap && dogru ? 1.75 : 1.2), h, fontSize: sikPunto, color: renk, valign: "middle", objectName: `!!kontrol-sec-${i}` }));
       if (cevap && dogru) s.addImage({ data: await ikon("circle-check", R.kirmizi, 256, 2), x: x + w - 0.75, y: y + h / 2 - 0.25, w: 0.5, h: 0.5, objectName: "!!kontrol-tik" });
     }
     if (anket) {
@@ -462,15 +507,20 @@ TURLER.lab = async (pres, k) => {
 TURLER.sozluk = async (pres, k) => {
   const s = pres.addSlide({ masterName: DUZEN.ICERIK });
   baslik(s, k.baslik || "Bu haftanın sözlüğü");
-  const gap = 0.35, w = (OLCU.icW - gap) / 2, h = 1.48, y0 = OLCU.icY + 0.1;
+  const gap = 0.35, w = (OLCU.icW - gap) / 2, y0 = OLCU.icY + 0.1, bosluk = 0.2;
+  // Kart yüksekliği satır sayısına göre: 6 terim 3 satır, 7–8 terim 4 satır (taşma olmasın)
+  const satir = Math.ceil(k.terimler.length / 2);
+  const h = Math.min(1.48, (OLCU.icAlt - y0 - (satir - 1) * bosluk) / satir);
+  const dar = h < 1.3;
+  const ptTr = dar ? 19 : 22, ptEn = dar ? 14 : 16, ptTanim = dar ? 15 : PT.ikincil;
   k.terimler.forEach((t, i) => {
-    const x = OLCU.M + (i % 2) * (w + gap), y = y0 + Math.floor(i / 2) * (h + 0.2);
+    const x = OLCU.M + (i % 2) * (w + gap), y = y0 + Math.floor(i / 2) * (h + bosluk);
     kart(s, x, y, w, h);
     s.addText([
-      { text: t.tr, options: { bold: true, color: R.kirmizi, fontSize: 22 } },
-      { text: `   ${t.en}`, options: { italic: true, color: R.metinIkincil, fontSize: 16 } },
-    ], tb({ x: x + 0.35, y: y + 0.18, w: w - 0.7, h: 0.45, valign: "middle" }));
-    s.addText(t.tanim, tb({ x: x + 0.35, y: y + 0.7, w: w - 0.7, h: h - 0.78, fontSize: PT.ikincil }));
+      { text: t.tr, options: { bold: true, color: R.kirmizi, fontSize: ptTr } },
+      { text: `   ${t.en}`, options: { italic: true, color: R.metinIkincil, fontSize: ptEn } },
+    ], tb({ x: x + 0.35, y: y + (dar ? 0.1 : 0.18), w: w - 0.7, h: 0.42, valign: "middle" }));
+    s.addText(t.tanim, tb({ x: x + 0.35, y: y + (dar ? 0.52 : 0.7), w: w - 0.7, h: h - (dar ? 0.6 : 0.78), fontSize: ptTanim }));
   });
   notlar(s, k);
   return [s];
@@ -479,12 +529,21 @@ TURLER.sozluk = async (pres, k) => {
 TURLER.ozet = async (pres, k) => {
   const s = pres.addSlide({ masterName: DUZEN.ICERIK });
   baslik(s, k.baslik || "Bugün ne öğrendik?");
-  const n = k.maddeler.length, gap = 0.4, w = (OLCU.icW - (n - 1) * gap) / n, y0 = OLCU.icY + 0.15;
+  const n = k.maddeler.length, gap = 0.4, y0 = OLCU.icY + 0.15;
+  // 1–3 madde tek sıra; 4 madde 2×2; 5–6 madde 3 sütun × 2 sıra (dar sütunda metin taşmasın)
+  const sutun = n <= 3 ? n : (n === 4 ? 2 : 3), sira = Math.ceil(n / sutun);
+  const w = (OLCU.icW - (sutun - 1) * gap) / sutun;
+  const h = Math.min(4.3, (OLCU.icAlt - y0 - (sira - 1) * 0.3) / sira);
+  const noPt = sira > 1 ? 32 : 44, noH = sira > 1 ? 0.65 : 0.9;
+  const metinY = noH + (sira > 1 ? 0.3 : 0.55);
+  // Metin kart içine sığana kadar puntoyu küçült
+  let pt = 22;
+  while (pt > 14 && k.maddeler.some((m) => satirSay(m, w - 0.8, pt) * satirYuk(pt) > h - metinY - 0.3)) pt -= 1;
   k.maddeler.forEach((m, i) => {
-    const x = OLCU.M + i * (w + gap);
-    kart(s, x, y0, w, 4.3);
-    s.addText(String(i + 1).padStart(2, "0"), tb({ x: x + 0.4, y: y0 + 0.35, w: w - 0.8, h: 0.9, fontFace: B, fontSize: 44, bold: true, color: R.kirmizi }));
-    s.addText(m, tb({ x: x + 0.4, y: y0 + 1.45, w: w - 0.8, h: 3.0, fontSize: 22 }));
+    const x = OLCU.M + (i % sutun) * (w + gap), y = y0 + Math.floor(i / sutun) * (h + 0.3);
+    kart(s, x, y, w, h);
+    s.addText(String(i + 1).padStart(2, "0"), tb({ x: x + 0.4, y: y + (sira > 1 ? 0.22 : 0.35), w: w - 0.8, h: noH, fontFace: B, fontSize: noPt, bold: true, color: R.kirmizi }));
+    s.addText(m, tb({ x: x + 0.4, y: y + metinY, w: w - 0.8, h: h - metinY - 0.2, fontSize: pt }));
   });
   notlar(s, k);
   return [s];

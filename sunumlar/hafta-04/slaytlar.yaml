@@ -583,7 +583,8 @@ slaytlar:
         - "Düşünce adımları dallanır"
         - "Her dal değerlendirilir, zayıflar budanır"
         - "Bulmaca, planlama gibi arama işleri"
-    alt: "2026: Akıl yürüten modeller benzerini içeride yapar; bu yöntemler daha çok küçük modellerde ve doğrulamada işe yarar."
+    alt: "2026: Akıl yürüten modeller benzerini içeride yapar; bu yöntemler küçük modellerde ve doğrulamada işe yarar."
+    link: { url: "https://istem-muhendisligi-dersi.vercel.app/demo/4", metin: "Canlı deneme: istem-muhendisligi-dersi.vercel.app/demo/4" }
     kaynak: "Wang vd., Self-Consistency (arXiv 2203.11171) · Yao vd., Tree of Thoughts (arXiv 2305.10601)"
     not: |
       [83] Canlı: hafta-04/demo.ipynb, H4·54 bölümünün iki hücresi (SC 10 istek, ToT 5 istek). SC hücresinde iki soru var; 24.10.2026 ölçümünde ikisinde de beş yolun beşi aynı ve doğru çıktı. Böyle olursa: "Bu modelde oylamanın kazancı yok; akıl yürüten model birden çok yolu zaten içeride deniyor, biz beş kat ödüyoruz." Yollar ayrışır ve çoğunluk yanılırsa asıl dersi söyleyin: Oylama dalgalanmayı azaltır, sistematik hatayı düzeltmez. ToT hücresinde model kendi dallarını puanlıyor; budama olmadan ağacın nasıl büyüyeceğini sorun. H3'teki reasoning.effort bağı: Düşünmeyi artırmak da bir tür "daha çok yol". Öğrenciler SC'yi lab'ın isteğe bağlı hücresinde kendileri deneyecek.
@@ -762,9 +763,9 @@ slaytlar:
       - "Lab teslimi: hafta-04/ klasörüne lab.ipynb, prompts/v4.txt, sonuclar.md. Son tarih: Hafta 5 dersi."
       - "Kendi istem değişikliğinizi yazın (prompts/v5.txt) ve aynı 6 yorumla ölçün: iddianız doğrulandı mı?"
       - "Agent Breaker'da istediğiniz bir uygulamada 75+ puan: ekran görüntüsü ve saldırı türü (doğrudan / dolaylı)."
-      - "Hafta 5: Bilgisayarınızda model çalıştırmak."
+      - "Hafta 5 hazırlığı (zorunlu): Ollama kurun ve qwen3.5:2b modelini indirin. Makineniz zorlanırsa qwen3.5:0.8b."
     not: |
-      [175] İkinci madde uyarlanan saldırganın provası. Agent Breaker'da uygulama seçimi serbest.
+      [175] Son maddeyi vurgulayın: Hafta 5'te ders ağında GB indirmeyeceğiz, kurulum evde yapılacak. ollama.com/download, sonra `ollama pull qwen3.5:2b` (2,7 GB). Kuramayan ya da makinesi yetmeyen derse gelmeden haber versin; Ollama cloud / Colab yedeği var.
 
   - id: kaynaklar
     tur: kaynak

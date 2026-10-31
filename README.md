@@ -382,15 +382,29 @@ Zorunlu hücreler ~37 istek; isteğe bağlı hücrelerle ~60 (günlük ücretsiz
 
 ### Hafta 5 — Bilgisayarınızda model çalıştırmak
 
-**Bu hafta ne öğreneceksiniz?** İnternete veri göndermeden kendi bilgisayarınızda model çalıştırmayı deneyeceksiniz. **Ollama** (komut satırı arayüzü) ile uygulamalı çalışacak, **LM Studio** (görsel arayüz) ile de alternatif bir deneyim edineceksiniz; böylece maliyet ve gizlilik avantajlarını bizzat gözlemleyeceksiniz.
+**Bu hafta ne öğreneceksiniz?** Üç haftadır bir sağlayıcıya gönderdiğiniz yorum puanlayıcıyı kendi bilgisayarınızda çalıştıracak, nicemlemeyi ve bellek hesabını öğrenecek, yerel ile bulutu **ölçerek** karşılaştıracaksınız. Haftanın asıl dersi şu: "yerel araç kullanmak" ile "verinin yerelde kalması" aynı şey değildir.
 
-- **Ollama (birincil yerel araç):** Kurulum, model indirme ve terminal veya API ile çağrı yapma adımları ele alınacaktır. Script ve otomasyon için en pratik yerel araçtır.
-- **LM Studio (alternatif GUI):** Kurulum ve sohbet arayüzü tanıtılacaktır; isteğe bağlı olarak yerel sunucu (OpenAI uyumlu endpoint) kurulabilir. Keşif ve görsel arayüz ile deneme için uygundur.
-- Yerel model ile bulut (OpenRouter) karşılaştırması: gizlilik, maliyet, hız ve kalite arasındaki ödünleşimler incelenecektir.
-- Nicemleme (quantization): modeli küçültüp daha düşük donanım gereksinimli bilgisayarlarda çalıştırma fikri **kavramsal** düzeyde tanıtılacaktır.
-- Token ve bağlam penceresi limitini yerelde gözlemlemek, Hafta 6'ya köprü oluşturacaktır.
+- **Yerel model nedir?** Ağırlık dosyası sizin diskinizde durur, hesap sizin işlemcinizde yapılır, istek ağa çıkmaz. Model bir hizmet değil, bir dosyadır: indirildikten sonra hesap da anahtar da internet de gerekmez.
+- **Ollama:** `pull`, `run`, `list`, `ps`, `show`. Yerelde OpenAI uyumlu bir sunucu açar; H3'teki kodun yalnızca `base_url` satırı değişir. **LM Studio** aynı işin görsel arayüzüdür (`lms` ile terminalden de kullanılır).
+- **Ollama artık yalnızca yerel değil (2026):** `:cloud` sonekli modeller Ollama'nın sunucularında çalışır — aynı komut, aynı API, ama hesap, kredi ve **internete çıkan veri**. Mahremiyet kararını aracın adı değil, modelin soneki verir.
+- **Nicemleme:** Ağırlıkları daha az bitle saklamak. Aynı modelde bf16 → q8_0 → q4_K_M, 4,6 → 2,7 → 1,9 GB (qwen3.5:2b, ollama.com, 27.10.2026). Bedeli küçük bir doğruluk kaybıdır; genellikle uzun akıl yürütmede, nadir dillerde ve kesin biçim gerektiren çıktılarda görünür.
+- **Bellek hesabı:** `parametre × bit ÷ 8` ağırlığı verir; çalışma payı ve bağlam (KV) için ≈1,2 ile çarpın, RAM'den işletim sistemi payını düşün. Hesabı [V5.1 sayfası](https://istem-muhendisligi-dersi.vercel.app/h05/donanim) canlı yapar.
+- **Beş ölçüt:** Doğruluk, hız, maliyet, gizlilik, kesinti. Hiçbir sütun her satırda kazanmaz; gizlilik bir ölçüt değil, çoğu zaman bir **sınırdır** ve hangi çözümlerin mümkün olduğunu baştan belirler.
+- **Türkçe ve küçük model:** TR-MMLU (6.200 soru, 62 bölüm, 39 model) iki şey gösteriyor: tokenleştirme başarıyı belirliyor (H2'deki "Türkçe 1,5–2 kat token" bulgusuyla aynı kök) ve aynı modelde istem değişikliği doğruluğu belirgin biçimde oynatıyor (gemma2:9b dört istemde %55–63). Model küçüldükçe isteme duyarlılık artar.
 
-**Zorunlu:** Ollama'da bir model kurup aynı istemle kısa bir görev testi yapmak; ardından "OpenRouter ve Ollama" arasındaki gözlemlerinizi kısa bir not olarak yazmak. LM Studio'yu da kurup denemeniz önerilir ancak derinlemesine incelemeniz beklenmez.
+**Zorunlu:** Lab teslimi; V5.1 ile makinenize sığacak en büyük modeli **tahmin edip** sonra indirip **ölçmek**; yarım sayfa "Hangi iş yerelde, hangi iş bulutta?" notu.
+
+**Kurulum Hafta 4'ün ödeviydi:** [ollama.com/download](https://ollama.com/download), ardından `ollama pull qwen3.5:2b` (1,9 GB). Makineniz zorlanıyorsa `qwen3.5:0.8b`.
+
+Lab bu hafta **Colab'da değil, kendi bilgisayarınızda** çalışır (dersin tek istisnası; modeli sizin makineniz çalıştıracak): [hafta-05/lab.ipynb](hafta-05/lab.ipynb) ([indir](https://istem-muhendisligi-dersi.vercel.app/lab/5)). Kuramayanlar için iki yedek yol not defterinde yazılı: Ollama cloud anahtarı ya da Colab'a Ollama kurmak — ölçümü herkes yapar.
+
+Lab H3/H4'teki düzeneği taşır: **aynı 6 etiketli yorum, aynı ölçüt**, bu kez yerel modelde; üstüne iki yeni sütun gelir (süre ve token/s). Aynı ölçüm ikinci kez çalıştırılır: iki sonuç arasındaki fark sizin **gürültü tabanınız**dır ve bundan küçük farklara "iyileşme" denmez. Sonra strict JSON şeması yerelde ve Ollama cloud'da denenir (yerelde çalışır, bulutta desteklenmez — H3'teki dersin birebir tekrarı). Son adım karşılaştırma: H4'ün bulut tablosu ile yerel tablo yan yana, ardından iki cümlelik gerekçeli karar. Yerel istek ücretsiz ve sınırsızdır; H4'teki günlük 50 isteğin tersine ölçümü istediğiniz kadar tekrarlarsınız.
+
+`lab.ipynb` ve `sonuclar.md` (tarih, **makine özellikleri**, model ve nicemleme etiketiyle) GitHub reponuzda `hafta-05/` klasörüne konur. Hız sayınız modelin değil, sizin donanımınızın sayısıdır — bu yüzden makine bilgisi zorunlu.
+
+**Bu haftanın sayfası:** [Bilgisayarım hangi modeli kaldırır?](https://istem-muhendisligi-dersi.vercel.app/h05/donanim)
+
+**Ders videoları:** M5.1 Nicemleme · M5.2 Verinin yolculuğu.
 
 ---
 

@@ -1,0 +1,574 @@
+# HAFTA 5 — Bilgisayarınızda model çalıştırmak
+# Durum: TASLAK (27.10.2026). Akış: YOL-HARITASI.md §5 "Hafta 5 planı" (27.10.2026 hoca kararları).
+# Kaynaklar 27.10.2026'da kontrol edildi: ollama.com (v0.40.x, :cloud modelleri, model boyutları),
+# lmstudio.ai, TR-MMLU (arXiv 2508.13044), Hugging Face GGUF/nicemleme belgeleri.
+# Model boyutları interaktif/src/veri/h05-modeller.json ile AYNI (tek kaynak; her dönem tazelenir).
+# Notlardaki [dk] işaretleri dersin başından itibaren yaklaşık zamanı gösterir.
+
+deste:
+  ad: hafta-05
+  hafta: 5
+  katman: 0
+  baslik: "Hafta 5 · Bilgisayarınızda model çalıştırmak"
+  yazar: "Asım Sinan Yüksel"
+
+slaytlar:
+
+  # ───────────────────────── AÇILIŞ (10 dk) ─────────────────────────
+
+  - id: kapak
+    tur: kapak
+    bolum: Açılış
+    ust: "Hafta 5"
+    baslik: "Bilgisayarınızda model çalıştırmak"
+    alt: "Yerel modeller, nicemleme ve verinin yolu"
+    yazar: "Asım Sinan Yüksel · Bahar 2027"
+    not: |
+      [0] Bilgisayarlar açık olsun. Bu hafta lab Colab'da değil: Herkes kendi makinesinde çalışacak. Kurulum geçen haftanın ödeviydi; şimdi kimde çalışmıyor diye sorun ve yedek plana (Ollama cloud / Colab) yönlendirin.
+
+  - id: gecen-hafta
+    tur: ifade
+    etiket: "Geçen haftadan"
+    metin: "Ölçemediğiniz istemi iyileştiremezsiniz."
+    alt: "Sınıfın H4 tabloları: hangi istem kazandı, bağıran istem neden düşük çıktı, kaç saldırı geçti. Bugün aynı ölçüm düzeneğini başka bir makineye taşıyoruz."
+    not: |
+      [1] 3–4 sonuclar.md'den okuyun. En öğretici bulgu genellikle bağıran istem: duyguyu doğru bulup etiketi yanlış yazdığı için tabloda düşük. Bugün aynı 6 yorum, aynı ölçüt, farklı makine.
+
+  - id: bugunun-sorusu
+    tur: ifade
+    etiket: "Bugünün sorusu"
+    metin: "Aynı yorum puanlayıcıyı internete hiç çıkmadan, kendi bilgisayarınızda çalıştırsanız ne kaybeder, ne kazanırsınız?"
+    alt: "Üç haftadır kodunuz bir sağlayıcıya gidiyor. Bugün o kodun tek satırını değiştireceğiz."
+    not: |
+      [2] El kaldırtın: Kim daha doğru olur der? Kim daha hızlı der? Tahminleri tahtaya yazın; kapanışta sınıfın gerçek sayılarıyla karşılaştıracağız.
+
+  - id: canli-deneme
+    tur: ifade
+    etiket: "Canlı deneme"
+    metin: "H3'teki kodun tek satırını değiştirelim: base_url."
+    alt: "Aynı kütüphane, aynı fonksiyon, aynı istem, aynı yorum. Değişen tek şey isteğin gittiği adres."
+    link: { url: "https://istem-muhendisligi-dersi.vercel.app/demo/5", metin: "istem-muhendisligi-dersi.vercel.app/demo/5" }
+    not: |
+      [4] demo.ipynb, H5·1 hücresi. Çalıştırın, cevabı gösterin. Sonra Wi-Fi'yi kapatıp yeniden çalıştırın: Hâlâ cevap geliyor. Bu, dersin en ikna edici 20 saniyesi; ders öncesi mutlaka deneyin.
+
+  - id: neredeyiz
+    tur: video
+    baslik: "Neredeyiz?"
+    dosya: ../../animasyonlar/render/h01-m1.3k-dort-katman-kisa.mp4
+    kapak: ../../animasyonlar/render/h01-m1.3k-dort-katman-kisa-kapak.png
+    ipucu: "İstem katmanını bitirdik. Bu hafta modelin altına iniyoruz: Model nerede çalışıyor, ne kadar yer kaplıyor?"
+    not: |
+      [5] Kısa geçin. Mesaj: Üç haftadır modeli bir kutu gibi kullandık; bugün o kutuyu kendi bilgisayarımıza kuruyoruz.
+
+  - id: hedefler
+    tur: liste
+    numarali: true
+    baslik: "Bu hafta neler öğreneceğiz?"
+    maddeler:
+      - "Yerel bir modeli kurup OpenAI uyumlu API ile çağırmak"
+      - "Nicemlemeyi açıklamak ve bir modelin kendi makinenize sığıp sığmayacağını hesaplamak"
+      - "Yerel ile bulutu ölçerek karşılaştırmak: doğruluk, hız, şema uyumu, maliyet, gizlilik"
+      - "“Yerel = gizli” denkleminin neden her zaman doğru olmadığını açıklamak"
+    not: |
+      [6] Dördüncü hedefi vurgulayın: Bugünün en kalıcı dersi bu ve aracın adına değil, verinin yoluna bakmayı öğretiyor.
+
+  - id: bugunun-plani
+    tur: tablo
+    baslik: "Bugünün planı"
+    basliklar: ["Bölüm", "Süre", "Ne yapacağız?"]
+    genislikler: [3.8, 1.4, 6.9]
+    satirlar:
+      - ["1 · Yerelde çalıştırmak", "20 dk", "Ollama, komutlar, tek satır fark, LM Studio"]
+      - ["2 · Nicemleme ve bellek", "20 dk", "Ağırlıklar, bit genişliği, bellek hesabı"]
+      - ["3 · Yerel mi, bulut mu?", "20 dk", "Veri nereye gidiyor, maliyet, hız, kalite"]
+      - ["4 · Türkçe ve küçük model", "10 dk", "TR-MMLU: tokenleştirme ve istem duyarlılığı"]
+      - ["Mola + Lab", "70 dk", "Yorum puanlayıcınızı kendi makinenizde ölçün"]
+      - ["Kapanış", "10 dk", "Sınıf tablosu, özet, ödev"]
+    not: |
+      [7] Lab bu hafta Colab'da değil. Kuramayanlar için yedek planı burada bir cümleyle duyurun.
+
+  # ───────────────────── BÖLÜM 1 · YERELDE ÇALIŞTIRMAK (20 dk) ─────────────────────
+
+  - id: bolum-1
+    tur: bolum
+    bolum: "1 · Yerelde çalıştırmak"
+    no: "Bölüm 1"
+    baslik: "Yerelde çalıştırmak"
+    alt: "Model dosyası, çalıştırıcı ve API"
+
+  - id: ne-demek
+    tur: kavram
+    baslik: "“Yerel model” ne demek?"
+    tanim: "Modelin ağırlık dosyası sizin diskinizde durur, hesaplama sizin işlemcinizde ya da ekran kartınızda yapılır; istek ağa çıkmaz."
+    ornek: "2 GB'lık bir dosya + onu çalıştıran bir program. Dosya indirildikten sonra internet gerekmez."
+    benzetme: "MP3 ile radyo farkı: Şarkı diskinizdeyse uçakta da dinlersiniz; radyo yayına bağlıdır."
+    not: |
+      [10] Vurgulayın: Model bir hizmet değil, bir dosya. Bu, haftanın zihinsel kaymasıdır. API anahtarı yok, hesap yok, sınır yok.
+
+  - id: ollama
+    tur: kavram
+    baslik: "Ollama"
+    tanim: "Model dosyalarını indiren, çalıştıran ve yerelde bir HTTP sunucusu açan araç. Sunucu OpenAI API biçimiyle uyumludur."
+    ornek: "ollama pull qwen3.5:2b → ollama run qwen3.5:2b → localhost:11434"
+    benzetme: "Paket yöneticisi + sunucu: “apt install” ile “systemctl start” aynı programda."
+    kaynak: "ollama.com · sürüm 0.40.x (kontrol: 27.10.2026)"
+    not: |
+      [12] Kurulum ödevdi. Tek cümleyle geçin: ollama.com/download, üç işletim sistemi. Windows'ta antivirüs uyarısı çıkabilir.
+
+  - id: komutlar
+    tur: kod
+    baslik: "Bilmeniz gereken beş komut"
+    dil: bash
+    yazitipi: Consolas
+    punto: 18
+    kod: |
+      ollama pull qwen3.5:2b   # indir (1,9 GB)
+      ollama run  qwen3.5:2b   # terminalden sohbet et
+      ollama list              # inen modeller, dosya boyutu
+      ollama ps                # bellekteki model ve yeri
+      ollama show qwen3.5:2b   # bağlam, nicemleme etiketi
+    alt: "ps çıktısındaki boyut, dosya boyutundan büyüktür: Aradaki fark çalışma payı ve bağlam belleğidir."
+    not: |
+      [14] Projeksiyonda canlı çalıştırın. `ollama ps` çıktısındaki farkı tahtaya yazın; Bölüm 2'deki ×1,2 çarpanının somut karşılığı bu.
+
+  - id: tek-satir
+    tur: iki-kolon
+    baslik: "Tek satır fark"
+    sol:
+      baslik: "H3 ve H4 (bulut)"
+      maddeler:
+        - "base_url = openrouter.ai/api/v1"
+        - "api_key = gerçek anahtar"
+        - "model = nemotron-3.5-super-vl:free"
+    sag:
+      baslik: "Bu hafta (yerel)"
+      maddeler:
+        - "base_url = localhost:11434/v1/"
+        - "api_key = \"ollama\" (yok sayılır)"
+        - "model = qwen3.5:2b"
+    alt: "Kütüphane aynı, fonksiyon aynı, istem aynı. Bu uyumluluk kasıtlı: Kod taşınabilir olsun diye."
+    not: |
+      [16] Burada demoyu ikinci kez göstermeyin; açılışta gösterildi. Mesaj: Öğrendiğiniz şey bir sağlayıcıya bağlı değil.
+
+  - id: ollama-ne-degil
+    tur: iki-kolon
+    baslik: "Ollama ne değildir?"
+    sol:
+      baslik: "Sanılan"
+      maddeler:
+        - "“Ollama demek yerel demek.”"
+        - "“Yerel model hep ücretsizdir.”"
+        - "“Yerel çalıştırmak her zaman daha hızlıdır.”"
+    sag:
+      baslik: "Gerçek"
+      maddeler:
+        - ":cloud modelleri Ollama'nın sunucusunda çalışır"
+        - "Bulut modelleri kredi ister"
+        - "Hız makinenize bağlı; CPU'da çok yavaş olabilir"
+    alt: "Bölüm 3'te buna döneceğiz: Aracın adı değil, verinin yolu belirler."
+    not: |
+      [18] Bu slayt dersin omurgası. 2026'da Ollama artık yalnızca yerel bir araç değil; `gemma4:cloud` gibi model adları aynı komutla çalışır ama veri internete çıkar. Öğrenci bunu bilmezse yanlış bir güven duyar.
+
+  - id: lm-studio
+    tur: kavram
+    baslik: "LM Studio"
+    tanim: "Aynı işin görsel arayüzü: model aramak, indirmek, sohbet etmek ve OpenAI uyumlu bir sunucu açmak için masaüstü uygulaması."
+    ornek: "Model kütüphanesinde nicemleme seçenekleri yan yana listelenir; makinenize sığıp sığmadığını uygulama söyler. `lms` komutuyla terminalden de kullanılır."
+    benzetme: "Ollama terminal, LM Studio arayüz. İkisi de aynı GGUF dosyalarını çalıştırır."
+    kaynak: "lmstudio.ai (kontrol: 27.10.2026)"
+    not: |
+      [19] 5 dakika, projeksiyonda açın ve kapatın. Lab Ollama ile yürüyecek; LM Studio'yu tercih eden öğrenci sunucusunu açıp aynı base_url'i kullanabilir (port 1234). Mesaj: Araç seçimi ders konusu değil, kavram aynı.
+
+  - id: kontrol-yerel
+    tur: kontrol
+    cevap_slayti: true
+    soru: "“ollama run gemma4:cloud” komutunu çalıştırdınız. Yazdığınız istem nereye gidiyor?"
+    secenekler:
+      - "Bilgisayarınızda kalıyor, çünkü komut Ollama"
+      - "Ollama'nın sunucularına gidiyor"
+      - "OpenAI'a gidiyor"
+      - "Hiçbir yere, model indirilmediği için hata verir"
+    dogru: 1
+    aciklama: "“:cloud” soneki modeli Ollama'nın sunucusunda çalıştırır. Komut, kütüphane ve API aynı; veri yolu farklı. Aracın adına değil, modelin adına ve adrese bakın."
+    not: |
+      [20] 30 saniye. Yanlış cevap verenler çoğunluktaysa bu iyi: Slayt tam da bu yanılgı için var.
+
+  # ───────────────────── BÖLÜM 2 · NİCEMLEME VE BELLEK (20 dk) ─────────────────────
+
+  - id: bolum-2
+    tur: bolum
+    bolum: "2 · Nicemleme ve bellek"
+    no: "Bölüm 2"
+    baslik: "Nicemleme ve bellek"
+    alt: "2 milyar sayı bilgisayarınıza nasıl sığıyor?"
+
+  - id: agirlik-nedir
+    tur: ifade
+    etiket: "Hatırlatma"
+    metin: "Model dediğimiz şey, eğitimden çıkmış milyarlarca sayıdır."
+    alt: "qwen3.5:2b ≈ 2 milyar ağırlık. Her ağırlık bir ondalık sayı; soru, her birini kaç bitle saklayacağınız."
+    not: |
+      [22] Hafta 2'deki transformer gezginine bağlayın: Orada gördükleri matrislerin içindeki sayılar bunlar.
+
+  - id: m5-1
+    tur: video
+    baslik: "Nicemleme"
+    dosya: ../../animasyonlar/render/h05-m5.1-nicemleme.mp4
+    kapak: ../../animasyonlar/render/h05-m5.1-nicemleme-kapak.png
+    ipucu: "Aynı ağırlıklar, daha az bit: sayılar kabalaşır, dosya küçülür."
+    not: |
+      [24] Videodan sonra sorun: "Hangi bilgi kayboldu?" Cevap: Ondalığın sonundaki basamaklar. Model hâlâ aynı modeldir; sayıları biraz daha kaba tutulmuştur.
+
+  - id: nicemleme
+    tur: kavram
+    baslik: "Nicemleme"
+    tanim: "Her ağırlığı daha az bitle saklamak: 16 bit yerine 8, hatta 4 bit. Sayılar en yakın ızgara noktasına yuvarlanır."
+    ornek: "bf16 (16 bit) → q8_0 (8 bit) → q4_K_M (≈4,5 bit). q4_K_M bugün en yaygın denge; qat ise nicemlemeye hazır eğitilmiş sürüm."
+    benzetme: "JPEG kalitesi: %100 ile %70 arasındaki farkı çoğu fotoğrafta göremezsiniz, dosya yarıya iner."
+    not: |
+      [26] q4_K_M'deki K karışık (mixed) demektir: Bazı katmanlar daha yüksek bitte tutulur. Ayrıntıya girmeyin; bilmeleri gereken, etiketlerin bir kalite–boyut dengesi anlattığı.
+
+  - id: boyut-tablosu
+    tur: tablo
+    baslik: "Aynı model, üç nicemleme"
+    basliklar: ["Nicemleme", "Bit", "Dosya boyutu", "Ne zaman?"]
+    genislikler: [2.6, 1.2, 2.6, 5.7]
+    satirlar:
+      - ["bf16", "16", "4,6 GB", "Kalite ölçütü; ince ayar ve karşılaştırma"]
+      - ["q8_0", "8", "2,7 GB", "Kalite kaybı neredeyse görünmez, bellek yarıya iner"]
+      - ["q4_K_M", "≈4,5", "1,9 GB", "Varsayılan tercih: dizüstüde rahat çalışır"]
+    alt: "qwen3.5:2b · ollama.com, 27.10.2026. Sayılar her dönem değişir; dersten önce tazelenir."
+    not: |
+      [28] Tabloyu okuyun ve sorun: "4,6'dan 1,9'a inerken ne kaybettik?" Dürüst cevap: Küçük bir doğruluk kaybı — çoğu işte fark edilmeyecek kadar, ama ölçmeden bilemezsiniz. Lab'ın isteğe bağlı adımı tam bunu ölçüyor.
+
+  - id: bellek-hesabi
+    tur: kod
+    baslik: "Bellek hesabı"
+    dil: hesap
+    yazitipi: Consolas
+    punto: 19
+    kod: |
+      ağırlık (GB) = parametre sayısı × bit ÷ 8 ÷ 1e9
+
+      qwen3.5:2b · q4_K_M :  2e9 × 4.5 ÷ 8  ≈  1,1 GB   (dosya 1,9 GB)
+      toplam bellek       =  ağırlık × 1,2     ← çalışma payı + bağlam
+      kullanılabilir      =  RAM − işletim sistemi payı
+    alt: "Kaba bir hesap, kesin değil: Bağlam uzadıkça KV payı büyür ve çarpan artar."
+    not: |
+      [30] Dosya boyutunun hesaptan büyük olması normal: Gömme ve çıktı katmanları daha yüksek bitte tutulur, sözlük tablosu da yer kaplar. Hesabın amacı kesinlik değil, "sığar mı" sorusuna saniyeler içinde cevap verebilmek.
+
+  - id: v5-1
+    tur: interaktif
+    baslik: "Canlı: Bilgisayarım hangi modeli kaldırır?"
+    url: "https://istem-muhendisligi-dersi.vercel.app/h05/donanim"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/h05/donanim"
+    adimlar:
+      - "Belleğinizi ve işletim sistemi payını girin."
+      - "Listede hangi modeller rahat, hangileri sınırda, hangileri sığmaz?"
+      - "Nicemlemeyi değiştirin: q4_K_M ile bf16 arasındaki fark ne kadar?"
+    sure: "4 dakika · herkes kendi makinesi için"
+    not: |
+      [32] Öğrenciler kendi RAM'lerini girsin; 8 GB'lı makinelerin ne kadar kısıtlı olduğunu görmeleri önemli. Ödevde bu tahmini ölçerek sınayacaklar. Apple Silicon'da bellek birleşik olduğu için RAM alanına toplam belleği girerler.
+
+  - id: kalite-kaybi
+    tur: ifade
+    etiket: "Dürüst olalım"
+    metin: "Nicemlemenin bedeli vardır; nerede ortaya çıkacağını önceden bilemezsiniz."
+    alt: "Kayıp genellikle uzun akıl yürütmede, nadir dillerde ve kesin biçim gerektiren çıktılarda görünür. Sohbette fark etmeyebilirsiniz; JSON üretirken fark edersiniz."
+    not: |
+      [34] Türkçe burada riskli taraf: Bölüm 4'te buna döneceğiz. Lab'ın isteğe bağlı adımı q4 ile q8'i aynı 6 yorumla karşılaştırıyor — ve 6 örnekle sonuç çıkmayacağını da söyleyecek.
+
+  - id: kontrol-bellek
+    tur: kontrol
+    cevap_slayti: true
+    soru: "16 GB RAM'li bir dizüstü bilgisayarda, 3 GB işletim sistemine ayrılmışsa, 9 milyar parametreli bir model q4_K_M ile çalışır mı?"
+    secenekler:
+      - "Hayır, 9 milyar parametre 16 GB'a sığmaz"
+      - "Evet: ≈5 GB ağırlık, çalışma payıyla ≈6 GB"
+      - "Sadece ekran kartı varsa"
+      - "Hesaplanamaz, modele bağlı"
+    dogru: 1
+    aciklama: "9e9 × 4,5 ÷ 8 ≈ 5,1 GB; ×1,2 ≈ 6,1 GB. Kalan 13 GB içinde rahat. Parametre sayısı değil, parametre × bit belirler."
+    not: |
+      [36] 45 saniye. Yanlış cevapların çoğu A olur: "9 milyar" sayısı büyük göründüğü için. Hesabı tahtada bir kez daha yapın.
+
+  # ───────────────────── BÖLÜM 3 · YEREL Mİ, BULUT MU? (20 dk) ─────────────────────
+
+  - id: bolum-3
+    tur: bolum
+    bolum: "3 · Yerel mi, bulut mu?"
+    no: "Bölüm 3"
+    baslik: "Yerel mi, bulut mu?"
+    alt: "Doğruluk tek ölçüt değil"
+
+  - id: m5-2
+    tur: video
+    baslik: "Verinin yolculuğu"
+    dosya: ../../animasyonlar/render/h05-m5.2-veri-yolu.mp4
+    kapak: ../../animasyonlar/render/h05-m5.2-veri-yolu-kapak.png
+    ipucu: "Aynı komut, altı harf fark, bambaşka bir veri yolu."
+    not: |
+      [39] Video bittiğinde durdurun ve son kareyi okutun. Bu cümle sınavda çıkabilir.
+
+  - id: ollama-cloud
+    tur: iki-kolon
+    baslik: "Ollama cloud ikilemi"
+    sol:
+      baslik: "ollama run gemma4"
+      maddeler:
+        - "Model diskinizde"
+        - "İstek localhost'a gider"
+        - "İnternet gerekmez, sınır yok"
+        - "Ücret yok; donanım sabit maliyet"
+    sag:
+      baslik: "ollama run gemma4:cloud"
+      maddeler:
+        - "Model Ollama'nın sunucusunda"
+        - "İstek internete çıkar"
+        - "Hesap ve kredi gerekir"
+        - "Yapılandırılmış çıktı desteklenmiyor"
+    alt: "Aynı program, aynı komut, aynı API. Mahremiyet kararını komutun adı değil, modelin soneki veriyor."
+    kaynak: "ollama.com/cloud (kontrol: 27.10.2026)"
+    not: |
+      [41] Son madde lab'da ölçülecek: Aynı strict şema yerelde çalışıyor, bulutta hata veriyor. H3'teki dersin birebir tekrarı — "her sağlayıcı aynı alanı desteklemez".
+
+  - id: karsilastirma
+    tur: tablo
+    baslik: "Beş ölçüt"
+    basliklar: ["Ölçüt", "Yerel", "Bulut"]
+    genislikler: [3.0, 4.4, 4.5]
+    satirlar:
+      - ["Doğruluk", "Küçük model, genelde daha düşük", "Büyük model, genelde daha yüksek"]
+      - ["Hız", "Makinenize bağlı; ısınma süresi var", "Sağlayıcının yüküne bağlı; ağ gecikmesi var"]
+      - ["Maliyet", "Donanım sabit; token başına 0", "Token başına ücret; ücretsiz katmanda günlük sınır"]
+      - ["Gizlilik", "Veri bilgisayardan çıkmaz", "Veri sağlayıcıya gider"]
+      - ["Kesinti", "İnternet yokken de çalışır", "Sağlayıcı düşerse durur"]
+    alt: "Hiçbir sütun her satırda kazanmıyor. Karar işe göre verilir; lab'da bu tabloyu kendi sayılarınızla dolduracaksınız."
+    not: |
+      [43] Sınıfa sorun: "Hangi satır sizin için en ağır basar?" Cevaplar genellikle bölünür ve bu iyi; doğru cevap işe bağlı. Gizlilik satırının ağır bastığı işler bir sonraki slaytta.
+
+  - id: kurum-verisi
+    tur: ifade
+    etiket: "Pratik sonuç"
+    metin: "Bazı veriler kurumun dışına çıkamaz; o zaman soru “hangi model daha iyi” değil, “hangi model burada çalışabilir” olur."
+    alt: "Hasta kaydı, öğrenci notu, müşteri sözleşmesi, henüz açıklanmamış finansal veri. KVKK ve kurum politikaları bu kararı sizin yerinize verir."
+    not: |
+      [45] Hukuki tavsiye vermeyin; KVKK'yı Hafta 12'de ele alacağız. Buradaki mesaj mühendislik kararı: Kısıt önce gelir, model seçimi sonra. 2 GB'lık bir model, kullanılamayan bir GPT'den iyidir.
+
+  - id: kontrol-secim
+    tur: kontrol
+    cevap_slayti: true
+    soru: "Bir hastanede, hasta notlarını özetleyen bir araç yazıyorsunuz. Yerel küçük model bulut modelinden belirgin biçimde daha az doğru. Ne yaparsınız?"
+    secenekler:
+      - "Bulut modelini kullanırım, doğruluk önce gelir"
+      - "Kısıtı kabul edip yerelde kalırım ve doğruluğu istemle, şemayla, insan onayıyla telafi ederim"
+      - "Veriyi anonimleştirip buluta gönderirim, başka yolu yok"
+      - "Projeyi yapılamaz diye bildiririm"
+    dogru: 1
+    aciklama: "Gizlilik kısıtı bir ölçüt değil, bir sınırdır: Önce hangi çözümlerin mümkün olduğunu belirler. C bazen geçerli bir yoldur ama anonimleştirme kolay değildir ve tek başına bir karar olamaz."
+    not: |
+      [47] 45 saniye. C'yi savunan çıkarsa tartıştırın: Serbest metinden kimlik çıkarmak ne kadar güvenilir? Bu, Hafta 12'ye iyi bir köprü.
+
+  # ───────────────── BÖLÜM 4 · TÜRKÇE VE KÜÇÜK MODEL (10 dk) ─────────────────
+
+  - id: bolum-4
+    tur: bolum
+    bolum: "4 · Türkçe ve küçük model"
+    no: "Bölüm 4"
+    baslik: "Türkçe ve küçük model"
+    alt: "Küçülme Türkçede neden daha çok acıtır?"
+
+  - id: tr-mmlu
+    tur: sayilar
+    baslik: "TR-MMLU: Türkçe ölçüm"
+    ogeler:
+      - { sayi: "6.200", ad: "soru", aciklama: "62 bölüm; Türk eğitim sisteminden" }
+      - { sayi: "39", ad: "model", aciklama: "Açık ve kapalı modeller karşılaştırıldı" }
+      - { sayi: "%79,4", ad: "en iyi", aciklama: "Llama 3.3 70B; Gemma 2 27B %72,1" }
+    alt: "Çalışmanın iki bulgusu derse birebir oturuyor: tokenleştirme başarıyı belirliyor ve aynı modelde istem değişikliği sonucu belirgin biçimde oynatıyor."
+    kaynak: "TR-MMLU (arXiv 2508.13044)"
+    not: |
+      [50] Tablodaki modeller büyük; küçük açık modeller için sayı yok. Bu bir eksiklik değil, lab'ın fırsatı: Öğrenci kendi modelinin sayısını kendisi üretecek.
+
+  - id: tokenlestirme
+    tur: ifade
+    etiket: "Hafta 2'ye bağlanıyor"
+    metin: "Türkçe aynı cümle için 1,5–2 kat daha çok token harcıyordu. Küçük modellerde bu bir kat daha ağır basar."
+    alt: "Türkçenin eklemeli yapısı sözlükte parçalanır: “evlerinizden” tek kelime, birkaç token. Sözlüğü Türkçeye uygun olmayan bir model, aynı bağlamda daha az bilgi taşır."
+    not: |
+      [52] H2'deki transformer gezginini hatırlatın. Pratik sonuç: Aynı boyuttaki iki model arasında Türkçe başarısı çok farklı olabilir; sözlük ve eğitim verisi belirleyici. Bu yüzden "2 milyar parametre" tek başına bir söz vermez.
+
+  - id: istem-duyarliligi
+    tur: ifade
+    etiket: "H4'e bağlanıyor"
+    metin: "Aynı model, dört farklı istem: doğruluk %55 ile %63 arasında değişti."
+    alt: "TR-MMLU'da gemma2:9b için ölçülen bu aralık, geçen hafta kendi tablonuzda gördüğünüz şeyin aynısı. Model küçüldükçe isteme duyarlılık artar."
+    kaynak: "TR-MMLU (arXiv 2508.13044)"
+    not: |
+      [54] Mesaj: Küçük modelde iyi istem daha çok fark eder, çünkü telafi payı az. H4'teki beceriler burada daha da değerli.
+
+  - id: olcmeden
+    tur: ifade
+    etiket: "Haftanın kuralı"
+    metin: "Küçük modelin işinize yetip yetmediğine, ancak kendi verinizle ölçerek karar verebilirsiniz."
+    alt: "Tablolar yön verir, karar vermez. Lab'da yapacağınız tam olarak bu."
+    not: |
+      [56] Molaya geçmeden önce lab'ın ne olduğunu bir cümleyle söyleyin: Aynı 6 yorum, bu kez kendi makinenizde.
+
+  - id: mola
+    tur: mola
+    dakika: 10
+    metin: "Moladan sonra lab kendi bilgisayarınızda: Ollama çalışıyor mu, şimdi kontrol edin."
+
+  # ───────────────────────── LAB (60 dk) ─────────────────────────
+
+  - id: lab
+    tur: lab
+    bolum: "Lab"
+    baslik: "Lab: Yerel model, aynı ölçüt"
+    hedef: "H3/H4'teki yorum puanlayıcıyı kendi makinenizde çalıştırmak ve yerel ile bulutu aynı cetvelle karşılaştırmak."
+    adimlar:
+      - "Doğrulama: Ollama çalışıyor mu, model inmiş mi?"
+      - "Tek satır fark: aynı kod, yerel model."
+      - "Ölçüm: aynı 6 etiketli yorum; doğruluk, puan ±1, token/s."
+      - "Şema: yerelde çalışıyor mu, Ollama cloud'da?"
+      - "Karşılaştırma: H4'ün bulut tablosu ile yan yana."
+    teslim:
+      - "hafta-05/lab.ipynb"
+      - "sonuclar.md: makine özellikleri + yerel/bulut tablosu + karar"
+    sure: "Lab 60 dk · teslim: Hafta 6 dersi"
+    not: |
+      [60] Bu lab Colab'da değil: Herkes kendi makinesinde. Kuramayanlar için iki yedek not defterinde yazılı (Ollama cloud anahtarı ya da Colab'a Ollama kurmak); ölçüm her hâlükârda yapılacak. Yerel istek ücretsiz ve sınırsız olduğu için bu lab H4'ün tersi: İstedikleri kadar tekrar ölçebilirler.
+
+  - id: lab-ac
+    tur: interaktif
+    baslik: "Not defterini indirin"
+    url: "https://istem-muhendisligi-dersi.vercel.app/lab/5"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/lab/5"
+    adimlar:
+      - "QR'ı okutun ya da linke tıklayın: GitHub'da açılır."
+      - "Dosyayı indirip kendi bilgisayarınızda Jupyter ya da VS Code ile açın."
+      - "Terminalde ollama list çalışıyor mu? Çalışmıyorsa yedek plana bakın."
+    sure: "3 dakika"
+    not: |
+      [61] Colab linki değil; bu haftanın not defteri Colab'da çalışmaz. Sınıfta dolaşıp ilk hücrenin herkeste çalıştığını görün: Sorunların çoğu burada çıkar.
+
+  - id: adim-olcum
+    tur: etkinlik
+    baslik: "Adım 3 · Ölçüm (15 dk)"
+    sure: "~15 dakika"
+    kim: "Yerel model H4'teki buluta göre nerede duruyor?"
+    adimlar:
+      - "Aynı 6 etiketli yorum, aynı ölçüt; artık süre ve token/s de var."
+      - "Aynı ölçümü ikinci kez çalıştırın: iki sonuç arasındaki fark gürültü tabanınızdır."
+      - "Bu ölçüm bedava: istediğiniz kadar tekrarlayın."
+    istem_not: "Ölçülen dört sütun"
+    istem: |
+      duygu doğruluğu → etiket tutuyor mu?
+      puan ±1         → sayısal yakınlık
+      bozuk JSON      → cevap okundu mu?
+      token/s         → bu makine ne kadar hızlı?
+    not: |
+      [75] İkinci ölçüm önemli: Sıcaklık 0 olsa bile sonuç her zaman aynı çıkmaz. Öğrenci kendi gürültü tabanını görünce H4'teki "6 yorumda 1 fark gürültü olabilir" uyarısı somutlaşır. Sınıfta token/s değerlerini toplayın: Apple Silicon ile Windows CPU arasındaki fark çarpıcı olacak, ve bu da dersin bir parçası.
+
+  - id: adim-sema
+    tur: etkinlik
+    baslik: "Adım 4 · Şema (10 dk)"
+    sure: "~10 dakika"
+    kim: "Aynı şema her yerde çalışır mı?"
+    adimlar:
+      - "Strict JSON şemasıyla aynı 6 yorumu ölçün: bozuk JSON sütunu ne oldu?"
+      - "Aynı isteği Ollama cloud modeline gönderin."
+      - "Hata kodunu ve mesajını sonuclar.md'ye yazın."
+    istem_not: "Beklenen"
+    istem: |
+      yerel + şema → çalışır, bozuk JSON 0
+      bulut + şema → desteklenmiyor, hata
+    not: |
+      [90] H3'teki dersin tekrarı: Şema biçimi garanti eder, doğruluğu değil — ve her sağlayıcı şemayı desteklemez. Anahtarı olmayan öğrenciler bu adımın ikinci yarısını atlayıp açıklamayı okur; ölçümün gerisi etkilenmez.
+
+  - id: adim-karar
+    tur: etkinlik
+    baslik: "Adım 5 · Karşılaştırma ve karar (15 dk)"
+    sure: "~15 dakika"
+    kim: "Hangi iş yerelde, hangi iş bulutta?"
+    adimlar:
+      - "H4'teki bulut sayılarınızı not defterindeki tabloya girin."
+      - "Beş ölçütü yan yana koyun: doğruluk, hız, şema, maliyet, gizlilik."
+      - "İki cümleyle karar yazın ve gerekçelendirin."
+    istem_not: "Kararı doğruluk tek başına belirlemez"
+    istem: |
+      Doğruluk · Hız · Şema uyumu · Maliyet · Gizlilik · Kesinti
+    not: |
+      [105] Bu adımın cevabı modele ve yıla bağlı değil; kalıcı beceri bu. Dolaşırken sorun: "Yerel modeliniz daha az doğru çıktıysa bu onu işe yaramaz mı yapar?" Beklenen olgunlaşma: "Hangi iş için" sorusunu sormaya başlamaları.
+
+  # ───────────────────────── KAPANIŞ (10 dk) ─────────────────────────
+
+  - id: sinif-tablosu
+    tur: etkinlik
+    baslik: "Sınıf tablosu"
+    sure: "~4 dakika"
+    kim: "Herkes iki sayı söylesin: doğruluk ve token/s."
+    adimlar:
+      - "Doğruluk sayıları: aralık ne kadar geniş?"
+      - "token/s sayıları: en hızlı ile en yavaş makine arasındaki fark kaç kat?"
+      - "Aynı model, aynı istem, aynı yorumlar — fark nereden geliyor?"
+    not: |
+      [155] Tahtaya iki sütun çizin. Doğruluk aralığı dar, hız aralığı çok geniş çıkacaktır. Mesaj: "Model yavaş" diye bir şey yok; "bu makinede yavaş" var. Donanım bir mühendislik parametresidir.
+
+  - id: soruya-donus
+    tur: ifade
+    etiket: "Bugünün sorusuna dönüş"
+    metin: "Ne kaybettiniz? Biraz doğruluk ve çoğu makinede hız. Ne kazandınız? Gizlilik, sıfır token maliyeti, sınırsız deneme ve internetsiz çalışma."
+    alt: "Açılışta tahtaya yazdığımız tahminlerle sınıfın gerçek sayılarını karşılaştırın."
+    not: |
+      [158] Açılıştaki tahminlere dönün. Genellikle doğruluk kaybı beklenenden az, hız kaybı beklenenden çok çıkar.
+
+  - id: ozet
+    tur: ozet
+    maddeler:
+      - "Yerel model bir hizmet değil, bir dosyadır: indirilir, diskte durur, internetsiz çalışır."
+      - "Nicemleme ağırlıkları daha az bitle saklar: bellek düşer, küçük bir doğruluk bedeli ödenir."
+      - "Sığar mı? parametre × bit ÷ 8 × 1,2 ile saniyeler içinde hesaplanır."
+      - "Aracın adı değil, verinin yolu belirler: Ollama cloud yereldeki aynı komutla veriyi dışarı çıkarır."
+      - "Küçük modelde Türkçe daha kırılgandır ve istem daha çok fark eder; kararı ölçüm verir."
+    not: |
+      [162] Bir öğrenciye okutun. Dördüncü madde haftanın cümlesi.
+
+  - id: sozluk
+    tur: sozluk
+    terimler:
+      - { tr: "Yerel model", en: "local model", tanim: "Ağırlıkları kendi diskinizde duran, hesabı kendi makinenizde yapılan model." }
+      - { tr: "Nicemleme", en: "quantization", tanim: "Ağırlıkları daha az bitle saklamak; bellek düşer, küçük bir doğruluk bedeli ödenir." }
+      - { tr: "Ağırlık", en: "weight", tanim: "Eğitimden çıkan ve modelin davranışını belirleyen sayılardan biri." }
+      - { tr: "Bağlam belleği", en: "KV cache", tanim: "Üretim sırasında saklanan ara sonuçlar; bağlam uzadıkça büyür." }
+      - { tr: "Birleşik bellek", en: "unified memory", tanim: "İşlemci ve ekran kartının aynı belleği paylaşması (Apple Silicon)." }
+      - { tr: "Çalıştırıcı", en: "runtime", tanim: "Model dosyasını yükleyip çalıştıran program (Ollama, LM Studio, llama.cpp)." }
+    not: |
+      [165] Vizede tanım sorusu olarak gelebilir.
+
+  - id: odev
+    tur: liste
+    numarali: true
+    baslik: "Ödev ve gelecek hafta"
+    maddeler:
+      - "Lab teslimi: hafta-05/ klasörüne lab.ipynb ve sonuclar.md. Son tarih: Hafta 6 dersi."
+      - "V5.1 ile makinenize sığacak en büyük modeli tahmin edin; sonra indirip ölçün. Tahmin tuttu mu?"
+      - "Yarım sayfa: “Hangi iş yerelde, hangi iş bulutta?” Kendi stajınızdan ya da projenizden bir örnekle."
+      - "Hafta 6 hazırlığı: Yerel modelinize çok uzun bir Türkçe metin verin; bağlam dolduğunda ne oluyor?"
+    not: |
+      [168] İkinci madde dersin ölçüm alışkanlığını pekiştiriyor: Önce tahmin, sonra ölçüm. Dördüncü madde Hafta 6'nın (bağlam mühendisliği) açılış sorusu olacak.
+
+  - id: kaynaklar
+    tur: kaynak
+    qr: "https://github.com/asimsinan/istem-muhendisligi-dersi"
+    kaynaklar:
+      - { ad: "Ollama", url: "https://ollama.com/", tur: "Araç · belge", tarih: "sürüm 0.40.x · 27.10.2026" }
+      - { ad: "Ollama cloud modelleri", url: "https://docs.ollama.com/cloud", tur: "Araç · belge", tarih: "erişim 27.10.2026" }
+      - { ad: "Ollama OpenAI uyumluluğu", url: "https://docs.ollama.com/openai", tur: "Araç · belge", tarih: "erişim 27.10.2026" }
+      - { ad: "LM Studio", url: "https://lmstudio.ai/", tur: "Araç", tarih: "erişim 27.10.2026" }
+      - { ad: "TR-MMLU: Türkçe değerlendirme kümesi", url: "https://arxiv.org/abs/2508.13044", tur: "Makale", tarih: "2025" }
+      - { ad: "GGUF ve nicemleme türleri", url: "https://huggingface.co/docs/hub/gguf", tur: "Hugging Face · belge", tarih: "erişim 27.10.2026" }
+      - { ad: "Bilgisayarım hangi modeli kaldırır? (V5.1)", url: "https://istem-muhendisligi-dersi.vercel.app/h05/donanim", tur: "Ders sayfası", tarih: "27.10.2026 verisi" }
+    not: |
+      [170] Teşekkür edip bitirin. Gelecek hafta: bağlam penceresi dolduğunda ne oluyor?

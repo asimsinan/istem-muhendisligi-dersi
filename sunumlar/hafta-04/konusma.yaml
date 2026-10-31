@@ -472,7 +472,8 @@ odev:
   soyle: |
     Birincisi lab teslimi. İkincisi uyarlanan saldırgan provası: S1/S2 istemini okuyun, ona karşı iki yeni saldırı yazın, savunmada tek bir değişiklik yapıp ölçün.
     Üçüncüsü Agent Breaker: istediğiniz bir uygulamada 75 ve üstü puan, ekran görüntüsü ve saldırı türü.
-    Gelecek hafta modeli kendi bilgisayarınızda çalıştıracağız.
+    Dördüncüsü gelecek haftanın hazırlığı ve zorunlu: Bilgisayarınıza Ollama kurun ve qwen3.5:2b modelini indirin, yaklaşık 2,7 gigabayt. Bunu evde yapın; ders ağında yüz kişi aynı anda indiremez.
+    Makineniz 8 gigabayt bellekten azsa qwen3.5:0.8b indirin, o 1,2 gigabayt. Kuramayan ya da kurumsal bilgisayarı izin vermeyen bana önceden yazsın; yedek çözümümüz var.
   gecis: |
     Kaynaklar.
 
