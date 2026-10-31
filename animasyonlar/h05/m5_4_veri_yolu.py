@@ -1,4 +1,4 @@
-"""M5.2 — Verinin yolculuğu (~25 sn).
+"""M5.4 — Verinin yolculuğu (~25 sn).
 
 Aynı istem iki yol izler: biri bilgisayarın içinde kalır, biri internete çıkıp sağlayıcıya gider.
 Üçüncü kare komutları yan yana koyar: `ollama run gemma4` ile `ollama run gemma4:cloud`
@@ -6,7 +6,7 @@ arasındaki fark tek bir sonek — ama verinin yolu değişir.
 Son kare: aracın adı değil, verinin yolu belirler.
 
 Render (proje kökünden):
-  bash animasyonlar/uret.sh animasyonlar/h05/m5_2_veri_yolu.py VeriYolu h05-m5.2-veri-yolu
+  bash animasyonlar/uret.sh animasyonlar/h05/m5_4_veri_yolu.py VeriYolu h05-m5.4-veri-yolu
 """
 import sys
 from pathlib import Path
@@ -39,7 +39,7 @@ def kutu(baslik, alt, g, y, dolgu=KART, kenar=CIZGI, konum=(0, 0)):
 
 class VeriYolu(DersSahnesi):
     def construct(self):
-        self.kunye(5, "M5.2")
+        self.kunye(5, "M5.4")
 
         # ── Ortak istem ──
         istem = kod(ISTEM, boyut=26, renk_=METIN).move_to([0, 3.1, 0])

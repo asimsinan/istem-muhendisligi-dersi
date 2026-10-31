@@ -91,9 +91,33 @@ ne-demek:
   gecis: |
     O dosyayı indiren ve çalıştıran araç: Ollama.
 
+m5-1:
+  soyle: |
+    (Videoyu oynatın.)
+    Dört kutu var. Terabaytlarca metin, aylar süren ön eğitim, ortaya çıkan temel model, sonra onu sohbet edebilir hâle getiren ikinci bir eğitim. En sonunda tek bir dosya.
+    Siz bu zincirin yalnızca son halkasını indiriyorsunuz. Önceki kısım milyonlarca dolar ve sizin makinenizde olmuyor.
+  sor: "Modele “Atatürk ne zaman doğdu” diye sorduğunuzda, dosyanın içinde bir yerde “1881” yazan bir satır mı var?"
+  beklenen: ["Çoğunluk \"vardır\" ya da \"bir tür veritabanı vardır\" der.", "Doğrusu: Hayır. Dosyada tek bir cümle bile saklanmıyor. Ağırlıklar o cevabı üretecek biçimde ayarlanmış, o kadar.", "Hemen ekleyin: İşte bu yüzden model yanlış da hatırlayabilir — baktığı bir kayıt yok."]
+  gecis: |
+    Bu zinciri bir de adım adım görelim.
+
+uretim-zinciri:
+  soyle: |
+    (Kutuları tek tek açın.)
+    Bir: Metin. Kitaplar, web sayfaları, kod; terabaytlarca.
+    İki: Ön eğitim. Tek bir görev var — sıradaki kelimeyi tahmin et. Binlerce ekran kartı, aylarca.
+    Üç: Temel model. Burada durun. Bu model henüz sohbet edemiyor. "Türkiye'nin başkenti" yazarsanız "Ankara'dır" diye sürdürür, ama "Merhaba" derseniz size cevap vermez; muhtemelen başka bir "Merhaba" yazar. Çünkü öğrendiği tek şey metni sürdürmek.
+    Dört: Talimat ve tercih eğitimi. Örnek diyaloglar ve insan tercihleriyle hizalanıyor. Sohbet yeteneği burada geliyor — ve `ollama pull qwen3.5:2b` dediğinizde aldığınız bu hizalanmış sürüm.
+    Beş: Tek dosyaya aktarılıyor ve nicemleniyor.
+  sor: "Bu beş kutudan hangisi sizin bilgisayarınızda çalışıyor?"
+  beklenen: ["Hiçbiri. Siz beşinci kutunun çıktısını indiriyorsunuz.", "Hafta 8'e köprü: İnce ayar, bu zincirin en sonuna sizin ekleyeceğiniz küçük bir halka olacak."]
+  gecis: |
+    Peki o dosyayı indiren ve çalıştıran şey ne?
+
 ollama:
   soyle: |
     Ollama iki iş yapıyor: Model dosyalarını indiriyor ve onları çalıştırıp yerelde bir HTTP sunucusu açıyor.
+    Şunu şimdiden söyleyeyim, çünkü lab'da en çok burada takılıyorsunuz: O sunucu arka planda duruyor. `ollama run` penceresini kapatmanız Python'dan çağırmanıza engel değil.
     Önemli olan şu: O sunucu OpenAI API biçimiyle uyumlu. Yani H3'te yazdığınız kod, tek satır değişiklikle burada da çalışıyor.
     Kurulum ödevdi; ollama.com/download, üç işletim sistemi, tek tık.
   gecis: |
@@ -104,8 +128,39 @@ komutlar:
     (Komutları projeksiyonda canlı çalıştırın.)
     pull indirir, run terminalden sohbet ettirir, list inen modelleri gösterir, ps şu an bellekte olanı, show ise modelin künyesini.
     Şuraya dikkat: ps çıktısındaki boyut, list'teki dosya boyutundan büyük. (İki sayıyı tahtaya yazın.)
-  sor: "Dosya 1,9 GB ama bellekte 2,4 GB yer kaplıyor. Aradaki fark nereden geliyor?"
+  sor: "list 1,9 GB diyor, ps 2,4 GB. Aradaki fark nereden geliyor?"
   beklenen: ["Çalışma payı ve bağlam belleği (KV). İkinci bölümdeki ×1,2 çarpanının somut karşılığı bu.", "Bilen çıkmazsa cevabı vermeyin: 'İkinci bölümde hesaplayacağız' deyip bırakın."]
+  gecis: |
+    Peki kodumuzda ne değişiyor?
+
+dosyanin-icinde:
+  soyle: |
+    Dosyayı açsak ne görürdük? Beş bölüm var ve hepsi tek dosyanın içinde.
+    Künye: hangi mimari, bağlam uzunluğu ne, kaç katman var, hangi nicemleme.
+    Sözlük: Hafta 2'de konuştuğumuz token sözlüğünün ta kendisi. Modelin sözlüğü modelle birlikte geliyor; ayrı indirmiyorsunuz.
+    Sohbet şablonu: Burası önemli. (Durun.)
+  sor: "H3'te system, user, assistant diye bir liste yazıyordunuz. Model bu listeyi mi görüyor?"
+  beklenen: ["Hayır. Model tek bir metin görüyor.", "O listeyi tek metne çeviren kalıp, modelin kendi dosyasının içinde geliyor. Bu yüzden aynı istem farklı modellerde farklı biçimleniyor.", "Dördüncü satır, tensör tablosu, bir dizin gibi: Çalıştırıcı önce onu okuyor, sonra gereken ağırlığı doğrudan o konumdan alıyor."]
+  gecis: |
+    Bir de ne olmadığını konuşalım; asıl yanılgı orada.
+
+dosyada-ne-yok:
+  soyle: |
+    Üç yaygın yanılgı.
+    Bir: "Eğitim metinleri bir yerde duruyor." Durmuyor. Hesabı yapın: eğitim verisi terabaytlarca, dosya 1,9 gigabayt. Terabaytlar 1,9 gigabayta sığmaz — çünkü saklanmıyor, öğreniliyor.
+    İki: "Bir bilgi bankası var, model ona bakıyor." Bakmıyor. Arama yok; her cevap baştan üretiliyor. Bu yüzden emin bir tonla yanlış da söyleyebiliyor.
+    Üç: "Konuştuklarımı hatırlıyor." Hatırlamıyor. Dosya sabit, hiç değişmiyor. Hafıza dediğimiz şey Hafta 3'te öğrendiğiniz şey: geçmişi her istekte yeniden göndermek.
+  gecis: |
+    Şimdi bu dosya diskinizde tam olarak nerede?
+
+diskte-nerede:
+  soyle: |
+    (Terminali açın, canlı gösterin.)
+    Modeller ev dizininizdeki `.ollama/models` altında. İki klasör var: blobs ve manifests.
+    Dosya adının `sha256-` ile başlaması rastlantı değil: Dosyalar içeriklerinin özetiyle adlandırılıyor. Faydası şu — iki model aynı parçayı paylaşıyorsa disk iki kez dolmuyor.
+    `ollama show` künyeyi veriyor. `ollama show --modelfile` ise biraz önce konuştuğumuz sohbet şablonunu ve FROM satırında dosyanın ta kendisini gösteriyor.
+  sor: "Sistem mesajını kalıcı olarak değiştirmek isteseniz, 1,9 GB'ı yeniden indirir miydiniz?"
+  beklenen: ["Hayır. Modelfile'da SYSTEM satırını değiştirip `ollama create` ile yeni bir ad tanımlarsınız; ağırlıklara dokunulmaz.", "Lab'ın isteğe bağlı adımında dosyanın ilk baytlarını okuyup \"GGUF\" yazısını kendi gözleriyle görecekler."]
   gecis: |
     Peki kodumuzda ne değişiyor?
 
@@ -153,11 +208,11 @@ agirlik-nedir:
   gecis: |
     Videoyla bakalım.
 
-m5-1:
+m5-2:
   soyle: |
     (Videoyu oynatın.)
   sor: "Hangi bilgi kayboldu?"
-  beklenen: ["Ondalığın sonundaki basamaklar: Sayılar en yakın ızgara noktasına yuvarlandı.", "Model hâlâ aynı model; sayıları biraz daha kaba tutuluyor."]
+  beklenen: ["Ondalığın sonundaki basamaklar: Sayılar en yakınına yuvarlandı.", "Model hâlâ aynı model; sayıları biraz daha kaba tutuluyor."]
   gecis: |
     Bunun adı nicemleme.
 
@@ -169,6 +224,20 @@ nicemleme:
   gecis: |
     Gerçek sayılarla bakalım.
 
+m5-3:
+  soyle: |
+    Peki tam olarak ne oluyor? Tek bir ağırlığı büyütelim. (Videoyu oynatın.)
+    Değerimiz 0,6391. Sayı doğrusu üstünde duruyor.
+    On altı bitte kademeler o kadar sık ki doğru kesintisiz görünüyor: altmış beş bin kademe.
+    Dört bitte ise yalnızca on altı kademe kalıyor. Neden on altı? Çünkü dört bitle on altı şeyi numaralayabilirsiniz: iki üzeri dört. "Dört bit" adı buradan geliyor.
+    Ağırlığımız en yakın kademeye oturuyor: on ikinci kademe.
+    (Kademe derken sayı doğrusundaki durakları kastediyoruz; ondalık basamakla karıştırmasınlar.)
+    (Burada durdurun.)
+  sor: "Şimdi asıl soru: Diske ne yazılıyor?"
+  beklenen: ["Çoğunluk “0,6391” ya da “0,600” der.", "Doğrusu: **12**. Yani 1100. Değerin kendisi değil, hangi kademeye düştüğü saklanıyor — ve bir kademe numarası dört bite sığıyor.", "Ölçek çarpanını (0,1333) soran olursa: Gerçekte her blok için ayrı bir çarpan saklanır; q4_K_M'yi tam 4 değil ≈4,5 bit yapan da budur."]
+  gecis: |
+    Geri okurken 0,600 buluyoruz; aradaki 0,039 nicemlemenin bedeli. Milyarlarca ağırlıkta bu bedel birikir. Şimdi gerçek sayılara bakalım.
+
 boyut-tablosu:
   soyle: |
     Aynı model, üç nicemleme: 4,6 — 2,7 — 1,9 GB. Bu sayılar ollama.com'dan, bu ayın verisi.
@@ -179,10 +248,14 @@ boyut-tablosu:
 
 bellek-hesabi:
   soyle: |
-    Formül basit: Parametre sayısını bit genişliğiyle çarpın, sekize bölün. Çıkan sayı gigabayt cinsinden ağırlık.
-    İki milyar parametre, dört buçuk bit: yaklaşık 1,1 GB. Dosya 1,9 GB, çünkü bazı katmanlar daha yüksek bitte tutuluyor ve sözlük tablosu da yer kaplıyor.
-    Üstüne yüzde yirmi çalışma payı ekleyin. Sonra RAM'inizden işletim sistemi payını düşün.
-    Bu hesap kesin değil; amacı "sığar mı" sorusuna saniyeler içinde cevap verebilmek.
+    Beş adım. Kutuları tek tek açacağım, siz de tahtaya yazın.
+    Bir: Kaç ağırlık var? İki milyar. Bunu `ollama show` söylüyor.
+    İki: Her biri dört buçuk bit. Çarpıp sekize bölünce yaklaşık 1,1 gigabayt.
+    Üç: Ama `ollama list` 1,9 diyor. (Durun.) Fark gömme ve çıktı katmanlarından geliyor — onlar daha yüksek bitte tutuluyor — ve sözlük tablosundan. Pratikte ikinci adımı atlayıp doğrudan dosya boyutundan gidersiniz; ikinci adım sadece *neden* bu boyutta olduğunu açıklıyor.
+    Dört: Çalışma payı ve bağlam için yüzde yirmi ekleyin: yaklaşık 2,3 gigabayt.
+    Beş: On altı gigabayt RAM'den üç gigabayt sistem payını düşün, on üç kalıyor. Rahat sığıyor.
+  sor: "Birinci bölümde `ollama ps` ne göstermişti?"
+  beklenen: ["2,4 GB. Tahminimiz 2,3'tü. (Tahtadaki sayıya geri dönün.)", "Mesaj: Ölçeceğiniz sayıyı önceden söyleyebiliyorsanız modeli anlamışsınızdır. Hesabın değeri kesinlik değil, bu öngörü.", "Uyarı: Bağlam uzadıkça KV payı büyür; 1,2 çarpanı uzun bağlamda 1,5'e çıkabilir."]
   gecis: |
     Şimdi herkes kendi makinesi için baksın.
 
@@ -216,7 +289,7 @@ bolum-3:
   soyle: |
     Yerel mi, bulut mu? Bu bölümün cevabı "duruma göre" — ama hangi durumlara bakacağınızı öğreneceksiniz.
 
-m5-2:
+m5-4:
   soyle: |
     (Videoyu oynatın, son karede durdurun.)
   sor: "Son kareyi birlikte okuyalım."
@@ -274,7 +347,10 @@ tokenlestirme:
   soyle: |
     Birincisi tokenleştirme. Hafta 2'de ölçmüştünüz: Türkçe aynı cümle için bir buçuk, iki kat daha çok token harcıyor.
     Türkçenin eklemeli yapısı sözlükte parçalanıyor: "evlerinizden" tek kelime ama birkaç token.
-    Sonuç şu: Sözlüğü Türkçeye uygun olmayan bir model, aynı bağlamda daha az bilgi taşıyor. Bu yüzden "2 milyar parametre" tek başına bir söz vermiyor; aynı boyuttaki iki model arasında Türkçe başarısı çok farklı olabilir.
+    Şimdi asıl soruyu soralım: Küçük modelde Türkçe neden daha çok zorlanıyor? İki sebebi var.
+    Bir, sözlük: Metin daha çok parçaya bölünüyor ve küçük modelin zaten dar olan bağlam penceresine daha az metin sığıyor.
+    İki, eğitim verisi: Küçük modelin verisinde Türkçe payı az ve açığı kapatacak kapasitesi yok.
+    Bu yüzden "2 milyar parametre" tek başına bir söz vermiyor; belirleyici olan parametre sayısı değil, sözlük ve eğitim verisi.
   gecis: |
     İkinci bulgu geçen haftayla ilgili.
 

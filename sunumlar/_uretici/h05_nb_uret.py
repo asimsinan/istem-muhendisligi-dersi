@@ -51,7 +51,7 @@ UYARI = """
 """
 
 KURULUM = f'''
-import json, re, time, platform, subprocess
+import json, os, re, time, platform, subprocess
 from datetime import date
 from openai import OpenAI, APIStatusError, APIConnectionError
 
@@ -119,6 +119,60 @@ def olc(ad, sistem, model=None, istemci=None, sessiz=False, **ek):
           f"{sure:.1f} sn · {hiz:.1f} token/s\\n")
 '''
 
+GGUF_OKU = '''
+import struct
+
+BOY = {0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8}
+BICIM = {4: "<I", 5: "<i", 6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d"}
+
+
+def gguf_yolu(model):
+    """`ollama show --modelfile` çıktısındaki FROM satırından dosyanın yerini bulur."""
+    c = subprocess.run(["ollama", "show", "--modelfile", model], capture_output=True, text=True)
+    for satir in c.stdout.splitlines():
+        if satir.startswith("FROM "):
+            aday = satir[5:].strip()
+            if "/" in aday or "\\\\" in aday:       # model adı değil, dosya yolu
+                return aday
+    raise RuntimeError("FROM satırında dosya yolu yok. `ollama show --modelfile` çıktısına bakın.")
+
+
+def gguf_kunye(yol, goster=("general.", "context_length", "block_count", "head_count", "tokenizer.")):
+    """Dosyanın başındaki künyeyi okur. Ağırlıklara hiç dokunmaz."""
+    with open(yol, "rb") as f:
+        if f.read(4) != b"GGUF":
+            raise ValueError("Bu bir GGUF dosyası değil.")
+        surum, tensor, kv = struct.unpack("<IQQ", f.read(20))
+        print(f"sürüm {surum} · {tensor} tensör · {kv} künye alanı\\n")
+
+        def metin():
+            (n,) = struct.unpack("<Q", f.read(8))
+            return f.read(n).decode("utf-8", "replace")
+
+        def deger(tip):
+            if tip == 8:
+                return metin()
+            if tip == 9:                                  # dizi
+                ic, uzunluk = struct.unpack("<IQ", f.read(12))
+                if ic == 8:
+                    for _ in range(uzunluk):              # metin dizisi: tek tek atla
+                        (n,) = struct.unpack("<Q", f.read(8)); f.seek(n, 1)
+                else:
+                    f.seek(uzunluk * BOY.get(ic, 0), 1)
+                return f"[{uzunluk} öğe]"
+            if tip in BICIM:
+                return struct.unpack(BICIM[tip], f.read(BOY[tip]))[0]
+            f.seek(BOY.get(tip, 0), 1)
+            return "(atlandı)"
+
+        for _ in range(kv):
+            ad = metin()
+            (tip,) = struct.unpack("<I", f.read(4))
+            d = str(deger(tip))
+            if any(p in ad for p in goster):
+                print(f"{ad:34} {d[:62] + ('…' if len(d) > 62 else '')}")
+'''
+
 SEMA = '''
 from typing import Literal
 from pydantic import BaseModel, ConfigDict
@@ -158,10 +212,11 @@ pip install openai pydantic
 
 | Bölüm | Slayt | Ne gösteriyor? |
 |---|---|---|
-| H5·1 | Tek satır fark | H3'teki kodun tek satırı değişiyor, yorum yerel modele gidiyor |
-| H5·2 | Ölçüm | Aynı 6 yorum yerelde: doğruluk ve token/s |
-| H5·3 | Şema | Şema yerelde çalışıyor, Ollama cloud'da çalışmıyor |
-| H5·4 | Nicemleme | Aynı modelin q4_K_M ve q8_0 sürümleri yan yana |
+| H5·1 | Dosyanın içi | Model dosyası gerçekten "GGUF" ile başlıyor; künye, sözlük, şablon |
+| H5·2 | Tek satır fark | H3'teki kodun tek satırı değişiyor, yorum yerel modele gidiyor |
+| H5·3 | Ölçüm | Aynı 6 yorum yerelde: doğruluk ve token/s |
+| H5·4 | Şema | Şema yerelde çalışıyor, Ollama cloud'da çalışmıyor |
+| H5·5 | Nicemleme | Aynı modelin q4_K_M ve q8_0 sürümleri yan yana |
 """)
 
     d.md("## Kurulum")
@@ -169,8 +224,43 @@ pip install openai pydantic
     d.kod(SISTEM_YAZ)
 
     # ── H5·1 ──
+    # ── H5·1 ──
     d.md("""
-## H5·1 · Tek satır fark
+## H5·1 · Dosyanın içi
+
+Slaytta "dosyanın içinde künye, sözlük, sohbet şablonu ve ağırlıklar var" dedik. Şimdi açıp bakalım.
+Aşağıdaki kod ağırlıklara hiç dokunmuyor: Dosyanın yalnızca baş kısmını okuyor.
+""")
+    d.kod(GGUF_OKU)
+    d.kod("""
+yol = gguf_yolu(MODEL)
+print(yol, "\\n")
+gguf_kunye(yol)
+""")
+    d.md("""
+**Tahtaya yazılacak üç sayı:** bağlam uzunluğu, katman sayısı (`block_count`) ve sözlükteki token sayısı.
+Sonuncusu H2'ye bağlanıyor: Modelin sözlüğü modelle birlikte, aynı dosyanın içinde geliyor.
+
+Şimdi sohbet şablonunu görelim — H3'te yazdığınız `messages` listesini tek metne çeviren kalıp bu.
+""")
+    d.kod("""
+c = subprocess.run(["ollama", "show", "--modelfile", MODEL], capture_output=True, text=True)
+icinde = False
+for satir in c.stdout.splitlines():
+    if satir.startswith("TEMPLATE"):
+        icinde = True
+    if icinde:
+        print(satir)
+        if satir.count('\"\"\"') and not satir.startswith("TEMPLATE"):
+            break
+""")
+    d.md("""
+**Sınıfa sorun:** Bu kalıbı bozarsanız ne olur? (Model sistem mesajını göremez ya da nerede duracağını
+bilemez. Şablon modelin bir parçasıdır — istemin değil.)
+""")
+
+    d.md("""
+## H5·2 · Tek satır fark
 
 H3 ve H4 boyunca kullandığımız kod bu. Değişen **tek şey** `base_url`: istek
 `openrouter.ai` yerine `localhost:11434`'e gidiyor. Model adı da yerel modelin adı.
@@ -188,7 +278,7 @@ print(iste([{"role": "system", "content": SISTEM},
 
     # ── H5·2 ──
     d.md("""
-## H5·2 · Ölçüm: aynı 6 yorum, bu kez yerelde
+## H5·3 · Ölçüm: aynı 6 yorum, bu kez yerelde
 
 H4'teki `olc()` düzeneğinin aynısı; iki sütun eklendi: **süre** ve **token/s**.
 Bulut modelinde hız sağlayıcının yüküne bağlıydı; burada doğrudan makinenizin hızı.
@@ -203,7 +293,7 @@ tekrarlanabilir — ve yerelde bu bedava.)
 
     # ── H5·3 ──
     d.md("""
-## H5·3 · Şema: yerelde çalışıyor, bulutta çalışmıyor
+## H5·4 · Şema: yerelde çalışıyor, bulutta çalışmıyor
 
 Ollama yerelde JSON şemasını destekliyor (`response_format`). Aynı istek **Ollama cloud**
 modeline gönderildiğinde desteklenmiyor. H3'teki dersin birebir tekrarı: *aynı SDK, aynı
@@ -245,7 +335,7 @@ for ad, ek in [("şemasız", {}), ("şemalı", {"response_format": SEMA})]:
 
     # ── H5·4 ──
     d.md(f"""
-## H5·4 · Nicemleme: q4_K_M ve q8_0 yan yana
+## H5·5 · Nicemleme: q4_K_M ve q8_0 yan yana
 
 Aynı model, iki farklı nicemleme. Dosya boyutu 1,9 GB ve 2,7 GB; soru şu: **doğruluk da
 değişiyor mu?** 6 yorumluk ölçüm bunu kanıtlamaz (örnek sayısı çok az) ama farkın
@@ -521,6 +611,44 @@ print("\\n".join(satir))
 """)
 
     # ── isteğe bağlı ──
+    d.md(f"""
+## İsteğe bağlı · Kendi model dosyanızı açın
+
+Derste "dosyanın içinde künye, sözlük, sohbet şablonu ve ağırlıklar var" dedik. Kendi gözünüzle görün.
+Aşağıdaki kod ağırlıklara dokunmaz; dosyanın yalnızca baş kısmını okur, bu yüzden anında biter.
+""")
+    d.kod(GGUF_OKU)
+    d.kod("""
+yol = gguf_yolu(MODEL)
+print("dosya:", yol)
+print("boyut: %.2f GB\\n" % (os.path.getsize(yol) / 1024**3))
+gguf_kunye(yol)
+""")
+    d.md("""
+**sonuclar.md'ye yazın:** bağlam uzunluğu, katman sayısı (`block_count`) ve sözlükteki token sayısı.
+
+Son sayı H2'ye bağlanıyor: Modelin sözlüğü ayrı bir dosya değil, modelle aynı dosyanın içinde.
+Türkçenin neden daha çok token harcadığını belirleyen de bu sözlük.
+
+Şimdi sohbet şablonunu çıkarın — H3'te yazdığınız `messages` listesini tek metne çeviren kalıp bu:
+""")
+    d.kod("""
+c = subprocess.run(["ollama", "show", "--modelfile", MODEL], capture_output=True, text=True)
+icinde = False
+for satir in c.stdout.splitlines():
+    if satir.startswith("TEMPLATE"):
+        icinde = True
+    if icinde:
+        print(satir)
+        if satir.count('\"\"\"') and not satir.startswith("TEMPLATE"):
+            break
+""")
+    d.md("""
+Şablonda `.System`, `.Prompt` gibi yer tutucuları ve `<|im_start|>` benzeri özel işaretleri göreceksiniz.
+Bunlar sizin istediğiniz şeyler değil; **modelin kendi dosyasından** geliyor. Aynı istemin farklı
+modellerde farklı biçimlenmesinin sebebi bu.
+""")
+
     d.md(f"""
 ## İsteğe bağlı · Nicemleme doğruluğu düşürdü mü?
 

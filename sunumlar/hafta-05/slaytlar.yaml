@@ -49,7 +49,7 @@ slaytlar:
     alt: "Aynı kütüphane, aynı fonksiyon, aynı istem, aynı yorum. Değişen tek şey isteğin gittiği adres."
     link: { url: "https://istem-muhendisligi-dersi.vercel.app/demo/5", metin: "istem-muhendisligi-dersi.vercel.app/demo/5" }
     not: |
-      [4] demo.ipynb, H5·1 hücresi. Çalıştırın, cevabı gösterin. Sonra Wi-Fi'yi kapatıp yeniden çalıştırın: Hâlâ cevap geliyor. Bu, dersin en ikna edici 20 saniyesi; ders öncesi mutlaka deneyin.
+      [4] demo.ipynb, H5·2 hücresi. Çalıştırın, cevabı gösterin. Sonra Wi-Fi'yi kapatıp yeniden çalıştırın: Hâlâ cevap geliyor. Bu, dersin en ikna edici 20 saniyesi; ders öncesi mutlaka deneyin.
 
   - id: neredeyiz
     tur: video
@@ -65,8 +65,8 @@ slaytlar:
     numarali: true
     baslik: "Bu hafta neler öğreneceğiz?"
     maddeler:
-      - "Yerel bir modeli kurup OpenAI uyumlu API ile çağırmak"
-      - "Nicemlemeyi açıklamak ve bir modelin kendi makinenize sığıp sığmayacağını hesaplamak"
+      - "Bir model dosyasının nasıl üretildiğini ve içinde ne olduğunu açıklamak"
+      - "Yerel bir modeli kurup OpenAI uyumlu API ile çağırmak; nicemlemeyi ve bellek hesabını açıklamak"
       - "Yerel ile bulutu ölçerek karşılaştırmak: doğruluk, hız, şema uyumu, maliyet, gizlilik"
       - "“Yerel = gizli” denkleminin neden her zaman doğru olmadığını açıklamak"
     not: |
@@ -78,23 +78,23 @@ slaytlar:
     basliklar: ["Bölüm", "Süre", "Ne yapacağız?"]
     genislikler: [3.8, 1.4, 6.9]
     satirlar:
-      - ["1 · Yerelde çalıştırmak", "20 dk", "Ollama, komutlar, tek satır fark, LM Studio"]
-      - ["2 · Nicemleme ve bellek", "20 dk", "Ağırlıklar, bit genişliği, bellek hesabı"]
-      - ["3 · Yerel mi, bulut mu?", "20 dk", "Veri nereye gidiyor, maliyet, hız, kalite"]
+      - ["1 · Model nedir, nerede durur?", "30 dk", "Dosya nasıl üretildi, içinde ne var, Ollama"]
+      - ["2 · Nicemleme ve bellek", "20 dk", "Ağırlıklar, kademeler, bellek hesabı"]
+      - ["3 · Yerel mi, bulut mu?", "15 dk", "Veri nereye gidiyor, maliyet, hız, kalite"]
       - ["4 · Türkçe ve küçük model", "10 dk", "TR-MMLU: tokenleştirme ve istem duyarlılığı"]
       - ["Mola + Lab", "70 dk", "Yorum puanlayıcınızı kendi makinenizde ölçün"]
       - ["Kapanış", "10 dk", "Sınıf tablosu, özet, ödev"]
     not: |
       [7] Lab bu hafta Colab'da değil. Kuramayanlar için yedek planı burada bir cümleyle duyurun.
 
-  # ───────────────────── BÖLÜM 1 · YERELDE ÇALIŞTIRMAK (20 dk) ─────────────────────
+  # ───────────────────── BÖLÜM 1 · MODEL NEDİR, NEREDE DURUR? (30 dk) ─────────────────────
 
   - id: bolum-1
     tur: bolum
-    bolum: "1 · Yerelde çalıştırmak"
+    bolum: "1 · Model nedir, nerede durur?"
     no: "Bölüm 1"
-    baslik: "Yerelde çalıştırmak"
-    alt: "Model dosyası, çalıştırıcı ve API"
+    baslik: "Model nedir, nerede durur?"
+    alt: "Dosyanın geçmişi, içeriği ve çalıştırıcısı"
 
   - id: ne-demek
     tur: kavram
@@ -105,15 +105,38 @@ slaytlar:
     not: |
       [10] Vurgulayın: Model bir hizmet değil, bir dosya. Bu, haftanın zihinsel kaymasıdır. API anahtarı yok, hesap yok, sınır yok.
 
+  - id: m5-1
+    tur: video
+    baslik: "Bu dosya nereden geldi?"
+    dosya: ../../animasyonlar/render/h05-m5.1-model-nereden.mp4
+    kapak: ../../animasyonlar/render/h05-m5.1-model-nereden-kapak.png
+    ipucu: "Metin → ön eğitim → temel model → sohbet modeli → 1,9 GB'lık dosya. İndirdiğiniz, zincirin son halkası."
+    not: |
+      [11] Son kare haftanın en önemli yanlış anlamasını hedefliyor: Öğrencilerin çoğu dosyanın içinde bir tür metin ya da bilgi bankası olduğunu sanır. Videodan sonra sorun: "Modele 'Atatürk ne zaman doğdu' diye sorduğunuzda dosyanın içinde '1881' yazan bir satır mı var?" Cevap: Hayır. Ağırlıklar o cümleyi üretecek biçimde ayarlanmıştır; cümlenin kendisi hiçbir yerde durmaz. Bu yüzden model yanlış da hatırlayabilir.
+
+  - id: uretim-zinciri
+    tur: akis
+    kademeli: true
+    baslik: "Model nasıl üretilir?"
+    adimlar:
+      - { ad: "Metin", aciklama: "Kitaplar, web, kod · terabaytlarca" }
+      - { ad: "Ön eğitim", aciklama: "Sıradaki kelimeyi tahmin et; aylarca, binlerce GPU" }
+      - { ad: "Temel model", aciklama: "Cümleyi sürdürür ama soruya cevap vermez" }
+      - { ad: "Talimat + tercih", aciklama: "Örnek diyaloglar ve insan tercihleriyle hizalama" }
+      - { ad: "GGUF + nicemleme", aciklama: "Tek dosyaya aktarılır ve küçültülür" }
+    alt: "ollama pull yalnızca son kutuyu indirir. Eğitim sizin makinenizde olmaz; pahalı kısım çoktan bitmiştir."
+    not: |
+      [13] Üç şeye dikkat çekin. (1) Üçüncü kutu: Temel model sohbet edemez; "Türkiye'nin başkenti" deyince "Ankara'dır." diye sürdürür ama "Merhaba" deyince cevap vermez. Sohbet yeteneği dördüncü kutuda, ayrı bir eğitimle gelir — `qwen3.5:2b` indirdiğinizde aldığınız bu hizalanmış sürümdür. (2) İlk dört kutu milyonlarca dolarlık iştir; siz beşinci kutunun çıktısını indiriyorsunuz. (3) Bu zincir Hafta 8'de (ince ayar) geri gelecek: Siz de en sona küçük bir halka ekleyebilirsiniz.
+
   - id: ollama
     tur: kavram
     baslik: "Ollama"
-    tanim: "Model dosyalarını indiren, çalıştıran ve yerelde bir HTTP sunucusu açan araç. Sunucu OpenAI API biçimiyle uyumludur."
+    tanim: "Model dosyalarını indiren, çalıştıran ve yerelde bir HTTP sunucusu açan araç. Sunucu arka planda durur: Terminali kapatsanız da Python'dan çağırabilirsiniz."
     ornek: "ollama pull qwen3.5:2b → ollama run qwen3.5:2b → localhost:11434"
-    benzetme: "Paket yöneticisi + sunucu: “apt install” ile “systemctl start” aynı programda."
+    benzetme: "Yazıcı gibi: Bir kez kurulur, arka planda bekler; bilgisayardaki her program aynı standart arayüzle ona iş gönderir."
     kaynak: "ollama.com · sürüm 0.40.x (kontrol: 27.10.2026)"
     not: |
-      [12] Kurulum ödevdi. Tek cümleyle geçin: ollama.com/download, üç işletim sistemi. Windows'ta antivirüs uyarısı çıkabilir.
+      [12] Kurulum ödevdi. Tek cümleyle geçin: ollama.com/download, üç işletim sistemi. Windows'ta antivirüs uyarısı çıkabilir. Yazıcı benzetmesini açın: Word'den de tarayıcıdan da aynı yazıcıya basarsınız, çünkü arada standart bir arayüz vardır; burada o arayüz OpenAI API biçimi. Linux kullanan bir sınıfa ek olarak "apt install + systemctl start aynı programda" diyebilirsiniz, ama slaytta durmasın: Windows ve macOS kullananlar o referansı bilmez.
 
   - id: komutlar
     tur: kod
@@ -126,10 +149,63 @@ slaytlar:
       ollama run  qwen3.5:2b   # terminalden sohbet et
       ollama list              # inen modeller, dosya boyutu
       ollama ps                # bellekteki model ve yeri
-      ollama show qwen3.5:2b   # bağlam, nicemleme etiketi
-    alt: "ps çıktısındaki boyut, dosya boyutundan büyüktür: Aradaki fark çalışma payı ve bağlam belleğidir."
+      ollama show qwen3.5:2b   # modelin künyesi
+    alt: "list dosya boyutunu, ps ise bellekte kapladığı yeri gösterir ve ps her zaman daha büyüktür. Neden? Bölüm 2'de hesaplayacağız."
     not: |
       [14] Projeksiyonda canlı çalıştırın. `ollama ps` çıktısındaki farkı tahtaya yazın; Bölüm 2'deki ×1,2 çarpanının somut karşılığı bu.
+
+  - id: dosyanin-icinde
+    tur: tablo
+    baslik: "Dosyanın içinde ne var?"
+    basliklar: ["Bölüm", "Ne tutar?", "Künyedeki adı"]
+    genislikler: [2.5, 5.8, 3.6]
+    satirlar:
+      - ["Künye", "Mimari, bağlam uzunluğu, katman sayısı, nicemleme sürümü", "general.*"]
+      - ["Sözlük", "Tüm token'lar ve birleştirme kuralları (H2'deki sözlük)", "tokenizer.ggml.*"]
+      - ["Sohbet şablonu", "system/user/assistant mesajlarını tek metne çeviren kalıp", "tokenizer.chat_template"]
+      - ["Tensör tablosu", "Her ağırlık yığınının adı, boyutu, tipi ve dosyadaki yeri", "tensor_infos"]
+      - ["Ağırlıklar", "Sayıların kendisi — dosyanın neredeyse tamamı", "tensor_data"]
+    alt: "Tek dosya, hepsi içinde: GGUF. Ayrı bir sözlük ya da yapılandırma dosyası aramanız gerekmez."
+    kaynak: "GGUF spesifikasyonu, ggml-org/ggml · sürüm 3 (kontrol: 31.10.2026)"
+    not: |
+      [19] Üçüncü satırı vurgulayın: H3'te `messages` listesi yazıyordunuz; modele giden aslında tek bir metin. O listeyi tek metne çeviren kalıp **modelin kendi dosyasının içinde** gelir. Bu yüzden aynı istem farklı modellerde farklı biçimlenir ve bu yüzden şablonu bozmak modeli bozar. Dördüncü satır bir dizin gibidir: Çalıştırıcı önce onu okur, sonra gereken ağırlığı doğrudan o konumdan alır — dosyanın tamamını belleğe almadan.
+
+  - id: dosyada-ne-yok
+    tur: iki-kolon
+    baslik: "Dosyada ne YOK?"
+    sol:
+      baslik: "Sanılan"
+      maddeler:
+        - "Eğitim metinleri bir yerde duruyor"
+        - "Bir bilgi bankası / veritabanı var"
+        - "Konuştuklarımı hatırlıyor"
+    sag:
+      baslik: "Gerçek"
+      maddeler:
+        - "Tek bir cümle bile saklanmaz; hepsi ağırlıklara sıkışmıştır"
+        - "Arama yapılmaz, her cevap yeniden üretilir"
+        - "Dosya değişmez; hafıza H3'teki gibi her istekte yeniden gönderilir"
+    alt: "Bu yüzden model yanlış da hatırlayabilir: Baktığı bir kayıt yok."
+    not: |
+      [21] Bu slayt dersin en çok soru alan noktası. Somutlaştırın: 2 milyar ağırlık q4_K_M'de 1,9 GB; eğitim verisi terabaytlarca. Terabaytlar 1,9 GB'a sığmaz — çünkü saklanmıyor, öğreniliyor. H3'teki "API hafızasızdır" dersiyle birleştirin: Ne dosya ne de sunucu sizi hatırlar.
+
+  - id: diskte-nerede
+    tur: kod
+    baslik: "Diskte neye benziyor?"
+    dil: bash
+    yazitipi: Consolas
+    punto: 17
+    kod: |
+      ~/.ollama/models/
+        blobs/      sha256-00e1317cbf74...   ← GGUF dosyası (1,9 GB)
+        manifests/  hangi parçalar bu modele ait
+
+      ollama show qwen3.5:2b              # künye: mimari, bağlam, nicemleme
+      ollama show --modelfile qwen3.5:2b  # şablon, parametreler, FROM yolu
+    alt: "Model bir klasör değil, içerik özetiyle adlandırılmış bir dosya. Aynı katmanı iki model paylaşırsa disk iki kez dolmaz."
+    kaynak: "docs.ollama.com · Linux'ta /usr/share/ollama/.ollama/models (kontrol: 31.10.2026)"
+    not: |
+      [23] Canlı gösterin; öğrenciler kendi makinelerinde de bakabilir. `ollama show --modelfile` çıktısı iki şeyi açığa çıkarır: `FROM` satırındaki blob yolu (dosyanın ta kendisi) ve `TEMPLATE` bloğu (bir önceki slayttaki sohbet şablonu). Modelfile ile sistem mesajını veya sıcaklığı değiştirip `ollama create` ile yeni bir model tanımlayabilirsiniz — ağırlıklara dokunmadan, yeni bir indirme olmadan. Lab'ın isteğe bağlı adımı dosyanın ilk baytlarını okutuyor: "GGUF" yazısını kendi gözleriyle görecekler.
 
   - id: tek-satir
     tur: iki-kolon
@@ -144,7 +220,7 @@ slaytlar:
       baslik: "Bu hafta (yerel)"
       maddeler:
         - "base_url = localhost:11434/v1/"
-        - "api_key = \"ollama\" (yok sayılır)"
+        - "api_key = \"ollama\" (kütüphane boş kabul etmez; Ollama yok sayar)"
         - "model = qwen3.5:2b"
     alt: "Kütüphane aynı, fonksiyon aynı, istem aynı. Bu uyumluluk kasıtlı: Kod taşınabilir olsun diye."
     not: |
@@ -162,8 +238,8 @@ slaytlar:
     sag:
       baslik: "Gerçek"
       maddeler:
-        - ":cloud modelleri Ollama'nın sunucusunda çalışır"
-        - "Bulut modelleri kredi ister"
+        - "Model adının sonuna “:cloud” eklenirse hesap Ollama'nın sunucusunda yapılır"
+        - "Bu bulut modelleri hesap ve ücretli kota ister"
         - "Hız makinenize bağlı; CPU'da çok yavaş olabilir"
     alt: "Bölüm 3'te buna döneceğiz: Aracın adı değil, verinin yolu belirler."
     not: |
@@ -173,7 +249,7 @@ slaytlar:
     tur: kavram
     baslik: "LM Studio"
     tanim: "Aynı işin görsel arayüzü: model aramak, indirmek, sohbet etmek ve OpenAI uyumlu bir sunucu açmak için masaüstü uygulaması."
-    ornek: "Model kütüphanesinde nicemleme seçenekleri yan yana listelenir; makinenize sığıp sığmadığını uygulama söyler. `lms` komutuyla terminalden de kullanılır."
+    ornek: "Model kütüphanesinde nicemleme seçenekleri yan yana listelenir; makinenize sığıp sığmadığını uygulama söyler. lms komutuyla terminalden de kullanılır."
     benzetme: "Ollama terminal, LM Studio arayüz. İkisi de aynı GGUF dosyalarını çalıştırır."
     kaynak: "lmstudio.ai (kontrol: 27.10.2026)"
     not: |
@@ -200,7 +276,7 @@ slaytlar:
     bolum: "2 · Nicemleme ve bellek"
     no: "Bölüm 2"
     baslik: "Nicemleme ve bellek"
-    alt: "2 milyar sayı bilgisayarınıza nasıl sığıyor?"
+    alt: "O 2 milyar sayı bilgisayarınıza nasıl sığıyor?"
 
   - id: agirlik-nedir
     tur: ifade
@@ -210,11 +286,11 @@ slaytlar:
     not: |
       [22] Hafta 2'deki transformer gezginine bağlayın: Orada gördükleri matrislerin içindeki sayılar bunlar.
 
-  - id: m5-1
+  - id: m5-2
     tur: video
     baslik: "Nicemleme"
-    dosya: ../../animasyonlar/render/h05-m5.1-nicemleme.mp4
-    kapak: ../../animasyonlar/render/h05-m5.1-nicemleme-kapak.png
+    dosya: ../../animasyonlar/render/h05-m5.2-nicemleme.mp4
+    kapak: ../../animasyonlar/render/h05-m5.2-nicemleme-kapak.png
     ipucu: "Aynı ağırlıklar, daha az bit: sayılar kabalaşır, dosya küçülür."
     not: |
       [24] Videodan sonra sorun: "Hangi bilgi kayboldu?" Cevap: Ondalığın sonundaki basamaklar. Model hâlâ aynı modeldir; sayıları biraz daha kaba tutulmuştur.
@@ -222,11 +298,20 @@ slaytlar:
   - id: nicemleme
     tur: kavram
     baslik: "Nicemleme"
-    tanim: "Her ağırlığı daha az bitle saklamak: 16 bit yerine 8, hatta 4 bit. Sayılar en yakın ızgara noktasına yuvarlanır."
+    tanim: "Her ağırlığı daha az bitle saklamak: 16 bit yerine 8, hatta 4 bit. Bit azalınca ağırlığın alabileceği değer sayısı azalır; her sayı en yakın kademeye oturur."
     ornek: "bf16 (16 bit) → q8_0 (8 bit) → q4_K_M (≈4,5 bit). q4_K_M bugün en yaygın denge; qat ise nicemlemeye hazır eğitilmiş sürüm."
     benzetme: "JPEG kalitesi: %100 ile %70 arasındaki farkı çoğu fotoğrafta göremezsiniz, dosya yarıya iner."
     not: |
       [26] q4_K_M'deki K karışık (mixed) demektir: Bazı katmanlar daha yüksek bitte tutulur. Ayrıntıya girmeyin; bilmeleri gereken, etiketlerin bir kalite–boyut dengesi anlattığı.
+
+  - id: m5-3
+    tur: video
+    baslik: "Nicemleme nasıl çalışır?"
+    dosya: ../../animasyonlar/render/h05-m5.3-nicemleme-nasil.mp4
+    kapak: ../../animasyonlar/render/h05-m5.3-nicemleme-nasil-kapak.png
+    ipucu: "Tek bir ağırlık 16 kademeden birine oturuyor; diske değeri değil, kademenin numarası yazılıyor."
+    not: |
+      [27] Videonun kalbi 12 → 1100 karesi. Orada durdurun ve sorun: "Diske ne yazıldı?" Beklenen cevap "0,6391" olur; doğrusu "12". Dört bit, 16 basamağı numaralamaya tam yeter (2⁴ = 16) — "4 bit" adı buradan gelir. Geri okurken 0,600 çıkar; aradaki 0,039 nicemlemenin bedelidir ve milyarlarca ağırlıkta birikir. Ölçek çarpanını (0,1333) soran olursa: Gerçekte her blok için ayrı bir çarpan saklanır, q4_K_M'yi tam 4 değil ≈4,5 bit yapan da budur.
 
   - id: boyut-tablosu
     tur: tablo
@@ -242,20 +327,18 @@ slaytlar:
       [28] Tabloyu okuyun ve sorun: "4,6'dan 1,9'a inerken ne kaybettik?" Dürüst cevap: Küçük bir doğruluk kaybı — çoğu işte fark edilmeyecek kadar, ama ölçmeden bilemezsiniz. Lab'ın isteğe bağlı adımı tam bunu ölçüyor.
 
   - id: bellek-hesabi
-    tur: kod
-    baslik: "Bellek hesabı"
-    dil: hesap
-    yazitipi: Consolas
-    punto: 19
-    kod: |
-      ağırlık (GB) = parametre sayısı × bit ÷ 8 ÷ 1e9
-
-      qwen3.5:2b · q4_K_M :  2e9 × 4.5 ÷ 8  ≈  1,1 GB   (dosya 1,9 GB)
-      toplam bellek       =  ağırlık × 1,2     ← çalışma payı + bağlam
-      kullanılabilir      =  RAM − işletim sistemi payı
-    alt: "Kaba bir hesap, kesin değil: Bağlam uzadıkça KV payı büyür ve çarpan artar."
+    tur: akis
+    kademeli: true
+    baslik: "Sığar mı? Beş adımda"
+    adimlar:
+      - { ad: "2 milyar", aciklama: "Kaç ağırlık var? (ollama show)" }
+      - { ad: "× 4,5 bit ÷ 8", aciklama: "q4_K_M; 8 bit = 1 bayt → ≈1,1 GB" }
+      - { ad: "dosya 1,9 GB", aciklama: "ollama list der; fark sözlük + yüksek bitli katmanlar" }
+      - { ad: "× 1,2", aciklama: "ara hesaplar ve bağlam payı → ≈2,3 GB" }
+      - { ad: "13 GB boş", aciklama: "16 GB RAM − 3 GB sistem → rahat" }
+    alt: "Pratik kural: dosya boyutu × 1,2 + işletim sistemi payı ≤ RAM"
     not: |
-      [30] Dosya boyutunun hesaptan büyük olması normal: Gömme ve çıktı katmanları daha yüksek bitte tutulur, sözlük tablosu da yer kaplar. Hesabın amacı kesinlik değil, "sığar mı" sorusuna saniyeler içinde cevap verebilmek.
+      [30] Adım adım gidin ve her sayıyı tahtaya yazın. İki yerde durun. (1) Üçüncü kutu: Hesap 1,1 GB diyor, dosya 1,9 GB. Fark gömme ve çıktı katmanlarından (daha yüksek bitte tutulurlar) ve sözlük tablosundan gelir; bu yüzden pratikte ikinci adımı atlayıp doğrudan dosya boyutundan gidersiniz. (2) Dördüncü kutu: Tahminimiz ≈2,3 GB. Slayt 11'de `ollama ps` 2,4 GB göstermişti — tahtaya geri dönüp gösterin. Hesabın değeri burada: Ölçtüğünüz sayıyı önceden söyleyebiliyorsanız modeli anlamışsınızdır. Uyarı: Bağlam uzadıkça KV payı büyür, 1,2 çarpanı 1,5'e çıkabilir.
 
   - id: v5-1
     tur: interaktif
@@ -288,11 +371,11 @@ slaytlar:
       - "Sadece ekran kartı varsa"
       - "Hesaplanamaz, modele bağlı"
     dogru: 1
-    aciklama: "9e9 × 4,5 ÷ 8 ≈ 5,1 GB; ×1,2 ≈ 6,1 GB. Kalan 13 GB içinde rahat. Parametre sayısı değil, parametre × bit belirler."
+    aciklama: "9 milyar × 4,5 bit ÷ 8 ≈ 5,1 GB; ×1,2 ≈ 6,1 GB. Gerçek dosya biraz daha büyük olacağı için 7 GB'a kadar çıkabilir — yine de kalan 13 GB içinde rahat. Parametre sayısı değil, parametre × bit belirler."
     not: |
       [36] 45 saniye. Yanlış cevapların çoğu A olur: "9 milyar" sayısı büyük göründüğü için. Hesabı tahtada bir kez daha yapın.
 
-  # ───────────────────── BÖLÜM 3 · YEREL Mİ, BULUT MU? (20 dk) ─────────────────────
+  # ───────────────────── BÖLÜM 3 · YEREL Mİ, BULUT MU? (15 dk) ─────────────────────
 
   - id: bolum-3
     tur: bolum
@@ -301,11 +384,11 @@ slaytlar:
     baslik: "Yerel mi, bulut mu?"
     alt: "Doğruluk tek ölçüt değil"
 
-  - id: m5-2
+  - id: m5-4
     tur: video
     baslik: "Verinin yolculuğu"
-    dosya: ../../animasyonlar/render/h05-m5.2-veri-yolu.mp4
-    kapak: ../../animasyonlar/render/h05-m5.2-veri-yolu-kapak.png
+    dosya: ../../animasyonlar/render/h05-m5.4-veri-yolu.mp4
+    kapak: ../../animasyonlar/render/h05-m5.4-veri-yolu-kapak.png
     ipucu: "Aynı komut, altı harf fark, bambaşka bir veri yolu."
     not: |
       [39] Video bittiğinde durdurun ve son kareyi okutun. Bu cümle sınavda çıkabilir.
@@ -326,7 +409,7 @@ slaytlar:
         - "Model Ollama'nın sunucusunda"
         - "İstek internete çıkar"
         - "Hesap ve kredi gerekir"
-        - "Yapılandırılmış çıktı desteklenmiyor"
+        - "Yapılandırılmış çıktı (H3'teki JSON şeması) desteklenmiyor"
     alt: "Aynı program, aynı komut, aynı API. Mahremiyet kararını komutun adı değil, modelin soneki veriyor."
     kaynak: "ollama.com/cloud (kontrol: 27.10.2026)"
     not: |
@@ -339,7 +422,7 @@ slaytlar:
     genislikler: [3.0, 4.4, 4.5]
     satirlar:
       - ["Doğruluk", "Küçük model, genelde daha düşük", "Büyük model, genelde daha yüksek"]
-      - ["Hız", "Makinenize bağlı; ısınma süresi var", "Sağlayıcının yüküne bağlı; ağ gecikmesi var"]
+      - ["Hız", "Makinenize bağlı; ilk istek modeli belleğe yükler, yavaştır", "Sağlayıcının yüküne bağlı; bir de ağ gecikmesi var"]
       - ["Maliyet", "Donanım sabit; token başına 0", "Token başına ücret; ücretsiz katmanda günlük sınır"]
       - ["Gizlilik", "Veri bilgisayardan çıkmaz", "Veri sağlayıcıya gider"]
       - ["Kesinti", "İnternet yokken de çalışır", "Sağlayıcı düşerse durur"]
@@ -385,7 +468,7 @@ slaytlar:
       - { sayi: "6.200", ad: "soru", aciklama: "62 bölüm; Türk eğitim sisteminden" }
       - { sayi: "39", ad: "model", aciklama: "Açık ve kapalı modeller karşılaştırıldı" }
       - { sayi: "%79,4", ad: "en iyi", aciklama: "Llama 3.3 70B; Gemma 2 27B %72,1" }
-    alt: "Çalışmanın iki bulgusu derse birebir oturuyor: tokenleştirme başarıyı belirliyor ve aynı modelde istem değişikliği sonucu belirgin biçimde oynatıyor."
+    alt: "Çalışmanın iki bulgusu derse birebir oturuyor: tokenleştirme başarıyı belirliyor ve aynı modelde istem değişikliği sonucu belirgin biçimde oynatıyor. Tablodaki modeller büyük; sizin çalıştıracağınız 2 milyarlık model için sayı yok — onu lab'da kendiniz üreteceksiniz."
     kaynak: "TR-MMLU (arXiv 2508.13044)"
     not: |
       [50] Tablodaki modeller büyük; küçük açık modeller için sayı yok. Bu bir eksiklik değil, lab'ın fırsatı: Öğrenci kendi modelinin sayısını kendisi üretecek.
@@ -393,10 +476,10 @@ slaytlar:
   - id: tokenlestirme
     tur: ifade
     etiket: "Hafta 2'ye bağlanıyor"
-    metin: "Türkçe aynı cümle için 1,5–2 kat daha çok token harcıyordu. Küçük modellerde bu bir kat daha ağır basar."
-    alt: "Türkçenin eklemeli yapısı sözlükte parçalanır: “evlerinizden” tek kelime, birkaç token. Sözlüğü Türkçeye uygun olmayan bir model, aynı bağlamda daha az bilgi taşır."
+    metin: "Türkçe aynı cümle için 1,5–2 kat daha çok token harcıyordu — ve bu bedel model küçülünce kalkmaz."
+    alt: "Küçük modelde Türkçenin daha çok zorlanmasının iki sebebi var. (1) Sözlük: Türkçeye uygun değilse “evlerinizden” birkaç parçaya bölünür; zaten dar olan bağlam penceresine daha az metin sığar. (2) Eğitim verisi: Küçük modelde Türkçe payı azdır ve açığı kapatacak kapasite yoktur."
     not: |
-      [52] H2'deki transformer gezginini hatırlatın. Pratik sonuç: Aynı boyuttaki iki model arasında Türkçe başarısı çok farklı olabilir; sözlük ve eğitim verisi belirleyici. Bu yüzden "2 milyar parametre" tek başına bir söz vermez.
+      [52] H2'deki transformer gezginini hatırlatın: Orada aynı cümlenin İngilizce ve Türkçe token sayısını ölçmüşlerdi. Pratik sonuç: Aynı boyuttaki iki model arasında Türkçe başarısı çok farklı olabilir; belirleyici olan parametre sayısı değil, sözlük ve eğitim verisi. Bu yüzden "2 milyar parametre" tek başına bir söz vermez — ve bu yüzden lab'da kendi sayınızı üretiyorsunuz.
 
   - id: istem-duyarliligi
     tur: ifade
@@ -446,8 +529,8 @@ slaytlar:
     url: "https://istem-muhendisligi-dersi.vercel.app/lab/5"
     kisa_url: "istem-muhendisligi-dersi.vercel.app/lab/5"
     adimlar:
-      - "QR'ı okutun ya da linke tıklayın: GitHub'da açılır."
-      - "Dosyayı indirip kendi bilgisayarınızda Jupyter ya da VS Code ile açın."
+      - "QR'ı okutun ya da linke tıklayın: Dosya GitHub'da açılır."
+      - "Sağ üstteki indirme (⤓) düğmesiyle indirin; Jupyter ya da VS Code ile açın."
       - "Terminalde ollama list çalışıyor mu? Çalışmıyorsa yedek plana bakın."
     sure: "3 dakika"
     not: |
@@ -464,10 +547,10 @@ slaytlar:
       - "Bu ölçüm bedava: istediğiniz kadar tekrarlayın."
     istem_not: "Ölçülen dört sütun"
     istem: |
-      duygu doğruluğu → etiket tutuyor mu?
-      puan ±1         → sayısal yakınlık
-      bozuk JSON      → cevap okundu mu?
-      token/s         → bu makine ne kadar hızlı?
+      duygu   → etiket tuttu mu?
+      puan ±1 → sayı yakın mı?
+      JSON    → okunabildi mi?
+      token/s → ne kadar hızlı?
     not: |
       [75] İkinci ölçüm önemli: Sıcaklık 0 olsa bile sonuç her zaman aynı çıkmaz. Öğrenci kendi gürültü tabanını görünce H4'teki "6 yorumda 1 fark gürültü olabilir" uyarısı somutlaşır. Sınıfta token/s değerlerini toplayın: Apple Silicon ile Windows CPU arasındaki fark çarpıcı olacak, ve bu da dersin bir parçası.
 
@@ -482,8 +565,8 @@ slaytlar:
       - "Hata kodunu ve mesajını sonuclar.md'ye yazın."
     istem_not: "Beklenen"
     istem: |
-      yerel + şema → çalışır, bozuk JSON 0
-      bulut + şema → desteklenmiyor, hata
+      yerel + şema → çalışır
+      bulut + şema → hata verir
     not: |
       [90] H3'teki dersin tekrarı: Şema biçimi garanti eder, doğruluğu değil — ve her sağlayıcı şemayı desteklemez. Anahtarı olmayan öğrenciler bu adımın ikinci yarısını atlayıp açıklamayı okur; ölçümün gerisi etkilenmez.
 
@@ -527,10 +610,11 @@ slaytlar:
   - id: ozet
     tur: ozet
     maddeler:
-      - "Yerel model bir hizmet değil, bir dosyadır: indirilir, diskte durur, internetsiz çalışır."
+      - "Yerel model bir hizmet değil, bir dosyadır: künyesi, sözlüğü, sohbet şablonu ve ağırlıkları tek GGUF içinde."
       - "Nicemleme ağırlıkları daha az bitle saklar: bellek düşer, küçük bir doğruluk bedeli ödenir."
-      - "Sığar mı? parametre × bit ÷ 8 × 1,2 ile saniyeler içinde hesaplanır."
+      - "Sığar mı? Dosya boyutu × 1,2 + işletim sistemi payı ≤ RAM; beş adımda kafadan hesaplanır."
       - "Aracın adı değil, verinin yolu belirler: Ollama cloud yereldeki aynı komutla veriyi dışarı çıkarır."
+      - "Dosyada metin yok, metinden öğrenilmiş sayılar var: Model hatırlamaz, her cevabı yeniden üretir."
       - "Küçük modelde Türkçe daha kırılgandır ve istem daha çok fark eder; kararı ölçüm verir."
     not: |
       [162] Bir öğrenciye okutun. Dördüncü madde haftanın cümlesi.
@@ -544,6 +628,9 @@ slaytlar:
       - { tr: "Bağlam belleği", en: "KV cache", tanim: "Üretim sırasında saklanan ara sonuçlar; bağlam uzadıkça büyür." }
       - { tr: "Birleşik bellek", en: "unified memory", tanim: "İşlemci ve ekran kartının aynı belleği paylaşması (Apple Silicon)." }
       - { tr: "Çalıştırıcı", en: "runtime", tanim: "Model dosyasını yükleyip çalıştıran program (Ollama, LM Studio, llama.cpp)." }
+      - { tr: "Kademe", en: "quantization level", tanim: "Bir ağırlığın oturabileceği sınırlı değerlerden biri (ondalık basamak değil); 4 bit = 16 kademe." }
+      - { tr: "GGUF", en: "GGUF", tanim: "Künye, sözlük, sohbet şablonu ve ağırlıkları tek dosyada toplayan model biçimi." }
+      - { tr: "Temel model", en: "base model", tanim: "Yalnızca ön eğitimden geçmiş model; cümleyi sürdürür, sohbet etmez." }
     not: |
       [165] Vizede tanım sorusu olarak gelebilir.
 
@@ -555,6 +642,7 @@ slaytlar:
       - "Lab teslimi: hafta-05/ klasörüne lab.ipynb ve sonuclar.md. Son tarih: Hafta 6 dersi."
       - "V5.1 ile makinenize sığacak en büyük modeli tahmin edin; sonra indirip ölçün. Tahmin tuttu mu?"
       - "Yarım sayfa: “Hangi iş yerelde, hangi iş bulutta?” Kendi stajınızdan ya da projenizden bir örnekle."
+      - "ollama show --modelfile ile kendi modelinizin sohbet şablonunu bulup sonuclar.md'ye yapıştırın: H3'te yazdığınız messages listesi tek metne nasıl dönüşüyor?"
       - "Hafta 6 hazırlığı: Yerel modelinize çok uzun bir Türkçe metin verin; bağlam dolduğunda ne oluyor?"
     not: |
       [168] İkinci madde dersin ölçüm alışkanlığını pekiştiriyor: Önce tahmin, sonra ölçüm. Dördüncü madde Hafta 6'nın (bağlam mühendisliği) açılış sorusu olacak.

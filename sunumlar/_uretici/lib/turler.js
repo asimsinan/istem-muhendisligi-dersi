@@ -178,8 +178,22 @@ TURLER.liste = async (pres, k) => {
   const s = pres.addSlide({ masterName: DUZEN.ICERIK });
   baslik(s, k.baslik);
   const y0 = OLCU.icY + 0.2;
-  if (k.numarali) numaraliAdimlar(s, k.maddeler, OLCU.M, y0, OLCU.icW, { punto: PT.govde, bosluk: 0.32, cap: 0.56, rozetPunto: 18 });
-  else maddeSatirlari(s, k.maddeler, OLCU.M + 0.05, y0, OLCU.icW - 0.05, { punto: PT.govde, bosluk: 0.38 });
+  // Maddeler alta taşmasın: sığmazsa punto ve satır arası kademeli küçülür.
+  const bos = OLCU.icAlt - y0 - (k.kaynak ? 0.45 : 0.1);
+  const cap0 = 0.56;
+  const yukseklik = (punto, bosluk, numarali) => k.maddeler.reduce((t, m) => {
+    const w = numarali ? OLCU.icW - cap0 - 0.25 : OLCU.icW - 0.45;
+    return t + Math.max(numarali ? cap0 : 0, satirSay(m, w, punto) * satirYuk(punto)) + bosluk;
+  }, 0);
+  let punto = PT.govde;
+  let bosluk = k.numarali ? 0.32 : 0.38;
+  while (punto > 16 && yukseklik(punto, bosluk, k.numarali) > bos) {
+    punto -= 1;
+    bosluk = Math.max(k.numarali ? 0.18 : 0.22, bosluk - 0.02);
+  }
+  const cap = Math.min(cap0, Math.max(0.42, punto / 42));
+  if (k.numarali) numaraliAdimlar(s, k.maddeler, OLCU.M, y0, OLCU.icW, { punto, bosluk, cap, rozetPunto: Math.round(punto * 0.75) });
+  else maddeSatirlari(s, k.maddeler, OLCU.M + 0.05, y0, OLCU.icW - 0.05, { punto, bosluk });
   kaynakSatiri(s, k.kaynak);
   notlar(s, k);
   return [s];
@@ -507,20 +521,43 @@ TURLER.lab = async (pres, k) => {
 TURLER.sozluk = async (pres, k) => {
   const s = pres.addSlide({ masterName: DUZEN.ICERIK });
   baslik(s, k.baslik || "Bu haftanın sözlüğü");
-  const gap = 0.35, w = (OLCU.icW - gap) / 2, y0 = OLCU.icY + 0.1, bosluk = 0.2;
-  // Kart yüksekliği satır sayısına göre: 6 terim 3 satır, 7–8 terim 4 satır (taşma olmasın)
-  const satir = Math.ceil(k.terimler.length / 2);
-  const h = Math.min(1.48, (OLCU.icAlt - y0 - (satir - 1) * bosluk) / satir);
-  const dar = h < 1.3;
-  const ptTr = dar ? 19 : 22, ptEn = dar ? 14 : 16, ptTanim = dar ? 15 : PT.ikincil;
+  const gap = 0.35, y0 = OLCU.icY + 0.1, bosluk = 0.2;
+  const n = k.terimler.length;
+  // Sütun sayısı ve punto, terimler sığana kadar birlikte seçilir. İki sütun daha okunaklı,
+  // o yüzden önce o denenir; sığmazsa üç sütuna geçilir.
+  const MERDIVEN = [[22, 16, 18], [19, 14, 16], [18, 13, 15], [16, 12, 14], [15, 11, 13]];
+  const dene = (sutun, pt) => {
+    const w = (OLCU.icW - (sutun - 1) * gap) / sutun;
+    const satir = Math.ceil(n / sutun);
+    const hBos = (OLCU.icAlt - y0 - (satir - 1) * bosluk) / satir;
+    const tanimSatir = Math.max(...k.terimler.map((t) => satirSay(t.tanim, w - 0.7, pt[2])));
+    const gerekli = satirYuk(pt[0]) + 0.12 + tanimSatir * satirYuk(pt[2]) + 0.22;
+    return { w, satir, hBos, gerekli, olur: gerekli <= hBos };
+  };
+  let secim = null;
+  for (const sutun of [2, 3]) {
+    for (const pt of MERDIVEN) {
+      const d = dene(sutun, pt);
+      if (d.olur) { secim = { sutun, pt, ...d }; break; }
+    }
+    if (secim) break;
+  }
+  if (!secim) {                                   // hiçbiri sığmadıysa en sıkışığı kullan
+    const pt = MERDIVEN[MERDIVEN.length - 1];
+    secim = { sutun: 3, pt, ...dene(3, pt) };
+  }
+  const { sutun, pt, w } = secim;
+  const h = Math.min(1.48, Math.max(secim.gerekli, 0.7), secim.hBos > 0 ? secim.hBos : 1.48);
+  const [ptTr, ptEn, ptTanim] = pt;
+  const basH = satirYuk(ptTr) + 0.06;
   k.terimler.forEach((t, i) => {
-    const x = OLCU.M + (i % 2) * (w + gap), y = y0 + Math.floor(i / 2) * (h + bosluk);
+    const x = OLCU.M + (i % sutun) * (w + gap), y = y0 + Math.floor(i / sutun) * (h + bosluk);
     kart(s, x, y, w, h);
     s.addText([
       { text: t.tr, options: { bold: true, color: R.kirmizi, fontSize: ptTr } },
       { text: `   ${t.en}`, options: { italic: true, color: R.metinIkincil, fontSize: ptEn } },
-    ], tb({ x: x + 0.35, y: y + (dar ? 0.1 : 0.18), w: w - 0.7, h: 0.42, valign: "middle" }));
-    s.addText(t.tanim, tb({ x: x + 0.35, y: y + (dar ? 0.52 : 0.7), w: w - 0.7, h: h - (dar ? 0.6 : 0.78), fontSize: ptTanim }));
+    ], tb({ x: x + 0.3, y: y + 0.1, w: w - 0.6, h: basH, valign: "middle" }));
+    s.addText(t.tanim, tb({ x: x + 0.3, y: y + 0.1 + basH, w: w - 0.6, h: h - 0.2 - basH, fontSize: ptTanim }));
   });
   notlar(s, k);
   return [s];

@@ -1,11 +1,11 @@
-"""M5.1 — Nicemleme (~45 sn).
+"""M5.2 — Nicemleme (~45 sn).
 
 Aynı ağırlıklar bf16 → q8_0 → q4_K_M ızgaralarına yuvarlanır: kutular küçülür, sayılar kabalaşır,
 model boyutu düşer. Boyutlar gerçek: qwen3.5:2b, ollama.com (27.10.2026) → 4,6 / 2,7 / 1,9 GB.
 Son kare: daha az bit = daha az bellek + biraz daha çok hata.
 
 Render (proje kökünden):
-  bash animasyonlar/uret.sh animasyonlar/h05/m5_1_nicemleme.py Nicemleme h05-m5.1-nicemleme
+  bash animasyonlar/uret.sh animasyonlar/h05/m5_2_nicemleme.py Nicemleme h05-m5.2-nicemleme
 """
 import sys
 from pathlib import Path
@@ -41,7 +41,7 @@ def deger_metni(x, bit):
 
 class Nicemleme(DersSahnesi):
     def construct(self):
-        self.kunye(5, "M5.1")
+        self.kunye(5, "M5.2")
 
         bas = yazi("Aynı ağırlıklar, daha az bit", boyut=26, renk_=METIN_IKINCIL, kalin=True).move_to([0, 3.35, 0])
         self.play(FadeIn(bas, shift=DOWN * 0.2), run_time=0.6)
