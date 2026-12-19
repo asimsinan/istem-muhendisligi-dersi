@@ -398,6 +398,8 @@ Zorunlu hücreler ~37 istek; isteğe bağlı hücrelerle ~60 (günlük ücretsiz
 
 **Zorunlu:** Lab teslimi; V5.1 ile makinenize sığacak en büyük modeli **tahmin edip** sonra indirip **ölçmek**; yarım sayfa "Hangi iş yerelde, hangi iş bulutta?" notu.
 
+**Hafta 6'ya hazırlık (Mac kullananlar):** Apple Silicon'da Hafta 6 lab'ının ilk adımı için `ollama pull qwen3.5:2b-q8_0` (2,7 GB) komutunu dersten önce çalıştırın.
+
 **Kurulum Hafta 4'ün ödeviydi:** [ollama.com/download](https://ollama.com/download), ardından `ollama pull qwen3.5:2b` (1,9 GB). Makineniz zorlanıyorsa `qwen3.5:0.8b`.
 
 Lab bu hafta **Colab'da değil, kendi bilgisayarınızda** çalışır (dersin tek istisnası; modeli sizin makineniz çalıştıracak): [hafta-05/lab.ipynb](hafta-05/lab.ipynb) ([indir](https://istem-muhendisligi-dersi.vercel.app/lab/5)). Kuramayanlar için iki yedek yol not defterinde yazılı: Ollama cloud anahtarı ya da Colab'a Ollama kurmak — ölçümü herkes yapar.
@@ -416,48 +418,36 @@ Lab H3/H4'teki düzeneği taşır: **aynı 6 etiketli yorum, aynı ölçüt**, b
 
 ### Hafta 6 — Bağlam mühendisliği
 
-**Bu hafta ne öğreneceksiniz?** İyi soru sormak tek başına yeterli değildir; masaya *doğru bilgiyi*, *doğru sırayla* ve *mümkün olduğunca az gürültüyle* koymak gerekir. Bu hafta, bağlamın anatomisini ve bağlam hatalarına karşı temel stratejileri ele alacağız.
+**Bu hafta ne öğreneceksiniz?** Beş haftadır tek bir istemi iyileştirdiniz. Bu hafta istemin çevresindeki her şeye bakıyoruz: Pencereye ne girer, ne girmez, neden? Haftanın sorusu: "Bağlam penceresi bir milyon token'a çıktı; her şeyi içine koyalım, bitsin. Neden olmuyor?" Cevabın iki yarısı var: **sığmayan sessizce atılır** ve **sığan da eşit okunmaz**.
 
-#### 1) Bağlam anatomisi (modele ne girer?)
+- **Bağlam penceresi:** Modelin tek bir cevap üretirken önünde duran metnin tamamı ve üst sınırı. Pencerede olmayan şey model için yoktur. Benzetme: çalışma masası — kütüphanede binlerce kitap olabilir, yalnızca masaya açtıklarınızla çalışırsınız.
+- **Pencerede ne var?** Sistem istemi · araç tanımları · sohbet geçmişi · belgeler ve araç sonuçları · son mesaj. Asıl soru çoğu zaman pencerenin en küçük parçasıdır ve hepsi **her turda yeniden gönderilir** (H3'teki `messages` listesi).
+- **Bağlam mühendisliği:** İstem mühendisliği ne yazacağınızı sorar; bağlam mühendisliği pencereye neyin gireceğini. Hedef, işi görecek en küçük ve en yüksek sinyalli token kümesidir; her fazladan token modelin **dikkat bütçesinden** düşer (Anthropic, 2025).
+- **Künye ile gerçek pencere aynı şey değil:** `ollama show` çıktısındaki `context length` modelin üst sınırıdır; Ollama'nın o istekte açtığı pencere ayrı bir ayardır (`num_ctx`). Varsayılanı için Ollama'nın kendi belgeleri üç ayrı şey söylüyor (4.096 · 2.048 · ekran kartı belleğine göre; kontrol: 19.12.2026) yani makineye göre değişebilir (hocanın makinesinde künyedeki 262.144 token'ın tamamı açıldı; başka makineler ölçülmedi). Tahmin etmeyin: Kendi pencerenizi `ollama ps` çıktısındaki `CONTEXT` sütunundan okuyun; lab'ın ilk adımı ayrıca modelin gerçekten kaç token **okuduğuna** bakar. Apple Silicon'da varsayılan `qwen3.5:2b` MLX ile çalışır ve pencere ayarını yok sayar; bu adım için `ollama pull qwen3.5:2b-q8_0` (2,7 GB) gerekir. Sığmayan kısım hata ya da uyarı vermeden atılır.
+- **Ortada kaybolmak (lost in the middle):** Aynı bilgi başta ve sonda iyi, ortada kötü kullanılır. İlk ölçümde (Liu vd., 2023; GPT-3.5-Turbo, 20 belge) cevap belgesi baştayken doğruluk %75,8, ortadayken %53,8 — hiç belge verilmeyen durumun (%56,1) altında. Sayılar 2023 modellerinden; kalıcı olan sayı değil kalıptır ve kendi modelinizde ölçülür.
+- **Bağlam çürümesi (context rot):** Girdi uzadıkça, pencere dolmasa bile güvenilirlik düşer (Chroma, 2025: 18 model, 194.480 çağrı). Aranan bilgiye benzeyen tek bir **çeldirici** bile sonucu düşürür.
+- **Dört hata biçimi (Breunig, 2025):** zehirlenme (bağlama giren hata tekrar tekrar kaynak gösterilir) · dikkat dağılması (model yeni plan kurmak yerine uzun geçmişi tekrarlar) · karışıklık (gereksiz içerik cevabı bozar; 46 araçla başaramayan model 19 araçla başarıyor) · çatışma (bağlamdaki parçalar çelişir).
+- **Dört strateji, dört bedel:** **kademeli açma** (içeriğin kendisi değil adresi taşınır; yanlış belge seçilebilir) · **sıkıştırma** (eski geçmiş özete iner; ayrıntı ve önbellek kaybedilir) · **not alma** (önemli bilgi pencere dışına yazılır; neyi yazacağına model karar verir) · **alt ajan** (keşif ayrı pencerede yapılır, geriye özet döner; toplam token ve süre artar).
+- **Sessiz bellek kaybı:** Özet ya da kırpma bir ayrıntıyı düşürdüğünde model "bilmiyorum" demez; akıcı bir cevap uydurur.
+- **Alan henüz anlaşmış değil:** Anthropic (2025) uzun görevlerde sıkıştırmayı ilk kaldıraç sayar. Bouchard (2026) kendi ürününde tam geçmişle %92, sıkıştırmayla %38 hatırlama ölçtü ve sıkıştırmanın **önbelleği** bozduğu için tur başına yaklaşık iki kat pahalı olduğunu buldu. Bu ölçüm tek bir üründen, 11–13 turluk sohbetlerden ve az denemeden geliyor; ders kuralı değil, karşı görüştür.
+- **Önce kısıtı adlandır:** Sığıyor mu? Pahalı ya da yavaş mı? Kalite **ölçülerek** mi düşüyor? Birine "evet" diyorsanız en hafif çareden başlayın (kırpma, not), sonra yeniden ölçün. Üçüne de "hayır" diyorsanız hiçbir şey yapmayın: Tam geçmiş en basit ve en güvenilir stratejidir.
 
-Modele gönderilen tipik bir paket şu katmanlardan oluşur:
+**Zorunlu:** Lab teslimi; konum tablonuzu grafik olarak `sonuclar.md`'ye eklemek; yarım sayfa "Kendi projemde hangi kısıt geçerli, hangi stratejiyi seçerdim?" notu.
 
-1. Sistem talimatı (rol ve kurallar)
-2. Araç tanımları (varsa)
-3. Sohbet geçmişi
-4. Dışarıdan eklenen belgeler veya RAG parçaları
-5. Kullanıcının son mesajı
+Lab yine **kendi bilgisayarınızda** çalışır (Ollama; ek kütüphane gerekmez): [hafta-06/lab.ipynb](hafta-06/lab.ipynb) ([indir](https://istem-muhendisligi-dersi.vercel.app/lab/6)). Dört adım:
 
-Alıştırma: Bir sohbet ekran görüntüsünde veya log'da "hangi satır hangi katmana ait?" sorusunu cevaplayarak etiketleme yapmak.
+1. **Pencere tuzağı (10 dk):** Uzun bir metnin başına ve sonuna birer kod konur, ikisi de sorulur. Varsayılan pencerede kaç token okundu, hangi kod kayboldu, model bunu söyledi mi?
+2. **Konum deneyi (20 dk):** Cevabı iki ayrı cümlede duran bir soru (siparişi kim hazırladı + o kişinin dahili telefonu) ilgisiz cümlelerin arasına gömülür: 3 konum × 4 uzunluk (2 / 8 / 16 / 32 bin token) × 5 deneme. Kelimesi kelimesine eşleşen kolay soruda ders modeli konuma bakmadan hep doğru cevap verdiği için soru bilerek zor seçildi; isteğe bağlı adım ikisini karşılaştırır. Yavaş makineler için küçültülmüş ızgara not defterinde hazır.
+3. **Geçmiş stratejileri (20 dk):** 15 turluk bir sohbette ilk turda söylenen müşteri numarası son turda sorulur. Dört kol: tam geçmiş · son 6 mesaj · uzun çıktıları kırpma · özetleme. Ölçülen: hatırlama, okunan token, süre.
+4. **Karar (10 dk):** Kendi ölçümünüzde hangi kısıt gerçekten vardı? Kararınızı sayılarınızla yazın.
 
-#### 2) Bağlam neden bozulur? (hata türleri)
+`lab.ipynb` ve `sonuclar.md` GitHub reponuzda `hafta-06/` klasörüne konur. Son tarih Hafta 8 dersidir (Hafta 7 vize).
 
+**Bu haftanın sayfaları:** [Bağlam bütçesi simülatörü](https://istem-muhendisligi-dersi.vercel.app/h06/butce) · [Ortada kaybolmak: yayımlanmış eğri ve sizinki](https://istem-muhendisligi-dersi.vercel.app/h06/ortada)
 
-| Sorun                    | Ne olur?                                 | Basit çare                                        |
-| ------------------------ | ---------------------------------------- | ------------------------------------------------- |
-| **Context rot**          | Metin uzadıkça önemli bilgi kaybolur     | Özetle (compaction) veya gereksiz kısımları çıkar |
-| **Lost-in-the-middle**   | Ortadaki bilgi daha az dikkat çeker      | Önemli bilgiyi başa veya sona yerleştir; kısalt   |
-| **Gürültü / fazla araç** | Çok fazla seçenek modelin kararını bozar | Az ve net araç tanımla; kademeli açma uygula      |
-| **Context poisoning**    | Yanlış veya zararlı metin bağlama sızar  | Kaynak kontrolü ve ayırıcılar kullan (Hafta 12)   |
+**Ders videoları:** M6.1 Bağlam bir bütçedir · M6.2 Ortada kaybolmak · M6.3 Sıkıştırma · M6.4 Kademeli açma · M6.5 Alt ajan izolasyonu.
 
-
-
-
-#### 3) Üç temel strateji
-
-- **Sıkıştırma (compaction):** Uzun sohbet geçmişini özetleyip yeni bağlam penceresiyle devam etmektir.
-- **Kademeli açma / tam zamanında ekleme (JIT):** Tüm bilgiyi baştan yüklemek yerine, dosya yolunu vermek ve yalnızca ihtiyaç duyulduğunda ilgili bölümü okutmaktır.
-- **Yüksek sinyal / düşük token:** Aynı işi daha az ama daha özenle seçilmiş metinle yaptırmaktır.
-
-**Zorunlu lab (ikisini de deneyin, birini ödevde derinleştirin):**
-
-1. Compaction: Uzun bir sohbeti özetleyip devam etmek; özetten önce ve sonra cevap kalitesini not etmek.
-2. JIT: Büyük bir metni komple bağlama gömmek ile parça parça okutmak arasındaki farkı token ve kalite açısından karşılaştırmak.
-
-**Ödev:** Kısa rapor (en fazla 1 sayfa): "Hangi strateji hangi durumda etkili? Bir başarısız bağlam örneği ve uyguladığınız düzeltme."
-
-**Kavramsal:** Alt ajanlara iş bölerek bağlamı ayırma (sub-agent isolation) fikri tanıtılacaktır; kod yazılmayacaktır.  
-**İleri okuma:** Anthropic'in context engineering yazısı.
+**Kaynaklar:** [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) · [Chroma, Context Rot](https://trychroma.com/research/context-rot) · [Liu vd., Lost in the Middle](https://arxiv.org/abs/2307.03172) · [Breunig, How Long Contexts Fail](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) · [Bouchard, Why We Stopped Compacting Our Agent's Context](https://pub.towardsai.net/we-stopped-compacting-our-agents-context-f1f6282a5715)
 
 ---
 

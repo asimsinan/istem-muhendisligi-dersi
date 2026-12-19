@@ -1,0 +1,672 @@
+# HAFTA 6 — Bağlam mühendisliği
+# Durum: ÜRETİLDİ (19.12.2026). Akış: YOL-HARITASI.md §5 "Hafta 6 planı" (31.10.2026 hoca kararları).
+# Kaynaklar: Anthropic "Effective context engineering" (29.09.2025) · Chroma "Context Rot" (14.07.2025) ·
+# Liu vd. "Lost in the Middle" (arXiv 2307.03172) · Breunig "How Long Contexts Fail" (22.06.2025, birincil kaynaktan) ·
+# Bouchard (18.08.2026) · Ollama belgeleri (19.12.2026: varsayılan pencere için üç sayfa üç ayrı değer veriyor).
+# Liu vd. konum sayıları interaktif/src/veri/h06-liu.json ile AYNI (tek kaynak).
+# Notlardaki [dk] işaretleri dersin başından itibaren yaklaşık zamanı gösterir.
+
+deste:
+  ad: hafta-06
+  hafta: 6
+  katman: 1
+  baslik: "Hafta 6 · Bağlam mühendisliği"
+  yazar: "Asım Sinan Yüksel"
+
+slaytlar:
+
+  # ───────────────────────── AÇILIŞ (10 dk) ─────────────────────────
+
+  - id: kapak
+    tur: kapak
+    bolum: Açılış
+    ust: "Hafta 6"
+    baslik: "Bağlam mühendisliği"
+    alt: "Pencereye ne girer, ne girmez, neden?"
+    yazar: "Asım Sinan Yüksel · Bahar 2027"
+    not: |
+      [0] Bilgisayarlar açık, Ollama çalışır durumda olsun. Lab yine kendi makinelerinde.
+
+  - id: gecen-hafta
+    tur: ifade
+    etiket: "Geçen haftadan"
+    metin: "Model bir hizmet değil, bir dosyaydı. Bugün o dosyanın önündeki masaya bakıyoruz."
+    alt: "Sınıfın H5 tabloları: Doğruluk aralığı dardı, hız aralığı çok genişti. Ödevde bir de uzun bir metin verdiniz."
+    not: |
+      [1] 2–3 sonuclar.md'den yerel/bulut kararını okuyun. Sonra ödevin son maddesine geçin.
+
+  - id: odev-sorusu
+    tur: ifade
+    etiket: "Ödevden"
+    metin: "Yerel modelinize çok uzun bir Türkçe metin verdiniz. Ne oldu?"
+    alt: "Hata verdi mi? Yavaşladı mı? Metnin başını hatırladı mı? Aynı model, aynı metin: Herkes aynı sonucu aldı mı?"
+    not: |
+      [2] Üç dört öğrenciden cevap alın. Çoğu "cevap verdi ama metnin başını bilmiyordu" diyecek; bazıları hiçbir şey fark etmemiş olacak. Tahtaya yazın, hemen çözmeyin.
+
+  - id: canli-deneme
+    tur: ifade
+    etiket: "Canlı deneme"
+    metin: "Metnin başına bir kod, sonuna bir kod koyalım. İkisini de soralım."
+    alt: "Pencereyi 4.096 token'a sabitleyince model hata vermiyor, uyarı vermiyor. Baştaki kodu bilmiyor — ve bir tane uyduruyor."
+    link: { url: "https://istem-muhendisligi-dersi.vercel.app/demo/6", metin: "istem-muhendisligi-dersi.vercel.app/demo/6" }
+    not: |
+      [3] demo.ipynb, H6·1. Hücre iki tur yazdırır. İlk tur ders modeliyle (MLX): üç satır da aynı, model pencere ayarını yok sayıyor ve hücre bunu söylüyor. İkinci tur qwen3.5:2b-q8_0 ile: 4.096 satırında "okunan" yaklaşık 2 bin token, baştaki kod yok. Hoca ölçümünde (19.12.2026) model şunu yazdı: "MAĞAZA MÜDÜRÜ PAPATYA-84" — sondaki kod doğru, baştaki kod yerine metinden ilgisiz bir ifade. Ekrandaki cevabı yüksek sesle okuyun; cevap çalıştırmadan çalıştırmaya değişebilir ama "bulamadım" demez.
+
+  - id: bugunun-sorusu
+    tur: ifade
+    etiket: "Bugünün sorusu"
+    metin: "Bağlam penceresi bir milyon token'a çıktı. O hâlde her şeyi içine koyalım, bitsin. Neden olmuyor?"
+    alt: "İki ayrı sorun var: sığmayan sessizce atılıyor; sığan da eşit okunmuyor."
+    not: |
+      [5] El kaldırtın: Kim "pencere yeterince büyürse sorun biter" diyor? Kapanışta bu soruya sınıfın kendi ölçümüyle döneceğiz.
+
+  - id: neredeyiz
+    tur: video
+    baslik: "Neredeyiz?"
+    dosya: ../../animasyonlar/render/h01-m1.3k-dort-katman-kisa.mp4
+    kapak: ../../animasyonlar/render/h01-m1.3k-dort-katman-kisa-kapak.png
+    ipucu: "İstem katmanından bağlam katmanına çıkıyoruz: Artık soru “ne yazayım” değil, “pencereye ne girsin”."
+    not: |
+      [6] Kısa geçin. Beş haftadır tek bir istemi iyileştirdik; bugünden itibaren istemin çevresindeki her şeyi yönetiyoruz.
+
+  - id: hedefler
+    tur: liste
+    numarali: true
+    baslik: "Bu hafta neler öğreneceğiz?"
+    maddeler:
+      - "Pencerede ne olduğunu ve her turda yeniden gönderildiğini açıklamak"
+      - "Uzun bağlamın güvenilirliği neden düşürdüğünü açıklamak ve konum etkisini kendi modelinizde ölçmek"
+      - "Dört stratejiyi tanımak: kademeli açma, sıkıştırma, not alma, alt ajan"
+      - "Bir sıkıştırma kararını ölçerek gerekçelendirmek"
+    not: |
+      [7] Dördüncü madde haftanın omurgası: Strateji seçilmez, ölçülür.
+
+  - id: bugunun-plani
+    tur: tablo
+    baslik: "Bugünün planı"
+    basliklar: ["Bölüm", "Süre", "Ne yapacağız?"]
+    genislikler: [3.8, 1.4, 6.9]
+    satirlar:
+      - ["1 · Bağlamın anatomisi", "15 dk", "Pencerede ne var, kim yazıyor, ne kadar tutuyor"]
+      - ["2 · Bağlam neden bozulur?", "20 dk", "Ortada kaybolmak, bağlam çürümesi, dört hata biçimi"]
+      - ["3 · Dört strateji", "25 dk", "Kademeli açma, sıkıştırma, not alma, alt ajan"]
+      - ["4 · Ne zaman hangisi?", "15 dk", "İki karşıt görüş ve “önce kısıtı adlandır”"]
+      - ["Mola + Lab", "70 dk", "Kendi pencerenizi, konum etkisini ve dört stratejiyi ölçün"]
+      - ["Kapanış", "10 dk", "Sınıfın eğrisi, özet, ödev"]
+    not: |
+      [8] Lab iki deney içeriyor ve sıkışık; molayı uzatmayın.
+
+  # ───────────────────── BÖLÜM 1 · BAĞLAMIN ANATOMİSİ (15 dk) ─────────────────────
+
+  - id: bolum-1
+    tur: bolum
+    bolum: "Bölüm 1"
+    baslik: "Bağlamın anatomisi"
+    alt: "Pencerede ne var?"
+    not: |
+      [10]
+
+  - id: baglam-penceresi
+    tur: kavram
+    baslik: "Bağlam penceresi"
+    tanim: "Modelin tek bir cevap üretirken önünde duran metnin tamamı ve bunun üst sınırı. Token ile ölçülür; pencerede olmayan şey model için yoktur."
+    ornek: "Sistem istemi + araç tanımları + sohbet geçmişi + belgeler + son mesajınız. Hepsi aynı pencereyi paylaşır."
+    benzetme: "Çalışma masası: Kütüphanede binlerce kitap olabilir, ama yalnızca masaya açtıklarınızla çalışırsınız. Masa dolunca bir şeyi kaldırmanız gerekir."
+    not: |
+      [10] H5 bağı: "Dosyada hafıza yok" demiştik. Hafıza gibi görünen her şey bu pencereye yeniden konan metindir. Masa benzetmesini haftanın sonuna kadar kullanacağız.
+
+  - id: pencerede-ne-var
+    tur: tablo
+    baslik: "Pencerede ne var?"
+    basliklar: ["Katman", "Kim yazar?", "Nasıl büyür?"]
+    genislikler: [3.0, 3.4, 5.7]
+    satirlar:
+      - ["Sistem istemi", "Geliştirici", "Sabit; her istekte yeniden gider"]
+      - ["Araç tanımları", "Geliştirici", "Araç sayısıyla; kullanılmasa da yer kaplar"]
+      - ["Sohbet geçmişi", "Kullanıcı + model", "Her turda; en hızlı büyüyen katman"]
+      - ["Belgeler, araç sonuçları", "Uygulama", "Tek bir PDF ya da arama sonucu binlerce token"]
+      - ["Son mesaj", "Kullanıcı", "Genellikle en küçük katman"]
+    alt: "Asıl soru çoğu zaman pencerenin en küçük parçasıdır. Geri kalanı siz ya da uygulamanız koydunuz."
+    not: |
+      [12] H3 bağı: messages listesi. Orada her turda listeyi baştan gönderdiğimizi görmüştük; bugün o listenin maliyetine bakıyoruz. Araç tanımları Hafta 10'da ayrıntılı gelecek; şimdilik "modelin kullanabileceği işlevlerin açıklamaları" demek yeterli.
+
+  - id: m6-1
+    tur: video
+    baslik: "Bağlam bir bütçedir"
+    dosya: ../../animasyonlar/render/h06-m6.1-baglam-butce.mp4
+    kapak: ../../animasyonlar/render/h06-m6.1-baglam-butce-kapak.png
+    ipucu: "8.000 token'lık pencere katman katman doluyor. İkinci turda geçmiş büyüyor ve sınır aşılıyor."
+    not: |
+      [14] M6.1, 21 sn. Son karede durun: "Her tur, bütçeyi baştan ödersiniz." Sorun: İkinci turda büyüyen katman hangisiydi?
+
+  - id: dikkat-butcesi
+    tur: ifade
+    etiket: "Haftanın tanımı"
+    metin: "İstem mühendisliği ne yazacağınızı sorar. Bağlam mühendisliği, pencereye neyin gireceğini."
+    alt: "Hedef: işi görecek en küçük, en yüksek sinyalli token kümesi. Her fazladan token modelin dikkat bütçesinden düşer."
+    kaynak: "Anthropic, Effective context engineering for AI agents (29.09.2025)"
+    not: |
+      [15] "Dikkat bütçesi" (attention budget) Anthropic'in metaforu. Vurgu: Bağlam bedava bir depo değil, sınırlı bir kaynak. Bölüm 2 bunun kanıtı.
+
+  - id: kunye-gercek
+    tur: tablo
+    baslik: "Künye ne diyor, Ollama ne kullanıyor?"
+    basliklar: ["Kaynak", "Varsayılan pencere"]
+    genislikler: [6.6, 5.5]
+    satirlar:
+      - ["Model künyesi (ollama show)", "262.144 token: modelin üst sınırı"]
+      - ["Ollama belgeleri · SSS", "4.096 token"]
+      - ["Ollama belgeleri · Modelfile", "2.048 token"]
+      - ["Ollama belgeleri · bağlam uzunluğu", "Ekran kartı belleğine göre 4 bin / 32 bin / 256 bin"]
+      - ["Hocanın makinesi (0.40.13, Apple Silicon)", "262.144 token: künyeyle aynı (ollama ps)"]
+      - ["Sizin makineniz", "ollama ps → CONTEXT sütunu"]
+    alt: "Belgelere göre varsayılan pencere makineye göre değişebilir. Tahmin etmeyin: Kendi makinenizde ollama ps ile bakın."
+    kaynak: "docs.ollama.com · hoca ölçümü (19.12.2026)"
+    not: |
+      [17] Künyedeki sayı modelin kaldırabileceği üst sınır; Ollama'nın o istekte açtığı pencere ayrı bir ayar (num_ctx). Fazlası hata vermeden atılır. Hocanın makinesinde (Apple Silicon, MLX) varsayılan pencere künyeyle aynı çıktı: 262.144; ayrıca MLX sürümü num_ctx ayarını yok sayıyor (ölçüldü), q8_0 sürümü uyuyor. Belgelere göre belleği az ya da ekran kartsız makinelerde daha küçük olabilir; bu ölçülmedi. Birkaç öğrenciye ollama ps çıktısını okutun ve tahtaya yazın: Farklı sayılar çıkarsa H5 ödevindeki farklı sonuçların sebebi budur; herkes aynı sayıyı okursa bunu da söyleyin ve belgelerin güncel olmadığını not edin. Pencereyi büyütmenin bedeli bellek: H5'teki ×1,2 payının bağlam kısmı.
+
+  - id: v6-1
+    tur: interaktif
+    baslik: "Canlı: Bağlam bütçesi simülatörü"
+    url: "https://istem-muhendisligi-dersi.vercel.app/h06/butce"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/h06/butce"
+    adimlar:
+      - "Pencereyi 8 bin yapın: Bir destek asistanının bağlamı sığıyor mu?"
+      - "Kritik bilgiyi “sohbetin 3. mesajı”na koyun, sonra geçmişi kırpın. Ne oldu?"
+      - "Üç stratejiyi sırayla açın: Hangisi en çok yer açıyor, bedeli ne?"
+    sure: "4 dakika · ikişerli"
+    not: |
+      [20] Sayılar örnek, gerçek ölçüm değil; sayfada da yazıyor. Amaç sezgi: En çok yer kaplayan katman genellikle belgeler ve geçmiş, soru değil. Stratejiler Bölüm 3'te ayrıntılı gelecek; burada yalnızca oynasınlar.
+
+  - id: kontrol-anatomi
+    tur: kontrol
+    cevap_slayti: true
+    soru: "Ollama'da pencere 4.096 token. 20.000 token'lık bir metin gönderdiniz. Ne olur?"
+    secenekler:
+      - "Model hata verir ve isteği reddeder"
+      - "Metin sessizce kırpılır; model kalanıyla cevap üretir"
+      - "Pencere kendiliğinden 20.000 token'a büyür"
+      - "Model metni önce özetler, sonra cevap verir"
+    dogru: 1
+    aciklama: "Hata yok, uyarı yok. Model yalnızca pencereye sığan kısmı görür ve eksik bilgiyle de akıcı bir cevap üretir. Bu yüzden “okunan” token sayısına bakmak gerekir."
+    not: |
+      [24] 30 saniye. Demoda canlı görmüş oldular; burada adını koyuyoruz.
+
+  # ───────────────────── BÖLÜM 2 · BAĞLAM NEDEN BOZULUR? (20 dk) ─────────────────────
+
+  - id: bolum-2
+    tur: bolum
+    bolum: "Bölüm 2"
+    baslik: "Bağlam neden bozulur?"
+    alt: "Sığan her şey eşit okunmuyor"
+    not: |
+      [25] Geçiş: Pencereyi açtık, metin sığdı. Sorun bitti mi?
+
+  - id: m6-2
+    tur: video
+    baslik: "Ortada kaybolmak"
+    dosya: ../../animasyonlar/render/h06-m6.2-ortada-kaybolmak.mp4
+    kapak: ../../animasyonlar/render/h06-m6.2-ortada-kaybolmak-kapak.png
+    ipucu: "Aynı bilgi başta, ortada ve sonda. Doğruluk bir U çiziyor; bağlam uzayınca eğrinin tamamı aşağı iniyor."
+    not: |
+      [26] M6.2, 25 sn. İki ayrı etki var, ayırın: (1) konum etkisi, U eğrisi; (2) uzunluk etkisi, eğrinin tamamı aşağı kayıyor.
+
+  - id: liu
+    tur: sayilar
+    baslik: "Ortada kaybolmak: ilk ölçüm"
+    ogeler:
+      - { sayi: "%75,8", ad: "başta", aciklama: "Cevabı içeren belge 20 belgenin ilki" }
+      - { sayi: "%53,8", ad: "ortada", aciklama: "Aynı belge 10. sırada" }
+      - { sayi: "%56,1", ad: "belgesiz", aciklama: "Modele hiç belge verilmediğinde" }
+    alt: "Doğru bilgiyi ortaya koymak, hiç vermemekten kötü çıkmış. Sayılar 2023'ün modelinden (GPT-3.5-Turbo); sizinkini lab'da ölçeceksiniz."
+    kaynak: "Liu vd., Lost in the Middle (arXiv 2307.03172)"
+    not: |
+      [28] Bu sayıları 2026 modellerinin sayısı gibi sunmayın. Kalıcı olan sayı değil, kalıp: konum sonucu değiştirir. Yeni modellerde eğri daha sığ olabilir; lab bunu sınayacak.
+
+  - id: v6-2
+    tur: interaktif
+    baslik: "Canlı: Yayımlanmış eğri ve sizinki"
+    url: "https://istem-muhendisligi-dersi.vercel.app/h06/ortada"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/h06/ortada"
+    adimlar:
+      - "Belge sayısını 10, 20, 30 yapın: Eğri nasıl değişiyor?"
+      - "Modeli değiştirin: U her modelde aynı derinlikte mi?"
+      - "Lab'dan sonra kendi baş / orta / son yüzdelerinizi girin."
+    sure: "3 dakika"
+    not: |
+      [31] Sekmeyi açık bırakın; lab'ın ikinci adımından sonra buraya dönecekler.
+
+  - id: chroma
+    tur: sayilar
+    baslik: "Bağlam çürümesi: 2025 ölçümü"
+    ogeler:
+      - { sayi: "18", ad: "model", aciklama: "Güncel kapalı ve açık modeller" }
+      - { sayi: "194 bin", ad: "çağrı", aciklama: "194.480 istek · 8 uzunluk, 11 konum" }
+      - { sayi: "1", ad: "çeldirici", aciklama: "Aranana benzeyen tek bir cümle bile sonucu düşürüyor" }
+    alt: "Girdi uzadıkça güvenilirlik her modelde düşüyor. Soru ile aranan bilgi birbirine ne kadar az benziyorsa, düşüş o kadar hızlı."
+    kaynak: "Chroma, Context Rot (14.07.2025)"
+    not: |
+      [33] Bağlam çürümesi (context rot): Pencere dolmadan da olur. Şaşırtıcı yan bulgu: Samanlık karıştırıldığında sonuç daha iyi çıkıyor; düzgün akan ilgisiz metin modeli daha çok oyalıyor. Lab'ın isteğe bağlı adımı çeldirici ekliyor.
+
+  - id: dort-hata
+    tur: tablo
+    baslik: "Uzun bağlam dört biçimde bozulur"
+    basliklar: ["Biçim", "Ne olur?", "Örnek"]
+    genislikler: [2.6, 4.6, 4.9]
+    satirlar:
+      - ["Zehirlenme", "Bir hata bağlama girer ve tekrar tekrar kaynak gösterilir", "Oyun oynayan ajan, uydurduğu hedefin peşinden gidiyor"]
+      - ["Dikkat dağılması", "Geçmiş uzar; model yeni plan kurmak yerine eskiyi tekrarlar", "100 bin token'ı aşan ajan aynı eylemleri yineliyor"]
+      - ["Karışıklık", "Gereksiz içerik cevabı bozar", "46 araç tanımıyla başaramayan model, 19 araçla başarıyor"]
+      - ["Çatışma", "Bağlamdaki parçalar birbiriyle çelişir", "Parça parça verilen görevde başarı ortalama %39 düşüyor"]
+    alt: "Dördünün ortak noktası: Model bağlamdaki her şeyi kullanmaya çalışır. Oraya koyduğunuz şey zararsız değildir."
+    kaynak: "Breunig, How Long Contexts Fail (22.06.2025)"
+    not: |
+      [36] Özgün adlar: context poisoning, distraction, confusion, clash. Örneklerin kaynakları Breunig'in yazısında: Gemini'nin Pokémon ajanı (DeepMind raporu), araç sayısı deneyi (arXiv 2411.15399, nicemlenmiş Llama 3.1 8B), parçalı istem çalışması (arXiv 2505.06120). Karışıklık satırı Hafta 10'un habercisi: Her aracı her zaman vermeyin.
+
+  - id: milyon
+    tur: ifade
+    etiket: "Bölümün cümlesi"
+    metin: "Bir milyon token'lık pencere, bir milyon token'lık dikkat demek değil."
+    alt: "Pencere büyüdükçe sığma sorunu küçülür; okuma sorunu büyür."
+    not: |
+      [39] Bugünün sorusunun yarı cevabı. Diğer yarısı maliyet; Bölüm 4'te.
+
+  - id: kontrol-bozulma
+    tur: kontrol
+    cevap_slayti: true
+    soru: "30 sayfalık bir sözleşmeyi modele verip tek bir maddeyi soracaksınız. Talimatınızı nereye yazarsınız?"
+    secenekler:
+      - "Yalnızca en başa; model önce talimatı okusun"
+      - "Sözleşmenin ortasına, ilgili maddenin yanına"
+      - "Sözleşmeden sonra, en sona"
+      - "Fark etmez; model hepsini aynı dikkatle okur"
+    dogru: 2
+    aciklama: "Baş ve son güçlü, orta zayıftır. Uzun belgede soruyu ve talimatı belgeden sonra yazmak (ya da sonda yinelemek) en güvenli yoldur. Kritik bilgiyi ortaya gömmeyin."
+    not: |
+      [41] Pratik kural: uzun belge üstte, soru altta. H4'teki "talimatı ayırıcılarla ayır" kuralıyla birlikte kullanın.
+
+  # ───────────────────── BÖLÜM 3 · DÖRT STRATEJİ (25 dk) ─────────────────────
+
+  - id: bolum-3
+    tur: bolum
+    bolum: "Bölüm 3"
+    baslik: "Dört strateji"
+    alt: "Pencereyi yönetmenin yolları ve bedelleri"
+    not: |
+      [45]
+
+  - id: dort-strateji
+    tur: tablo
+    baslik: "Dört strateji, tek bakışta"
+    basliklar: ["Strateji", "Ne yapar?", "Bedeli"]
+    genislikler: [2.9, 4.9, 4.3]
+    satirlar:
+      - ["Kademeli açma", "Önce yalnızca başlıklar; içerik gerekince yüklenir", "Fazladan bir adım; yanlış belgeyi seçebilir"]
+      - ["Sıkıştırma", "Eski geçmiş bir özete indirilir", "Ayrıntı kaybolur; önbellek bozulur"]
+      - ["Not alma", "Model önemli bilgiyi pencere dışına yazar, gerekince okur", "Neyi yazacağına model karar verir"]
+      - ["Alt ajan", "Keşif ayrı bir pencerede yapılır; geriye özet döner", "Toplamda daha çok token ve süre"]
+    alt: "Hiçbiri bedava değil. Masa benzetmesiyle: fihristi açmak, özet çıkarmak, deftere yazmak, işi bir arkadaşa vermek."
+    kaynak: "Anthropic, Effective context engineering for AI agents (29.09.2025)"
+    not: |
+      [46] Özgün adlar: just-in-time context, compaction, structured note-taking, sub-agent architectures. Beşinci ve en hafif teknik araç sonuçlarını temizlemek/kırpmak; lab'da "çıktıları kırp" kolu olarak ölçülecek.
+
+  - id: kademeli
+    tur: kavram
+    baslik: "Kademeli açma"
+    tanim: "Pencereye içeriğin kendisi değil, adresi konur: dosya adları, başlıklar, kısa açıklamalar. Model hangisine ihtiyacı olduğuna karar verir ve yalnızca onu yükler."
+    ornek: "Altı belgenin adı 240 token. Seçilen iade politikası 320 token daha. Hepsini baştan yüklemek 48.000 token olurdu."
+    benzetme: "Kitabın içindekiler sayfası: Önce başlıklara bakarsınız, sonra yalnızca gereken bölümü açarsınız."
+    not: |
+      [48] Hafta 8 bağı: RAG aynı fikrin arama ile yapılan hâli. Bedel: Model yanlış belgeyi seçerse doğru bilgi pencereye hiç girmez; bu yüzden başlıklar ve açıklamalar iyi yazılmalı.
+
+  - id: m6-4
+    tur: video
+    baslik: "Kademeli açma"
+    dosya: ../../animasyonlar/render/h06-m6.4-kademeli-acma.mp4
+    kapak: ../../animasyonlar/render/h06-m6.4-kademeli-acma-kapak.png
+    ipucu: "Altı dosya adı 240 token tutuyor. Model birini seçince yalnızca o belge açılıyor."
+    not: |
+      [50] M6.4, 16 sn.
+
+  - id: sikistirma
+    tur: kavram
+    baslik: "Sıkıştırma"
+    tanim: "Pencere dolmaya yaklaşınca eski geçmiş modele özetletilir; özet eski mesajların yerine konur ve sohbet oradan devam eder."
+    ornek: "7.400 token'lık geçmiş 900 token'lık bir özete iner. Son birkaç mesaj aynen kalır."
+    benzetme: "Ders notu çıkarmak: 40 sayfalık bölümü bir sayfaya indirirsiniz; sınavda not dışında kalan ayrıntı sorulursa yoktur."
+    not: |
+      [52] İki bedeli şimdiden söyleyin, Bölüm 4'te sayılarıyla gelecek: (1) özete girmeyen ayrıntı sessizce kaybolur; (2) geçmişin başı değiştiği için önbellek indirimi biter.
+
+  - id: m6-3
+    tur: video
+    baslik: "Sıkıştırma"
+    dosya: ../../animasyonlar/render/h06-m6.3-sikistirma.mp4
+    kapak: ../../animasyonlar/render/h06-m6.3-sikistirma-kapak.png
+    ipucu: "Özete girmeyen ayrıntılara ve sağdaki önbellek göstergesine bakın."
+    not: |
+      [54] M6.3, 19 sn. Düşen ayrıntılara ve "dolu → boş" önbellek göstergesine dikkat çekin.
+
+  - id: sessiz-kayip
+    tur: ifade
+    etiket: "Dikkat"
+    metin: "Özet bir ayrıntıyı düşürdüğünde model “bilmiyorum” demez. Akıcı bir cevap uydurur."
+    alt: "Buna sessiz bellek kaybı diyeceğiz. Açılıştaki kırpma ile aynı sorun: Eksik bilgi hata olarak değil, yanlış cevap olarak geri gelir."
+    not: |
+      [55] Demo H6·3'ü burada çalıştırın (4 kol, 2 deneme). "Son 6 mesaj" ve çoğu zaman "özetle" kolunda numara kayboluyor; cevabın nasıl göründüğünü okuyun.
+
+  - id: not-alma
+    tur: kavram
+    baslik: "Not alma"
+    tanim: "Model, ileride gerekecek bilgiyi pencere dışındaki kalıcı bir yere (bir dosya, bir yapılacaklar listesi) yazar ve gerektiğinde geri okur."
+    ornek: "notlar.md: “Müşteri no 77302 · iade talebi açıldı · kargo bekleniyor”. 15 tur sonra pencerede yer almasa da dosyada durur."
+    benzetme: "Masadaki defter: Kitabı kaldırsanız da not aldığınız satır elinizin altındadır."
+    not: |
+      [57] Sıkıştırmadan farkı: Bilgi kaybolmadan ÖNCE ve seçilerek yazılır. Kodlama ajanlarının proje not dosyaları bunun gündelik örneği; Hafta 11'de harness içinde tekrar göreceğiz.
+
+  - id: alt-ajan
+    tur: kavram
+    baslik: "Alt ajan"
+    tanim: "Geniş bir keşif işi, kendi temiz penceresi olan ayrı bir model çağrısına verilir. Ana pencereye yalnızca kısa sonuç döner."
+    ornek: "Üç alt ajan 38.000'er token okur, 1.400'er token'lık özet döndürür. Ana pencere 115.000 yerine 5.400 token taşır."
+    benzetme: "Grup ödevi: Herkes kendi bölümünü okur, toplantıya yalnızca bir sayfalık özetini getirir."
+    not: |
+      [59] Anthropic'in verdiği tipik ölçü: alt ajan on binlerce token harcar, 1.000–2.000 token'lık özet döndürür. Bedel: toplam token ve süre artar, alt ajan önemli bir şeyi özetine almazsa ana ajan bunu bilemez. Hafta 10–11'de kuracağız.
+
+  - id: m6-5
+    tur: video
+    baslik: "Alt ajan izolasyonu"
+    dosya: ../../animasyonlar/render/h06-m6.5-alt-ajan.mp4
+    kapak: ../../animasyonlar/render/h06-m6.5-alt-ajan-kapak.png
+    ipucu: "Her alt ajan kendi penceresinde çalışıyor; ana pencereye yalnızca kısa özetler dönüyor."
+    not: |
+      [61] M6.5, 17 sn.
+
+  - id: hangi-care
+    tur: tablo
+    baslik: "Hangi dert, hangi çare?"
+    basliklar: ["Dert", "İlk bakılacak çare"]
+    genislikler: [5.2, 6.9]
+    satirlar:
+      - ["Sığmıyor", "Kademeli açma; araç çıktılarını kırpma"]
+      - ["Kritik bilgi kayboluyor", "Not alma; bilgiyi başa ya da sona taşıma"]
+      - ["Model eski adımları tekrarlıyor", "Geçmişi budama ya da sıkıştırma"]
+      - ["Araç tanımları modeli şaşırtıyor", "Yalnızca o iş için gereken araçları verme"]
+      - ["Keşif pencereyi dolduruyor", "Alt ajan"]
+    alt: "Önce derdi adlandırın, sonra en hafif çareyi deneyin ve yeniden ölçün."
+    kaynak: "Breunig, How to Fix Your Context (26.06.2025) · derleme"
+    not: |
+      [63] Breunig'in altı çaresi: RAG, tool loadout, context quarantine, pruning, summarization, offloading. Tablo bunları derde göre dizdi.
+
+  - id: kontrol-strateji
+    tur: kontrol
+    cevap_slayti: true
+    soru: "Destek asistanınız 40 turluk sohbetlerde müşteri numarasını unutuyor. En hafif ilk adım hangisi?"
+    secenekler:
+      - "Daha büyük pencereli bir modele geçmek"
+      - "Geçmişi her 10 turda özetletmek"
+      - "Numarayı sabit bir not olarak başta taşımak"
+      - "Her soruda üç alt ajan çalıştırmak"
+    dogru: 2
+    aciklama: "Kaybolan tek ve belli bir bilgi; onu pencerenin güçlü ve sabit bir yerine not olarak koymak yeter. Özetleme aynı bilgiyi yine düşürebilir; büyük pencere ortada kaybolmayı çözmez."
+    not: |
+      [66] Tartışma: "Büyük pencere" neden yetmiyor? Bölüm 2'ye geri bağlayın.
+
+  # ───────────────────── BÖLÜM 4 · NE ZAMAN HANGİSİ? (15 dk) ─────────────────────
+
+  - id: bolum-4
+    tur: bolum
+    bolum: "Bölüm 4"
+    baslik: "Ne zaman hangisi?"
+    alt: "Alan henüz anlaşmış değil"
+    not: |
+      [70] Bu bölümde tek doğru vermiyoruz; iki gerekçeyi gösterip kararı ölçüme bırakıyoruz.
+
+  - id: onbellek
+    tur: kavram
+    baslik: "Önbellek"
+    tanim: "Sağlayıcılar, bir önceki istekle harfi harfine aynı başlayan kısmı yeniden hesaplamaz ve çok daha ucuza fiyatlar. İndirim, metnin değişmeyen ön eki kadar sürer."
+    ornek: "Geçmişin sonuna mesaj eklerseniz ön ek aynı kalır: indirim sürer. Geçmişin başını özetle değiştirirseniz ön ek bozulur: her şey tam fiyat."
+    benzetme: "Okuduğunuz kitaba ayraç koymak: Sayfalar aynıysa kaldığınız yerden sürdürürsünüz; baştaki sayfalar değiştiyse en baştan okursunuz."
+    not: |
+      [71] İngilizcesi prompt caching. Yerel modelde para yok ama aynı mekanizma süre olarak görünür: Ön ek aynıysa Ollama onu yeniden işlemez. Bu kavram olmadan sıradaki slayttaki tartışma anlaşılmaz.
+
+  - id: iki-gorus
+    tur: iki-kolon
+    baslik: "İki görüş"
+    sol:
+      baslik: "Anthropic (2025)"
+      maddeler:
+        - "Bağlam sınırlı bir dikkat bütçesidir"
+        - "Pencere dolmaya yaklaşınca özetle ve temiz pencereyle sürdür"
+        - "Uzun görevlerde sıkıştırma ilk kaldıraçtır"
+    sag:
+      baslik: "Bouchard (2026)"
+      maddeler:
+        - "Önbellekli girdi artık çok ucuz"
+        - "Sıkıştırma hem hatırlamayı hem önbelleği bozdu"
+        - "Varsayılan olarak sıkıştırma; önce kısıtı adlandır"
+    alt: "İkisi de mühendislik gerekçesi. Aradaki fark bir yılda değişen fiyatlar ve ölçülen görev."
+    not: |
+      [73] Çelişki gibi görünen şey aslında koşul farkı: Anthropic pencereye sığmayan, saatlerce süren ajan görevlerinden söz ediyor; Bouchard pencereye rahatça sığan 11–13 turluk bir üründen.
+
+  - id: bouchard
+    tur: sayilar
+    baslik: "Bouchard'ın ölçümü"
+    ogeler:
+      - { sayi: "%92", ad: "tam geçmiş", aciklama: "Eski bir ayrıntıyı doğru hatırlama" }
+      - { sayi: "%38", ad: "sıkıştırılmış", aciklama: "Aynı sorular, üretimdeki sıkıştırma ayarı" }
+      - { sayi: "≈2×", ad: "maliyet", aciklama: "Daha az token, ama önbellek bozulduğu için tur başına daha pahalı" }
+    alt: "Araç çıktılarını sabit boyutta kırpmak ise maliyeti %38 düşürdü ve hatırlamayı bozmadı. Sınırları: tek bir ürün, 11–13 turluk sohbetler, az sayıda deneme; yazar bu konuda kurs satıyor."
+    kaynak: "Bouchard, Why We Stopped Compacting Our Agent's Context (18.08.2026)"
+    not: |
+      [75] Bu bir ders kuralı değil, tartışma malzemesi. Sınırları mutlaka okuyun. Sorun: Bu sonuç 200 turluk bir kodlama ajanına taşınır mı? (Taşınmaz: Orada geçmiş pencereye sığmaz, kısıt başka.)
+
+  - id: kisiti-adlandir
+    tur: akis
+    kademeli: true
+    baslik: "Önce kısıtı adlandır"
+    adimlar:
+      - { ad: "Sığıyor mu?", aciklama: "Okunan token pencerenin altında mı" }
+      - { ad: "Pahalı ya da yavaş mı?", aciklama: "Tur başına maliyet ve süre ölçüldü mü" }
+      - { ad: "Kalite düşüyor mu?", aciklama: "Hatırlama ölçülerek mi, tahminle mi" }
+      - { ad: "En hafif çare", aciklama: "Kırp ya da not al; özetleme en son" }
+      - { ad: "Yeniden ölç", aciklama: "Çare başka bir şeyi bozdu mu" }
+    alt: "Üç sorunun üçüne de “hayır” diyorsanız hiçbir şey yapmayın: Tam geçmiş en basit ve en güvenilir stratejidir."
+    not: |
+      [78] Dersin omurgası: ölçmeden karar verme. Lab'ın dördüncü adımı tam olarak bu akış. "Hiçbir şey yapma" seçeneğinin meşru bir mühendislik kararı olduğunu vurgulayın.
+
+  - id: kontrol-karar
+    tur: kontrol
+    cevap_slayti: true
+    soru: "Sohbetiniz pencerenin beşte birini dolduruyor; maliyet ve süre sorun değil. Arkadaşınız “yine de özetleyelim” diyor. Ne dersiniz?"
+    secenekler:
+      - "Haklı; kısa bağlam hep daha iyidir"
+      - "Kısıt yok; özetleme yalnızca kayıp getirir"
+      - "Özet yerine alt ajan kullanalım"
+      - "Pencereyi küçültüp sorunu görelim"
+    dogru: 1
+    aciklama: "Sığıyor, ucuz, kalite düşüşü ölçülmemiş: Üç soruya da cevap “hayır”. Bu durumda sıkıştırma bir çözüm değil, yeni bir hata kaynağıdır."
+    not: |
+      [82] 30 saniye.
+
+  # ───────────────────────── MOLA (10 dk) ─────────────────────────
+
+  - id: mola
+    tur: mola
+    dakika: 10
+    metin: "Moladan sonra lab kendi bilgisayarınızda. Terminalde ollama list çalışıyor mu, şimdi bakın. Mac kullananlar: listede qwen3.5:2b-q8_0 yoksa indirmeyi şimdi başlatın."
+
+  # ───────────────────────── LAB (60 dk) ─────────────────────────
+
+  - id: lab
+    tur: lab
+    bolum: "Lab"
+    baslik: "Lab: Bağlamı ölçmek"
+    hedef: "Gerçek pencerenizi, konum etkisini ve dört geçmiş stratejisini ölçmek."
+    adimlar:
+      - "Pencere tuzağı: künye ne diyor, model kaç token okuyor?"
+      - "Konum deneyi: iki adımlı soru, 3 konum × 4 uzunluk × 5 deneme."
+      - "Geçmiş stratejileri: tam geçmiş, son 6 mesaj, çıktı kırpma, özetleme."
+      - "Karar: önce kısıtı adlandırın."
+    teslim:
+      - "hafta-06/lab.ipynb"
+      - "sonuclar.md: üç ölçüm + karar"
+    sure: "Lab 60 dk · teslim: Hafta 8 dersi"
+    not: |
+      [95] Yaklaşık 90 istek var ve uzun bağlamlı olanlar yavaş. Kural: Bir hücre çalışırken sonrakinin açıklamasını okusunlar. Yavaş makineler ve 8 GB bellek için 2. adımın başında HIZLI = True var.
+
+  - id: lab-ac
+    tur: interaktif
+    baslik: "Not defterini indirin"
+    url: "https://istem-muhendisligi-dersi.vercel.app/lab/6"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/lab/6"
+    adimlar:
+      - "QR'ı okutun ya da linke tıklayın: Dosya GitHub'da açılır."
+      - "Sağ üstteki indirme (⤓) düğmesiyle indirin; Jupyter ya da VS Code ile açın."
+      - "İlk iki hücreyi çalıştırın: Künye göründü mü? Mac'te ayrıca: ollama pull qwen3.5:2b-q8_0"
+    sure: "3 dakika"
+    not: |
+      [96] Geçen haftaki gibi Colab'da çalışmaz. Ek kütüphane gerekmiyor; openai paketi de kullanılmıyor, çünkü pencere boyutunu istek başına ayarlamak için Ollama'nın kendi adresine gidiyoruz.
+
+  - id: adim-pencere
+    tur: etkinlik
+    baslik: "Adım 1 · Pencere tuzağı (10 dk)"
+    sure: "~10 dakika"
+    kim: "Künyedeki sayı ile okunan sayı aynı mı?"
+    adimlar:
+      - "ollama ps çıktısındaki CONTEXT sütunu: Sizin pencereniz kaç token?"
+      - "4.096'da “okunan” kaç token, hangi kod kayboldu? (Mac'te q8_0 sürümüyle.)"
+      - "Model kaybolan kodu bilmediğini söyledi mi, yoksa uydurdu mu?"
+    istem_not: "Bakılacak sütunlar"
+    istem: |
+      okunan   → modelin gördüğü token
+      baş kodu → ✓ / ✕
+      son kodu → ✓ / ✕
+      ollama ps → bellek ne oldu?
+    not: |
+      [99] Sınıfta farklı "okunan" değerleri çıkabilir: Varsayılan pencere makineye ve sürüme göre değişiyor; güçlü makinelerde metnin tamamı sığabilir. Bu bir arıza değil, bulgunun kendisi. Kırpmayı herkes 4.096 satırında görür. Pencere 32 bine açılınca ollama ps'teki bellek artışını gösterin: H5'in ×1,2 payı.
+
+  - id: adim-egri
+    tur: etkinlik
+    baslik: "Adım 2 · Konum deneyi (20 dk)"
+    sure: "~20 dakika"
+    kim: "Cevap iki ayrı cümlede. Nerede dururlarsa model bulur?"
+    adimlar:
+      - "Önce tahmin edin: Hangi konum en kötü çıkacak?"
+      - "Ölçüm sürerken sonraki adımı okuyun; 32 bin token'lık satırlar yavaştır."
+      - "Yüzdelerinizi V6.2 sayfasına girin ve 2023 eğrisiyle karşılaştırın."
+    istem_not: "Çıktı tablosu"
+    istem: |
+      uzunluk | baş  orta  son
+         2000 | ?/5  ?/5  ?/5
+         8000 | ?/5  ?/5  ?/5
+        16000 | ?/5  ?/5  ?/5
+        32000 | ?/5  ?/5  ?/5
+    not: |
+      [110] Soru iki bilgiyi birleştirmeyi gerektiriyor: siparişi kim hazırladı + o kişinin dahili telefonu. Hoca ölçümü (19.12.2026, qwen3.5:2b; dört uzunluk × 5 deneme, toplam): baş 14/20, orta 14/20, son 20/20 — klasik U değil, sonda duran bilgi kazanıyor. Uzunluk etkisi ÇIKMADI: 2 bin token'da da (3/5 · 4/5 · 5/5) 32 bin token'da da (3/5 · 3/5 · 5/5) tablo benzer; bunu saklamayın, videodaki ikinci iddia bu soruda görünmedi. Kelimesi kelimesine eşleşen kolay soruda 60 denemenin 60'ı doğruydu; isteğe bağlı adım bu karşılaştırmayı yaptırır. 5 denemede 1 fark gürültü sayılır (H5'teki gürültü tabanı); tek makinenin tablosuna değil sınıf toplamına bakın.
+
+  - id: adim-strateji
+    tur: etkinlik
+    baslik: "Adım 3 · Geçmiş stratejileri (20 dk)"
+    sure: "~20 dakika"
+    kim: "Hangisi hatırlıyor, hangisi ucuz? İkisi aynı kol mu?"
+    adimlar:
+      - "Müşteri numarası ilk turda söyleniyor, 13 tur sonra soruluyor."
+      - "Dört kol aynı pencereyle ölçülüyor: hatırlama, okunan token, süre."
+      - "Unutan kol ne dedi: “Bilmiyorum” mu, uydurma mı?"
+    istem_not: "Dört kol"
+    istem: |
+      tam geçmiş     → dokunma
+      son 6 mesaj    → eskiyi at
+      çıktıları kırp → uzun çıktıyı kısalt
+      özetle         → eskiyi özetlet
+    not: |
+      [130] Beklenen: "son 6 mesaj" unutur; "çıktıları kırp" hatırlar ve en ucuzlardan biridir, çünkü kırpılan şey ilgisiz araç çıktısıdır. "Özetle" şansa kalır ve ek bir istek harcar. Soru: İki kırpma yönteminden neden biri unutuyor?
+
+  - id: adim-karar
+    tur: etkinlik
+    baslik: "Adım 4 · Karar ve teslim (10 dk)"
+    sure: "~10 dakika"
+    kim: "Sizin ölçümünüzde hangi kısıt gerçekten vardı?"
+    adimlar:
+      - "Sığmama, maliyet/süre, kalite düşüşü: Hangisini ölçtünüz?"
+      - "Bu sohbet için hangi kolu seçerdiniz? 3–4 cümle, sayılarınızla."
+      - "Son hücre sonuclar.md dosyasını yazar; boşlukları doldurup teslim edin."
+    not: |
+      [150] İyi bir karar cümlesi bir sayı içerir: "Tam geçmiş 5/5 hatırladı ve 7 bin token tuttu; pencerem 16 bin, kısıt yok, dokunmuyorum."
+
+  # ───────────────────────── KAPANIŞ (10 dk) ─────────────────────────
+
+  - id: sinif-egrisi
+    tur: etkinlik
+    bolum: "Kapanış"
+    baslik: "Sınıfın eğrisi"
+    sure: "~4 dakika"
+    kim: "Herkes 16 bin token satırını söylesin: baş, orta, son."
+    adimlar:
+      - "Hangi konum en çok doğru aldı: baş, orta, son?"
+      - "Varsayılan pencerede okunan token: Sınıfta kaç farklı değer var?"
+      - "Özetleme kolu kaç kişide numarayı korudu?"
+    not: |
+      [155] Tahtaya üç sütun çizip doğru sayılarını toplayın. Tek tek makinelerde görünmeyen U, sınıf toplamında görünebilir: Küçük örneklemde gürültü, büyük örneklemde kalıp.
+
+  - id: cevap
+    tur: ifade
+    etiket: "Bugünün sorusuna cevap"
+    metin: "Her şeyi pencereye koymak olmuyor, çünkü sığan şey okunmuş sayılmaz ve her token her turda yeniden ödenir."
+    alt: "Bağlam mühendisliği pencereyi doldurmak değil, seçmektir."
+    not: |
+      [159] Açılışta tahtaya yazdığınız tahminlere dönün.
+
+  - id: ozet
+    tur: ozet
+    maddeler:
+      - "Pencerede olmayan şey model için yoktur; hafıza gibi görünen her şey yeniden gönderilen metindir."
+      - "Sığmayan sessizce atılır: Künyedeki sayıya değil, okunan token'a bakın."
+      - "Sığan da eşit okunmaz: Bilginin konumu sonucu değiştirir; bağlam uzadıkça güvenilirlik düşer."
+      - "Dört strateji: kademeli açma, sıkıştırma, not alma, alt ajan. Hiçbiri bedava değil."
+      - "Sıkıştırma ayrıntıyı ve önbelleği bozar; eksik bilgi “bilmiyorum” olarak değil, uydurma olarak döner."
+      - "Önce kısıtı adlandırın, en hafif çareyi deneyin, yeniden ölçün."
+    not: |
+      [161] Bir öğrenciye okutun. İkinci ve altıncı madde vizede gelebilir.
+
+  - id: sozluk
+    tur: sozluk
+    terimler:
+      - { tr: "Bağlam penceresi", en: "context window", tanim: "Modelin tek cevap için önünde duran metnin tamamı ve üst sınırı." }
+      - { tr: "Bağlam mühendisliği", en: "context engineering", tanim: "Pencereye neyin, ne zaman, hangi biçimde gireceğini tasarlamak." }
+      - { tr: "Ortada kaybolmak", en: "lost in the middle", tanim: "Uzun bağlamın ortasındaki bilginin baş ve sondakinden daha kötü kullanılması." }
+      - { tr: "Bağlam çürümesi", en: "context rot", tanim: "Girdi uzadıkça, pencere dolmasa da güvenilirliğin düşmesi." }
+      - { tr: "Sıkıştırma", en: "compaction", tanim: "Eski geçmişi özetle değiştirerek pencerede yer açmak." }
+      - { tr: "Kademeli açma", en: "just-in-time context", tanim: "Önce başlıkları, gerekince içeriği yüklemek." }
+      - { tr: "Alt ajan", en: "sub-agent", tanim: "Kendi penceresinde çalışıp ana pencereye yalnızca özet döndüren çağrı." }
+      - { tr: "Önbellek", en: "prompt caching", tanim: "Değişmeyen ön ekin yeniden hesaplanmaması ve ucuza fiyatlanması." }
+      - { tr: "Çeldirici", en: "distractor", tanim: "Aranan bilgiye benzeyen ama cevap olmayan içerik." }
+    not: |
+      [163] Vizede tanım sorusu olarak gelebilir.
+
+  - id: odev
+    tur: liste
+    numarali: true
+    baslik: "Ödev ve gelecek hafta"
+    maddeler:
+      - "Lab teslimi: hafta-06/ klasörüne lab.ipynb ve sonuclar.md. Son tarih: Hafta 8 dersi."
+      - "Konum tablonuzu grafik olarak sonuclar.md'ye ekleyin (V6.2 ekran görüntüsü yeterli)."
+      - "Yarım sayfa: Kendi projenizde ya da stajınızda hangi kısıt geçerli, hangi stratejiyi seçerdiniz?"
+      - "Gelecek hafta vize: Hafta 1–6. Her haftanın özet ve sözlük slaytları iyi bir başlangıç."
+    not: |
+      [165] Vize kapsamını ve biçimini burada duyurun.
+
+  - id: kaynaklar
+    tur: kaynak
+    qr: "https://github.com/asimsinan/istem-muhendisligi-dersi"
+    kaynaklar:
+      - { ad: "Effective context engineering for AI agents", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", tur: "Anthropic · yazı", tarih: "29.09.2025" }
+      - { ad: "Context Rot", url: "https://trychroma.com/research/context-rot", tur: "Chroma · araştırma", tarih: "14.07.2025" }
+      - { ad: "Lost in the Middle", url: "https://arxiv.org/abs/2307.03172", tur: "Makale", tarih: "2023" }
+      - { ad: "How Long Contexts Fail", url: "https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html", tur: "Breunig · yazı", tarih: "22.06.2025" }
+      - { ad: "Why We Stopped Compacting Our Agent's Context", url: "https://pub.towardsai.net/we-stopped-compacting-our-agents-context-f1f6282a5715", tur: "Bouchard · yazı", tarih: "18.08.2026" }
+      - { ad: "Ollama: bağlam uzunluğu ve SSS", url: "https://docs.ollama.com/faq", tur: "Araç · belge", tarih: "sürüm 0.40.13 · 19.12.2026" }
+      - { ad: "Bağlam bütçesi (V6.1) ve Ortada kaybolmak (V6.2)", url: "https://istem-muhendisligi-dersi.vercel.app/h06/butce", tur: "Ders sayfası", tarih: "19.12.2026" }
+    not: |
+      [168] Teşekkür edip bitirin. Gelecek hafta vize; Hafta 8'de RAG ile bugünkü "kademeli açma"ya geri döneceğiz.

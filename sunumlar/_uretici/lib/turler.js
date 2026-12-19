@@ -531,8 +531,10 @@ TURLER.sozluk = async (pres, k) => {
     const satir = Math.ceil(n / sutun);
     const hBos = (OLCU.icAlt - y0 - (satir - 1) * bosluk) / satir;
     const tanimSatir = Math.max(...k.terimler.map((t) => satirSay(t.tanim, w - 0.7, pt[2])));
-    const gerekli = satirYuk(pt[0]) + 0.12 + tanimSatir * satirYuk(pt[2]) + 0.22;
-    return { w, satir, hBos, gerekli, olur: gerekli <= hBos };
+    // Türkçe terim + İngilizcesi tek satıra sığmıyorsa İngilizcesi alt satıra iner (başlık iki satır olur).
+    const basSatir = Math.max(...k.terimler.map((t) => satirSay(`${t.tr}   ${t.en}`, w - 0.6, pt[0]))) > 1 ? 2 : 1;
+    const gerekli = basSatir * satirYuk(pt[0]) + 0.12 + tanimSatir * satirYuk(pt[2]) + 0.22;
+    return { w, satir, hBos, gerekli, basSatir, olur: gerekli <= hBos };
   };
   let secim = null;
   for (const sutun of [2, 3]) {
@@ -547,15 +549,16 @@ TURLER.sozluk = async (pres, k) => {
     secim = { sutun: 3, pt, ...dene(3, pt) };
   }
   const { sutun, pt, w } = secim;
-  const h = Math.min(1.48, Math.max(secim.gerekli, 0.7), secim.hBos > 0 ? secim.hBos : 1.48);
+  // Kart, içeriğin gerektirdiği kadar yüksek olur; tek sınır satır başına düşen boş alandır.
+  const h = Math.min(Math.max(secim.gerekli, 0.7), secim.hBos > 0 ? secim.hBos : 1.48);
   const [ptTr, ptEn, ptTanim] = pt;
-  const basH = satirYuk(ptTr) + 0.06;
+  const basH = secim.basSatir * satirYuk(ptTr) + 0.06;
   k.terimler.forEach((t, i) => {
     const x = OLCU.M + (i % sutun) * (w + gap), y = y0 + Math.floor(i / sutun) * (h + bosluk);
     kart(s, x, y, w, h);
     s.addText([
-      { text: t.tr, options: { bold: true, color: R.kirmizi, fontSize: ptTr } },
-      { text: `   ${t.en}`, options: { italic: true, color: R.metinIkincil, fontSize: ptEn } },
+      { text: t.tr, options: { bold: true, color: R.kirmizi, fontSize: ptTr, breakLine: secim.basSatir > 1 } },
+      { text: secim.basSatir > 1 ? t.en : `   ${t.en}`, options: { italic: true, color: R.metinIkincil, fontSize: ptEn } },
     ], tb({ x: x + 0.3, y: y + 0.1, w: w - 0.6, h: basH, valign: "middle" }));
     s.addText(t.tanim, tb({ x: x + 0.3, y: y + 0.1 + basH, w: w - 0.6, h: h - 0.2 - basH, fontSize: ptTanim }));
   });

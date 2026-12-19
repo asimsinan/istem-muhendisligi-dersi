@@ -644,6 +644,7 @@ slaytlar:
       - "Yarım sayfa: “Hangi iş yerelde, hangi iş bulutta?” Kendi stajınızdan ya da projenizden bir örnekle."
       - "ollama show --modelfile ile kendi modelinizin sohbet şablonunu bulup sonuclar.md'ye yapıştırın: H3'te yazdığınız messages listesi tek metne nasıl dönüşüyor?"
       - "Hafta 6 hazırlığı: Yerel modelinize çok uzun bir Türkçe metin verin; bağlam dolduğunda ne oluyor?"
+      - "Mac (Apple Silicon) kullananlar, Hafta 6 lab'ı için önceden: ollama pull qwen3.5:2b-q8_0 (2,7 GB)."
     not: |
       [168] İkinci madde dersin ölçüm alışkanlığını pekiştiriyor: Önce tahmin, sonra ölçüm. Dördüncü madde Hafta 6'nın (bağlam mühendisliği) açılış sorusu olacak.
 

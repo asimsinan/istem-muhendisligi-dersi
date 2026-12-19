@@ -1,0 +1,439 @@
+# HAFTA 6 — Konuşma metni (hoca için). Biçim: hafta-05/konusma.yaml ile aynı.
+# Sunumun konuşmacı notlarına ve telefon boyutlu hoca kılavuzuna (cikti/hafta-06-hoca.pdf) girer. Öğrenciye gösterilmez.
+
+_ders:
+  hazirlik:
+    - "Kendi makinenizde demo.ipynb'yi baştan sona bir kez çalıştırın; uzun bağlamlı hücrelerin süresini not edin (lab süre tahmini buradan çıkar)."
+    - "qwen3.5:2b düşünen bir model: tek “merhaba” 1.500 token üretebiliyor. Not defterleri bu yüzden düşünmeyi kapatıyor (think: false) ve cevabı 400 token ile sınırlıyor; bir hücre beklenmedik biçimde uzun sürerse önce buna bakın."
+    - "Makinenizde varsayılan pencere 262.144 ve ders modeli (MLX) pencere ayarını yok sayıyor (ölçüldü, 19.12.2026). Kırpma demosu qwen3.5:2b-q8_0 ile çalışıyor: Bu sürüm inmiş olsun (ollama pull qwen3.5:2b-q8_0). H6·1 hücresi iki turu da kendisi yazdırır."
+    - "Derse Mac ile gelen öğrencilere bir gün önceden q8_0 sürümünü indirmelerini söyleyin (2,7 GB); indirmeyenler birinci adımda arkadaşının çıktısına bakar."
+    - "“okunan” 0 ya da çok küçük çıkarsa Ollama ön eki önbellekten okumuştur: Hücreyi farklı bir tohumla yeniden çalıştırın ya da ollama stop ile modeli boşaltın."
+    - "32 bin token'lık pencere belleğinize sığıyor mu, ollama ps ile bakın. 8 GB'lı öğrenci makineleri için lab'da HIZLI = True yedeği var."
+    - "V6.1 ve V6.2 sayfalarını açın; V6.2'deki konum sayılarını makalenin ek tablolarıyla (Liu vd., Tablo 5–7) bir kez göz ucuyla karşılaştırın."
+    - "Bouchard yazısını açıp %92 / %38 ve maliyet sayılarının hâlâ aynı olduğuna bakın; yazı güncellenmiş olabilir."
+    - "H5 ödevlerinden “uzun metin verdim, şöyle oldu” cümlelerinden iki üç tane seçin; açılışta okuyacaksınız."
+  gizli:
+    - "Ollama'nın varsayılan penceresi için belgeler çelişiyor (4096 / 2048 / belleğe göre). Tek bir sayıyı gerçek diye sunmayın; ölçümü gösterin."
+    - "Liu vd. sayıları 2023 modellerinden. Ders modelinde kolay soruda (birebir eşleşen numara) konum farkı hiç çıkmadı: 60/60. Lab bu yüzden iki adımlı soru kullanıyor; orada da klasik U değil, “son güçlü” çıktı (toplam 14/20 · 14/20 · 20/20) ve uzunluk etkisi görünmedi. Öğrenciye “U çıkmalıydı” ya da “uzadıkça düşmeliydi” demeyin."
+    - "Bouchard tek üründen, az denemeyle ölçmüş ve kurs satıyor. Kural olarak değil, karşı görüş olarak sunun."
+    - "Araç tanımları, alt ajan ve harness ayrıntıları Hafta 10–11'in konusu; bugün yalnızca fikir düzeyinde."
+    - "Lab sıkışık: Adım 3 yetişmezse özetleme kolu eve kalabilir; karar adımını atlamayın."
+
+kapak:
+  soyle: |
+    Günaydın. Bugün yine kendi bilgisayarlarınızdayız; Ollama açık olsun.
+    Beş haftadır tek bir istemi iyileştiriyoruz. Bugün bir adım geri çekilip istemin çevresindeki her şeye bakacağız.
+  gecis: |
+    Önce geçen hafta.
+
+gecen-hafta:
+  soyle: |
+    Geçen haftanın cümlesi şuydu: Model bir hizmet değil, bir dosya. O dosyada hafıza olmadığını da gördük.
+    (İki üç sonuclar.md'den karar cümlesi okuyun.)
+  gecis: |
+    Ödevin son maddesi bugünün konusuydu.
+
+odev-sorusu:
+  soyle: |
+    Modelinize çok uzun bir Türkçe metin verecektiniz. Ne oldu?
+  sor: "Hata verdi mi, yavaşladı mı, metnin başını hatırladı mı?"
+  beklenen:
+    - "Çoğu: “Cevap verdi ama baştaki şeyi sorunca bilemedi.”"
+    - "Bazıları hiçbir şey fark etmemiştir: Model akıcı cevap verdiği için sorun görünmez."
+    - "Cevaplar ikiye ayrılırsa (kimi “hepsini biliyordu”, kimi “başını unutmuştu”) bunu tahtaya iki sütun olarak yazın: Fark makineden geliyor ve Bölüm 1'de açıklanacak."
+  gecis: |
+    Birlikte deneyelim.
+
+canli-deneme:
+  soyle: |
+    (demo.ipynb, H6·1.) Uzun bir metin. En başında “BAŞ KODU”, en sonunda “SON KODU” var. İkisini de soruyorum.
+    “Okunan” sütunu modelin gerçekten kaç token okuduğunu söylüyor. Metin on dokuz bin token civarı.
+    İlk üç satır ders modelimiz: Üçünde de hepsini okudu, iki kodu da buldu. Benim makinemde pencere çok büyük ve bu sürüm küçültme ayarımı dinlemiyor.
+    Alttaki üç satır aynı modelin başka bir sürümü. Ortadaki satıra bakın: Pencereyi 4.096'ya sabitledim; model yaklaşık iki bin token okudu. Hata var mı? Yok. Uyarı var mı? Yok.
+    Cevabını okuyorum. (Cevabı aynen okuyun.)
+  sor: "Hangi kod kayboldu? Model kaybolduğunu söyledi mi?"
+  beklenen:
+    - "Baştaki kod kayboldu: Pencere taşınca metnin başı atıldı."
+    - "Model “bulamadım” demedi. Hoca ölçümünde baş kodu yerine “MAĞAZA MÜDÜRÜ” yazdı (metinden ilgisiz bir ifade); bir önceki denemede sondaki kodu ikiye bölüp “baş kodu PAPATYA, son kodu 84” demişti. Eksik bilgi her seferinde uydurma olarak geri geldi."
+    - "Tahtaya varsayılan satırının “okunan” değerini yazın; “Künye ne diyor” slaytında lazım olacak."
+  gecis: |
+    Bu, bugünün iki sorunundan birincisi.
+
+bugunun-sorusu:
+  soyle: |
+    Bugünün sorusu. Pencereler büyüyor; bir milyon token'lık modeller var. O hâlde bütün belgeleri, bütün geçmişi koyalım, bitsin.
+    İki ayrı sorun var. Sığmayan sessizce atılıyor; az önce gördünüz. İkincisi daha sinsi: Sığan da eşit okunmuyor.
+  sor: "Kim “pencere yeterince büyürse sorun biter” diyor?"
+  beklenen:
+    - "El sayısını tahtaya yazın; kapanışta sınıfın ölçümüyle döneceksiniz."
+  gecis: |
+    Önce haritada neredeyiz?
+
+neredeyiz:
+  soyle: |
+    (Videoyu oynatın.) İstem katmanını bitirdik. Bugün bir üstüne, bağlam katmanına çıkıyoruz.
+    Soru değişiyor: “Ne yazayım” değil, “pencereye ne girsin”.
+
+hedefler:
+  soyle: |
+    Dört hedef. Pencerede ne var; uzun bağlam neden bozuluyor ve bunu kendi modelinizde ölçmek; dört strateji; ve bir kararı ölçerek gerekçelendirmek.
+  gecis: |
+    Plan şöyle.
+
+bugunun-plani:
+  soyle: |
+    Dört kısa bölüm, mola, sonra altmış dakikalık lab. Lab'da iki deney var ve sıkışık; molayı uzatmayacağız.
+
+bolum-1:
+  soyle: |
+    Birinci bölüm: Pencerede ne var?
+
+baglam-penceresi:
+  soyle: |
+    Bağlam penceresi, modelin tek bir cevap üretirken önünde duran metnin tamamı. Pencerede olmayan şey model için yok.
+    Bir çalışma masası düşünün. Kütüphanede binlerce kitap olabilir; siz yalnızca masaya açtıklarınızla çalışırsınız. Masa dolunca bir şeyi kaldırmanız gerekir.
+    Geçen hafta “dosyada hafıza yok” demiştik. Hafıza gibi görünen her şey bu masaya yeniden konan metindir.
+  gecis: |
+    Peki masada neler var?
+
+pencerede-ne-var:
+  soyle: |
+    Beş katman. Sistem istemi ve araç tanımlarını geliştirici yazar. Geçmişi kullanıcıyla model birlikte büyütür. Belgeleri ve araç sonuçlarını uygulama koyar. En altta son mesaj.
+  sor: "Hangi katman en hızlı büyür? Hangisi genellikle en küçüktür?"
+  beklenen:
+    - "En hızlı büyüyen: geçmiş ve araç sonuçları."
+    - "En küçük: son mesaj, yani asıl soru. Şaşırtıcı olan bu."
+  gecis: |
+    Bunu hareket hâlinde görelim.
+
+m6-1:
+  soyle: |
+    (Videoyu oynatın.) Sekiz bin token'lık bir pencere. Katmanlar doluyor: 7.700. Sığdı.
+    İkinci tur. Yeni bir şey sormadık bile; yalnızca geçmiş büyüdü ve sınırı aştık.
+  sor: "İkinci turda sistem istemi ve araç tanımları yeniden gönderildi mi?"
+  beklenen:
+    - "Evet. H3'teki messages listesi: Her istekte her şey baştan gider."
+    - "“Her tur, bütçeyi baştan ödersiniz.”"
+  gecis: |
+    Bu işin bir adı var.
+
+dikkat-butcesi:
+  soyle: |
+    İstem mühendisliği ne yazacağınızı sorar. Bağlam mühendisliği, pencereye neyin gireceğini.
+    Anthropic'in metaforu dikkat bütçesi: Pencereye koyduğunuz her token modelin dikkatinden bir pay alır. Hedef en çok bilgi değil; işi görecek en küçük, en yüksek sinyalli küme.
+  gecis: |
+    Açılıştaki sürprize dönelim: O pencere gerçekte ne kadardı?
+
+kunye-gercek:
+  soyle: |
+    Künyede 262.144 yazıyor. Bu, modelin kaldırabileceği üst sınır. Ollama'nın o istekte açtığı pencere ise ayrı bir ayar.
+    Varsayılanı ne? Belgelere baktım: Bir sayfa 4.096 diyor, bir sayfa 2.048, bir üçüncüsü ekran kartı belleğine göre değiştiğini söylüyor.
+    Belgeler çelişiyorsa ne yaparız? Ölçeriz. Benim makinemde ollama ps 262.144 gösteriyor: künyeyle aynı. Sizinkinde ne yazıyor?
+    (İki üç öğrenciye terminalde ollama ps çalıştırıp CONTEXT sütununu okutun; tahtaya yazın.)
+    (Farklı sayılar çıktıysa:) Aynı model, aynı komut, farklı pencere. Geçen haftaki ödevde bazılarınızın modeli metnin başını unuttu, bazılarınınki unutmadı: sebep bu.
+    (Herkes aynı sayıyı okuduysa:) Belgeler farklı bir şey söylüyordu, ölçüm başka bir şey gösterdi. Belgeye değil ölçüme güveniyoruz.
+  sor: "Pencereyi neden hep en büyük değere açmıyoruz?"
+  beklenen:
+    - "Bellek: Pencere büyüdükçe model bellekte daha çok yer kaplar. H5'teki ×1,2 payının bağlam kısmı."
+    - "Süre: Uzun bağlamı okumak yerelde yavaştır."
+  gecis: |
+    Bütçeyi kendiniz kurun.
+
+v6-1:
+  soyle: |
+    (Sayfayı açın.) Bir destek asistanı. Pencereyi sekiz bine çekin: Sığıyor mu?
+    Kritik bilgiyi sohbetin üçüncü mesajına koyun, sonra geçmişi kırpın. Ne oldu?
+    Sayılar örnek; amaç sezgi.
+  sor: "En çok yeri hangi katman kaplıyor?"
+  beklenen:
+    - "Belgeler ve geçmiş. Soru en küçüğü."
+  gecis: |
+    Kısa bir kontrol.
+
+kontrol-anatomi:
+  soyle: |
+    (Soruyu okutun, 30 saniye verin.)
+  sor: "4.096'lık pencereye 20.000 token gönderirseniz ne olur?"
+  beklenen:
+    - "Doğru cevap B: sessizce kırpılır."
+    - "D diyenlere: Kimse sizin yerinize özetlemez; özetleme bir stratejidir ve Bölüm 3'te geliyor."
+  gecis: |
+    Pencereyi açtık, metin sığdı. Sorun bitti mi?
+
+bolum-2:
+  soyle: |
+    İkinci bölüm: Sığan her şey eşit okunmuyor.
+
+m6-2:
+  soyle: |
+    (Videoyu oynatın.) Uzun bir bağlam. Aynı bilgiyi başa, ortaya ve sona koyuyoruz. Doğruluk bir U çiziyor.
+    Sonra bağlam uzuyor ve eğrinin tamamı aşağı iniyor.
+    İki ayrı etki: konum ve uzunluk.
+  gecis: |
+    Bunu ilk ölçen çalışma 2023'te yayımlandı.
+
+liu:
+  soyle: |
+    Modele yirmi belge veriliyor; cevap bunlardan birinde. Belge en baştaysa doğruluk yüzde 75,8. Tam ortadaysa 53,8.
+    Üçüncü sayıya bakın: Modele hiç belge verilmediğinde 56,1. Yani doğru belgeyi ortaya koymak, hiç vermemekten kötü çıkmış.
+    Bu sayılar 2023'ün modelinden. Sayıyı değil kalıbı alın; kendi modelinizin sayısını bugün siz üreteceksiniz.
+  sor: "Ortadaki sonuç neden belgesiz durumdan bile kötü olabilir?"
+  beklenen:
+    - "Diğer 19 belge çeldirici görevi görüyor: Model yanlış belgeden cevap çekiyor."
+  gecis: |
+    Eğrinin tamamı sayfada.
+
+v6-2:
+  soyle: |
+    (Sayfayı açın.) Belge sayısını değiştirin, modeli değiştirin. Altta üç kutu var: Lab'dan sonra kendi yüzdelerinizi buraya gireceksiniz.
+  gecis: |
+    Aynı soru 2025'te çok daha büyük ölçekte soruldu.
+
+chroma:
+  soyle: |
+    On sekiz güncel model, yaklaşık iki yüz bin çağrı. Sonuç: Girdi uzadıkça güvenilirlik her modelde düşüyor; pencere dolmasa bile. Buna bağlam çürümesi deniyor.
+    İki ayrıntı. Aranan bilgiye benzeyen tek bir çeldirici cümle bile sonucu düşürüyor. Ve soru ile aranan bilgi birbirine ne kadar az benziyorsa düşüş o kadar hızlı.
+  gecis: |
+    Uzun bağlam yalnızca unutmakla bozulmaz.
+
+dort-hata:
+  soyle: |
+    Dört biçim. Zehirlenme: Bağlama bir hata girer ve model ona tekrar tekrar başvurur. Dikkat dağılması: Geçmiş o kadar uzar ki model yeni bir şey düşünmek yerine eskiyi tekrarlar. Karışıklık: Gereksiz içerik cevabı bozar; 46 araç verilen model başaramıyor, 19 araçla başarıyor. Çatışma: Bağlamdaki parçalar birbiriyle çelişir.
+  sor: "Bu dördünün ortak noktası ne?"
+  beklenen:
+    - "Model bağlamdaki her şeyi kullanmaya çalışır; “zararsız fazlalık” diye bir şey yok."
+  gecis: |
+    Bölümün cümlesi.
+
+milyon:
+  soyle: |
+    Bir milyon token'lık pencere, bir milyon token'lık dikkat demek değil.
+    Pencere büyüdükçe sığma sorunu küçülür, okuma sorunu büyür.
+
+kontrol-bozulma:
+  soyle: |
+    (Soruyu okutun, 30 saniye verin.)
+  sor: "30 sayfalık sözleşme: Talimatı nereye yazarsınız?"
+  beklenen:
+    - "Doğru cevap C: belgeden sonra, en sona (ya da başta verip sonda yinelemek)."
+    - "B diyenlere: Orta en zayıf bölge."
+  gecis: |
+    Peki ne yapacağız?
+
+bolum-3:
+  soyle: |
+    Üçüncü bölüm: Pencereyi yönetmenin dört yolu ve her birinin bedeli.
+
+dort-strateji:
+  soyle: |
+    Masaya dönelim. Dört hamle: Kitabın tamamını değil fihristini açmak. Okuduklarınızın özetini çıkarmak. Önemli satırı deftere yazmak. İşin bir kısmını arkadaşınıza verip yalnızca sonucunu almak.
+    Üçüncü sütuna bakın: Hiçbiri bedava değil.
+  gecis: |
+    Sırayla.
+
+kademeli:
+  soyle: |
+    Kademeli açma. Pencereye içeriği değil, adresini koyuyoruz: dosya adları, başlıklar. Model hangisine ihtiyacı olduğuna bakıp yalnızca onu yüklüyor.
+    Bedeli: Model yanlış başlığı seçerse doğru bilgi pencereye hiç girmez. O yüzden başlıklar iyi yazılmalı.
+    Hafta 8'de RAG'i göreceğiz; aynı fikrin arama ile yapılan hâli.
+
+m6-4:
+  soyle: |
+    (Videoyu oynatın.) Altı dosya adı: 240 token. Biri seçiliyor: 320 token daha. Hepsini baştan yükleseydik 48 bin.
+  gecis: |
+    İkincisi en çok tartışılanı.
+
+sikistirma:
+  soyle: |
+    Sıkıştırma. Pencere dolmaya yaklaşınca eski geçmişi modele özetletiyoruz ve özeti eski mesajların yerine koyuyoruz.
+    Ders notu çıkarmak gibi: Kırk sayfa bir sayfaya iner. Sınavda not dışında kalan ayrıntı sorulursa, yoktur.
+
+m6-3:
+  soyle: |
+    (Videoyu oynatın.) 7.400 token 900'e iniyor. İki şeye bakın: düşen ayrıntılar ve sağdaki önbellek göstergesi.
+  gecis: |
+    Ayrıntı düşünce ne olur?
+
+sessiz-kayip:
+  soyle: |
+    Özet bir ayrıntıyı düşürdüğünde model “bilmiyorum” demez. Akıcı bir cevap uydurur. Açılıştaki kırpma ile aynı sorun.
+    (demo.ipynb, H6·3'ü çalıştırın.) Müşteri numarası ilk turda söyleniyor, on üç tur sonra soruluyor. Dört kol.
+  sor: "Hangi kol unuttu? Cevabı nasıl görünüyor?"
+  beklenen:
+    - "“Son 6 mesaj” kesin unutur. “Özetle” çoğu zaman unutur."
+    - "“Çıktıları kırp” hatırlar ve ucuzdur: Kırpılan şey ilgisiz araç çıktısı."
+    - "Unutan kolun cevabını yüksek sesle okuyun: genellikle kendinden emin bir numara."
+  gecis: |
+    Bilgiyi kaybolmadan önce kurtarmanın bir yolu var.
+
+not-alma:
+  soyle: |
+    Not alma. Model önemli bilgiyi pencerenin dışına, bir dosyaya yazıyor ve gerektiğinde geri okuyor.
+    Sıkıştırmadan farkı: Bilgi kaybolmadan önce ve seçilerek yazılıyor.
+  gecis: |
+    Dördüncüsü işi bölmek.
+
+alt-ajan:
+  soyle: |
+    Alt ajan. Geniş bir keşif işini kendi temiz penceresi olan ayrı bir çağrıya veriyoruz. Ana pencereye yalnızca kısa sonuç dönüyor.
+    Grup ödevi gibi: Herkes kendi bölümünü okur, toplantıya bir sayfalık özet getirir.
+    Bedeli: Toplamda daha çok token ve süre. Ve arkadaşınız önemli bir şeyi özetine almadıysa, bunu bilemezsiniz.
+
+m6-5:
+  soyle: |
+    (Videoyu oynatın.) Üç alt ajan otuz sekizer bin token okuyor, bin dört yüzer token döndürüyor.
+  gecis: |
+    Hangisini ne zaman?
+
+hangi-care:
+  soyle: |
+    Soldan başlayın: Derdiniz ne? Sığmıyorsa kademeli açma ve kırpma. Belli bir bilgi kayboluyorsa not. Model kendini tekrarlıyorsa budama. Araçlar şaşırtıyorsa daha az araç. Keşif pencereyi dolduruyorsa alt ajan.
+  gecis: |
+    Deneyelim.
+
+kontrol-strateji:
+  soyle: |
+    (Soruyu okutun, 30 saniye verin.)
+  sor: "40 turda müşteri numarası unutuluyor: en hafif ilk adım?"
+  beklenen:
+    - "Doğru cevap C: sabit not."
+    - "A diyenlere: Büyük pencere ortada kaybolmayı çözmez. B diyenlere: Özet aynı numarayı yine düşürebilir."
+  gecis: |
+    Son bölümde bir anlaşmazlık var.
+
+bolum-4:
+  soyle: |
+    Dördüncü bölüm. Burada size tek bir doğru vermeyeceğim, çünkü alan henüz anlaşmış değil.
+
+onbellek:
+  soyle: |
+    Önce bir kavram. Sağlayıcılar, bir önceki istekle harfi harfine aynı başlayan kısmı yeniden hesaplamaz ve çok ucuza fiyatlar.
+    Geçmişin sonuna ekleme yaparsanız ön ek aynı kalır, indirim sürer. Geçmişin başını bir özetle değiştirirseniz ön ek bozulur ve her şeyi tam fiyata ödersiniz.
+  gecis: |
+    Şimdi iki görüş.
+
+iki-gorus:
+  soyle: |
+    Anthropic, 2025: Bağlam sınırlı bir bütçe; pencere dolmaya yaklaşınca özetle ve temiz pencereyle sürdür.
+    Bouchard, 2026: Önbellekli girdi çok ucuzladı; sıkıştırmayı kapattık ve hem daha ucuz hem daha iyi oldu.
+  sor: "Bu ikisi gerçekten çelişiyor mu?"
+  beklenen:
+    - "Tam değil: Biri pencereye sığmayan, saatlerce süren görevlerden söz ediyor; diğeri rahatça sığan kısa sohbetlerden."
+    - "Değişen bir şey daha: bir yılda fiyatlar."
+  gecis: |
+    Bouchard'ın sayıları.
+
+bouchard:
+  soyle: |
+    Tam geçmişle eski bir ayrıntıyı hatırlama yüzde 92. Sıkıştırmayla yüzde 38. Üstelik sıkıştırma tur başına yaklaşık iki kat pahalı; çünkü önbelleği bozuyor.
+    Araç çıktılarını sabit boyutta kırpmak ise maliyeti düşürmüş, hatırlamayı bozmamış.
+    Şimdi alt satırı okuyun: tek bir ürün, 11–13 turluk sohbetler, az deneme ve yazar bu konuda kurs satıyor.
+  sor: "Bu sonuç 200 turluk bir kodlama ajanına taşınır mı?"
+  beklenen:
+    - "Hayır: Orada geçmiş pencereye sığmaz; kısıt başka."
+    - "Bir ölçümü kendi koşulunuza taşımadan önce koşulları karşılaştırın."
+  gecis: |
+    İkisinin de üzerinde anlaştığı bir yöntem var.
+
+kisiti-adlandir:
+  soyle: |
+    Önce kısıtı adlandırın. Üç soru: Sığıyor mu? Pahalı ya da yavaş mı? Kalite ölçülerek mi düşüyor?
+    Birine “evet” diyorsanız en hafif çareden başlayın: kırpın ya da not alın. Özetleme en son.
+    Sonra yeniden ölçün.
+    Üçüne de “hayır” diyorsanız hiçbir şey yapmayın. Bu da bir mühendislik kararıdır.
+  gecis: |
+    Son kontrol.
+
+kontrol-karar:
+  soyle: |
+    (Soruyu okutun, 30 saniye verin.)
+  sor: "Kısıt yokken “yine de özetleyelim” önerisine ne dersiniz?"
+  beklenen:
+    - "Doğru cevap B: adlandırılmış bir kısıt yok."
+  gecis: |
+    Mola.
+
+mola:
+  soyle: |
+    On dakika. Dönünce doğrudan lab; şimdi terminalde ollama list çalışıyor mu bakın.
+    Mac kullananlar: Listede qwen3.5:2b-q8_0 yoksa indirmeyi şimdi başlatın; 2,7 GB, mola bitene kadar iner. Birinci adım için gerekiyor.
+
+lab:
+  soyle: |
+    Altmış dakika, dört adım. Pencere tuzağı, konum deneyi, geçmiş stratejileri, karar.
+    Bir kural: Uzun bağlamlı istekler yavaş. Bir hücre çalışırken oturup beklemeyin; sonraki adımın açıklamasını okuyun.
+    Makineniz yavaşsa ya da belleğiniz 8 GB ise ikinci adımın başındaki HIZLI satırını True yapın.
+  gecis: |
+    Not defterini indirelim.
+
+lab-ac:
+  soyle: |
+    QR ya da link. İndirin, açın, ilk iki hücreyi çalıştırın.
+    Bu hafta openai paketini kullanmıyoruz: Pencere boyutunu istek başına ayarlayabilmek için Ollama'nın kendi adresine gidiyoruz.
+
+adim-pencere:
+  soyle: |
+    Birinci adım, açılışta benim yaptığım deney. Üç şeyi not edin: okunan token, kaybolan kod ve modelin bunu söyleyip söylemediği.
+  sor: "Sınıfta kaç farklı “okunan” değeri çıktı?"
+  beklenen:
+    - "Makineye ve sürüme göre değişebilir. Bu bir arıza değil."
+  gecis: |
+    İkinci adım haftanın asıl deneyi.
+
+adim-egri:
+  soyle: |
+    Bu kez soru kolay değil: Cevap iki ayrı cümlede. Biri siparişi kimin hazırladığını söylüyor, öbürü o kişinin dahili telefonunu. Model ikisini birleştirmek zorunda.
+    Önce tahmin edin, sonra çalıştırın. On iki satır, altmış istek. Otuz iki bin token'lık satırlar uzun sürer; bu arada üçüncü adımı okuyun.
+  sor: "Hangi konum en iyi çıktı? Kısa metinde de fark var mı?"
+  beklenen:
+    - "Hoca ölçümünde dört uzunluğun toplamı: baş 14/20, orta 14/20, son 20/20. Sonda duran bilgi hiç kaçmadı. 2023'teki U'dan farklı: baş güçlü değil."
+    - "Uzunluk fark yaratmadı: 2 bin token'da 3/5 · 4/5 · 5/5, 32 bin token'da 3/5 · 3/5 · 5/5. “Uzadıkça hepsi düşer” bu soruda görünmedi; sınıfın tablosunda görünüyor mu, birlikte bakın."
+    - "Yanılan modelin ne yazdığına bakın: Genellikle samanlıktaki başka bir çalışanın telefonu. “Bilmiyorum” demiyor."
+    - "Erken bitirenlere isteğe bağlı adımı önerin: Aynı metinde kolay soru 5/5 çıkıyor mu?"
+  gecis: |
+    Üçüncü adım Bölüm 4'ün tartışmasını sizin makinenize taşıyor.
+
+adim-strateji:
+  soyle: |
+    Dört kol, aynı sohbet. Üç sütun: hatırlama, okunan token, süre.
+  sor: "“Son 6 mesaj” ve “çıktıları kırp” ikisi de kırpma. Neden biri unutuyor?"
+  beklenen:
+    - "Biri bilginin durduğu mesajı atıyor, diğeri yalnızca ilgisiz uzun çıktıları kısaltıyor."
+    - "Ders: Neyi attığınız, ne kadar attığınızdan önemli."
+  gecis: |
+    Son adım.
+
+adim-karar:
+  soyle: |
+    Üç soruyu kendi ölçümünüze sorun ve kararınızı sayılarınızla yazın. Son hücre sonuclar.md dosyasını üretir.
+
+sinif-egrisi:
+  soyle: |
+    Herkes on altı bin token satırını söylesin. (Tahtada toplayın.)
+  sor: "Tek tek makinelerde görünmeyen bir şey toplamda görünüyor mu?"
+  beklenen:
+    - "Hoca ölçümünde son sütunu 5/5, baş ve orta 3/5 idi (16 bin token). Sınıf toplamı farklı çıkabilir; ne çıkarsa onu konuşun."
+    - "Küçük örneklemde gürültü, büyük örneklemde kalıp: H4 ve H5'teki ölçüm dersiyle aynı."
+  gecis: |
+    Bugünün sorusuna dönelim.
+
+cevap:
+  soyle: |
+    Her şeyi pencereye koymak neden olmuyor? Çünkü sığan şey okunmuş sayılmaz ve her token her turda yeniden ödenir.
+    Bağlam mühendisliği pencereyi doldurmak değil, seçmektir.
+
+ozet:
+  soyle: |
+    (Bir öğrenciye okutun.)
+
+sozluk:
+  soyle: |
+    Dokuz terim. Vizede tanım sorusu olarak gelebilir.
+
+odev:
+  soyle: |
+    Lab teslimi Hafta 8 dersine kadar. Gelecek hafta vize: ilk altı hafta.
+
+kaynaklar:
+  soyle: |
+    Kaynaklar burada. Teşekkürler; vizede görüşürüz.
