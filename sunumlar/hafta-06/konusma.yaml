@@ -17,6 +17,7 @@ _ders:
     - "Liu vd. sayıları 2023 modellerinden. Ders modelinde kolay soruda (birebir eşleşen numara) konum farkı hiç çıkmadı: 60/60. Lab bu yüzden iki adımlı soru kullanıyor; orada da klasik U değil, “son güçlü” çıktı (toplam 14/20 · 14/20 · 20/20) ve uzunluk etkisi görünmedi. Öğrenciye “U çıkmalıydı” ya da “uzadıkça düşmeliydi” demeyin."
     - "Bouchard tek üründen, az denemeyle ölçmüş ve kurs satıyor. Kural olarak değil, karşı görüş olarak sunun."
     - "Araç tanımları, alt ajan ve harness ayrıntıları Hafta 10–11'in konusu; bugün yalnızca fikir düzeyinde."
+    - "Bölüm 3'teki üç canlı demo (H6·3 kademeli açma, H6·5 not alma, H6·6 alt ajan) plandaki 25 dakikaya dahil değil; her biri yaklaşık 1 dakika. Süre darsa önce H6·3'ü, sonra H6·5'i atlayın."
     - "Lab sıkışık: Adım 3 yetişmezse özetleme kolu eve kalabilir; karar adımını atlamayın."
 
 kapak:
@@ -257,7 +258,7 @@ m6-3:
 sessiz-kayip:
   soyle: |
     Özet bir ayrıntıyı düşürdüğünde model “bilmiyorum” demez. Akıcı bir cevap uydurur. Açılıştaki kırpma ile aynı sorun.
-    (demo.ipynb, H6·3'ü çalıştırın.) Müşteri numarası ilk turda söyleniyor, on üç tur sonra soruluyor. Dört kol.
+    (demo.ipynb, H6·4'ü çalıştırın.) Müşteri numarası ilk turda söyleniyor, on üç tur sonra soruluyor. Dört kol.
   sor: "Hangi kol unuttu? Cevabı nasıl görünüyor?"
   beklenen:
     - "“Son 6 mesaj” kesin unutur. “Özetle” çoğu zaman unutur."

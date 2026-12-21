@@ -48,9 +48,9 @@ ADRES = "http://localhost:11434/api/chat"
 DUSUNME_KAPAT = True
 
 
-def sor(mesajlar, num_ctx=None, model=None, sicaklik=0):
-    """Ollama'nın kendi ucuna tek istek. num_ctx verilmezse Ollama'nın varsayılan penceresi kullanılır.
-    Dönen sözlükte: cevap, okunan (modelin gerçekten okuduğu girdi token'ı), uretilen, saniye."""
+def gonder(mesajlar, num_ctx=None, model=None, sicaklik=0, araclar=None):
+    """Ollama'nın kendi ucuna tek istek; cevabın tamamını (ham sözlük) döndürür.
+    araclar verilirse model bir aracı çağırmayı seçebilir (cevapta message.tool_calls gelir)."""
     global DUSUNME_KAPAT
     secenek = {{"temperature": sicaklik, "num_predict": 400}}     # cevap en çok 400 token
     if num_ctx:
@@ -58,6 +58,8 @@ def sor(mesajlar, num_ctx=None, model=None, sicaklik=0):
     t0 = time.perf_counter()
     while True:
         istek_govdesi = {{"model": model or MODEL, "messages": mesajlar, "stream": False, "options": secenek}}
+        if araclar:
+            istek_govdesi["tools"] = araclar
         if DUSUNME_KAPAT:
             istek_govdesi["think"] = False      # düşünen modelde cevap öncesi uzun düşünmeyi kapatır: ölçüm hızlanır
         istek = urllib.request.Request(ADRES, data=json.dumps(istek_govdesi).encode("utf-8"),
@@ -73,8 +75,16 @@ def sor(mesajlar, num_ctx=None, model=None, sicaklik=0):
             raise RuntimeError(f"Ollama hata verdi ({{h.code}}): {{h.read().decode('utf-8', 'ignore')[:200]}}") from None
         except urllib.error.URLError:
             raise RuntimeError("Ollama'ya bağlanılamadı. Ollama çalışıyor mu? (`ollama list` deneyin)") from None
-    return {{"cevap": d["message"]["content"], "okunan": d.get("prompt_eval_count", 0),
-            "uretilen": d.get("eval_count", 0), "saniye": time.perf_counter() - t0}}
+    d["saniye"] = time.perf_counter() - t0
+    return d
+
+
+def sor(mesajlar, num_ctx=None, model=None, sicaklik=0):
+    """Tek soru, tek cevap. num_ctx verilmezse Ollama'nın varsayılan penceresi kullanılır.
+    Dönen sözlükte: cevap, okunan (modelin gerçekten okuduğu girdi token'ı), uretilen, saniye."""
+    d = gonder(mesajlar, num_ctx, model, sicaklik)
+    return {{"cevap": d["message"].get("content", ""), "okunan": d.get("prompt_eval_count", 0),
+            "uretilen": d.get("eval_count", 0), "saniye": d["saniye"]}}
 '''
 
 SAMAN = '''
@@ -183,6 +193,141 @@ if okunan[1] > 4096:
         print("  (", str(hata)[:120], ")")
 '''
 
+BELGELER = '''
+# Altı belgelik küçük bir bilgi bankası. Her belge ~1.000 token; asıl bilgi tek bir cümlede, gerisi dolgu.
+_BILGI = {
+    "iade-politikasi.md":   ("İade koşulları ve süreleri", "Açılmış ürünler 17 gün içinde iade edilebilir; iade kargo ücretini müşteri öder."),
+    "kargo-sureleri.md":    ("Teslimat süreleri ve kargo firmaları", "Siparişler 3 iş günü içinde kargoya verilir; adalara teslimat 9 iş günü sürer."),
+    "garanti-kosullari.md": ("Garanti kapsamı ve servis", "Elektronik ürünlerin garanti süresi 26 aydır; sıvı teması garanti dışıdır."),
+    "odeme-secenekleri.md": ("Ödeme yöntemleri ve para iadesi", "İade tutarı, iade onaylandıktan sonra 6 iş günü içinde karta yatırılır."),
+    "uyelik-programi.md":   ("Üyelik puanları ve indirimler", "Her 40 liralık alışveriş 1 puan kazandırır; puanlar 11 ay sonra silinir."),
+    "magaza-saatleri.md":   ("Mağaza çalışma saatleri", "Mağazalar hafta içi 09.30–21.30 arası açıktır; pazar günleri 11.00'de açılır."),
+}
+BELGE = {}
+for _i, (_ad, (_ozet, _cumle)) in enumerate(_BILGI.items()):
+    _dolgu = saman(56, tohum=50 + _i)
+    _dolgu.insert(28, _cumle)
+    BELGE[_ad] = f"# {_ozet}\\n\\n" + " ".join(_dolgu)
+BASLIKLAR = "\\n".join(f"- {ad}: {ozet}" for ad, (ozet, _) in _BILGI.items())
+SISTEM = "Bir mağazanın destek asistanısın. Yalnızca sana verilen belgelere dayan; kısa ve net cevap ver."
+print(BASLIKLAR)
+print("\\nBir belge ≈", len(BELGE["iade-politikasi.md"]), "karakter")
+'''
+
+KADEMELI = '''
+SORU = "Açılmış bir ürünü kaç gün içinde iade edebilirim?"       # doğru cevap: 17
+
+# Kol A · Hepsini yükle: altı belgenin tamamı pencerede
+hepsi = "\\n\\n".join(f"<belge ad=\\"{ad}\\">\\n{metin}\\n</belge>" for ad, metin in BELGE.items())
+a = sor([{"role": "system", "content": SISTEM}, {"role": "user", "content": hepsi + "\\n\\n" + SORU}], num_ctx=16384)
+HEPSI_OKUNAN = a["okunan"]
+print(f"A · hepsini yükle   okunan {a['okunan']:6} token · {'✓' if '17' in a['cevap'] else '✕'} · {a['cevap'].strip()[:90]}")
+
+# Kol B · Kademeli açma: önce yalnızca başlıklar, sonra modelin seçtiği tek belge
+sec = sor([{"role": "system", "content": SISTEM},
+           {"role": "user", "content": f"Elimizdeki belgeler:\\n{BASLIKLAR}\\n\\nSoru: {SORU}\\n\\n"
+                                       "Bu soruyu cevaplamak için hangi belgeyi açmalıyım? Yalnızca dosya adını yaz."}])
+secilen = next((ad for ad in BELGE if ad in sec["cevap"]), None)
+print(f"\\nB · 1. adım (başlıklar)  okunan {sec['okunan']:6} token · model şunu seçti: {sec['cevap'].strip()[:60]}")
+if secilen:
+    b = sor([{"role": "system", "content": SISTEM},
+             {"role": "user", "content": f"<belge ad=\\"{secilen}\\">\\n{BELGE[secilen]}\\n</belge>\\n\\n{SORU}"}])
+    print(f"B · 2. adım ({secilen})  okunan {b['okunan']:6} token · {'✓' if '17' in b['cevap'] else '✕'} · {b['cevap'].strip()[:90]}")
+    print(f"\\nToplam: hepsini yükle {a['okunan']} token  ·  kademeli {sec['okunan'] + b['okunan']} token (iki istek)")
+else:
+    print("Model geçerli bir dosya adı yazmadı: kademeli açmanın bedeli bu. Başlıklar ve açıklamalar yeterince açık mı?")
+'''
+
+NOT_ALMA = '''
+# Not alma: Model, ileride gerekecek bilgiyi KENDİSİ bir not satırına yazar; not pencere dışında (bir değişkende) durur.
+def not_al(m):
+    ilk = "\\n".join(f"{x['role']}: {x['content']}" for x in m[1:3])
+    n = sor([{"role": "user", "content": "Aşağıdaki konuşmada ileride yeniden gerekebilecek kalıcı bilgileri "
+                                         "(kimlik, numara, tercih) tek satırlık bir not olarak yaz. Başka bir şey yazma.\\n\\n" + ilk}])
+    return n["cevap"].strip()
+
+
+def notla(m, notlar):
+    # Geçmiş yine kırpılır (son 6 mesaj); fark: not, sistem mesajının yanında sabit durur.
+    kirpik = son_alti(m)
+    kirpik[0] = dict(kirpik[0], content=kirpik[0]["content"] + "\\n\\nNotlar:\\n" + notlar)
+    return kirpik
+
+
+for no in ["77302", "40915"]:
+    m = sohbet_kur(no)
+    notlar = not_al(m)
+    print(f"Modelin yazdığı not: {notlar[:100]!r}")
+    for ad, mesajlar in [("son 6 mesaj", son_alti(m)), ("son 6 mesaj + not", notla(m, notlar))]:
+        c = sor(mesajlar, num_ctx=PENCERE_3)
+        print(f"   {ad:18} okunan {c['okunan']:5} token · {'✓' if no in c['cevap'] else '✕'} · cevap: {c['cevap'].strip()[:50]}")
+'''
+
+ALT_AJAN = '''
+# Alt ajan: Ana model belgeleri okuyamaz; elinde tek bir araç var. İşi bölme kararını MODEL verir, biz yalnızca
+# çağrıyı çalıştırırız. Her çağrı kendi temiz penceresinde ayrı bir istek olur ve geriye tek bir cümle döner.
+ARAC = [{"type": "function", "function": {
+    "name": "arastir",
+    "description": "Adı verilen belgeyi bir yardımcı okur ve tek bir soruya o belgedeki ilgili cümleyle cevap verir "
+                   "(yoksa YOK der). Her çağrıda tek bir konu sor; iki konu için iki çağrı yap.",
+    "parameters": {"type": "object",
+                   "properties": {"belge": {"type": "string", "enum": list(BELGE), "description": "Okunacak dosyanın adı"},
+                                  "soru": {"type": "string", "description": "Yardımcının belgeye soracağı tek soru"}},
+                   "required": ["belge", "soru"]}}}]
+ANA_SISTEM = ("Bir mağazanın destek asistanısın. Belgeleri kendin okuyamazsın. Kurallar: (1) Cevap vermeden önce arastir aracını çağır. "
+              "(2) Sorudaki HER ayrı bilgi için, o bilgiyle en ilgili belgeye AYRI bir çağrı yap; bir çağrıda tek bir şey sor. "
+              "(3) Bir sonuç YOK derse aynı şeyi başka bir belgede ara. (4) Yalnızca araç sonuçlarında yazanı söyle; tahmin etme."
+              f"\\n\\nBelgeler:\\n{BASLIKLAR}")
+
+
+def alt_ajan(belge, soru):
+    # Kendi penceresinde çalışan ayrı bir istek: belgenin tamamını okur, ilgili cümleyi aynen alıntılar.
+    if belge not in BELGE:
+        return f"Böyle bir belge yok: {belge}. Mevcut belgeler: {', '.join(BELGE)}", 0
+    c = sor([{"role": "user", "content": f"<belge ad=\\"{belge}\\">\\n{BELGE[belge]}\\n</belge>\\n\\n"
+                                         f"Soru: {soru}\\nBelgeden bu soruyu cevaplayan cümleyi AYNEN alıntıla ve başka hiçbir şey yazma. "
+                                         "Belgede böyle bir cümle yoksa yalnızca YOK yaz."}])
+    return c["cevap"].strip(), c["okunan"]
+
+
+def ana_ajan(soru):
+    mesajlar = [{"role": "system", "content": ANA_SISTEM}, {"role": "user", "content": soru}]
+    ana_okunan, alt_okunan, cagri = 0, 0, 0
+    for tur in range(6):
+        d = gonder(mesajlar, araclar=ARAC)
+        ana_okunan = max(ana_okunan, d.get("prompt_eval_count", 0))      # ana pencerenin ulaştığı en büyük boy
+        msg = d["message"]
+        if not msg.get("tool_calls"):
+            break
+        mesajlar.append(msg)
+        for tc in msg["tool_calls"]:
+            arg = tc["function"].get("arguments") or {}
+            if isinstance(arg, str):
+                arg = json.loads(arg)
+            ozet, okunan = alt_ajan(arg.get("belge", ""), arg.get("soru", soru))
+            alt_okunan += okunan; cagri += 1
+            print(f"→ model çağırdı: arastir({arg.get('belge')!r}, {str(arg.get('soru'))[:55]!r})")
+            print(f"   alt ajan {okunan} token okudu, geri dönen: {ozet[:110]}")
+            mesajlar.append({"role": "tool", "tool_name": "arastir", "name": "arastir", "content": ozet})
+    cevap = (msg.get("content") or "").strip()
+    print(f"\\nCevap: {cevap[:220]}")
+    kargo = bool(re.search(r"müşteri|\\bsiz\\b|sizden|size ait|kendiniz", cevap, re.I)); gun = bool(re.search(r"(?<![0-9])6(?![0-9])", cevap))
+    print(f"Kargoyu müşteri öder: {'✓' if kargo else '✕'} · 6 iş günü: {'✓' if gun else '✕'}")
+    if cagri == 0:
+        print("⚠ Model aracı hiç çağırmadı: Belgeleri görmeden cevap verdi.")
+    print(f"Ana pencere en çok {ana_okunan} token taşıdı · alt ajanlar toplam {alt_okunan} token okudu ({cagri} çağrı)")
+    print(f"Karşılaştırma: altı belgenin hepsi tek pencerede {HEPSI_OKUNAN} token tutuyordu.")
+
+
+print("SORU 1 · iki ayrı cümle\\n")
+ana_ajan("İade kargo ücretini kim öder? Para iadesi kaç iş gününde karta yatar?")
+'''
+
+ALT_AJAN_2 = '''
+print("SORU 2 · aynı iki bilgi, tek cümlede\\n")
+ana_ajan("Açılmış bir ürünü iade edersem kargo ücretini kim öder ve param kaç iş gününde hesabıma geçer?")
+'''
+
 SOHBET = '''
 # 15 turluk sohbet: ilk turda müşteri numarası söylenir, sonra 13 tur ilgisiz ve UZUN araç çıktısı gelir.
 def sohbet_kur(no, tohum=0):
@@ -249,9 +394,14 @@ def demo():
 
 | Bölüm | Slayt | Ne gösteriyor? |
 |---|---|---|
-| H6·1 | Künye ne diyor, Ollama ne kullanıyor? | Aynı uzun metin: varsayılan pencere ve açılmış pencere |
-| H6·2 | Ortada kaybolmak | Aynı iğne başta, ortada, sonda |
-| H6·3 | Sıkıştırma tartışması | Aynı sohbet, dört geçmiş stratejisi: hatırlama, token, süre |
+| H6·1 | Künye ne diyor, Ollama ne kullanıyor? | Aynı uzun metin: varsayılan, sabitlenmiş ve açılmış pencere |
+| H6·2 | Ortada kaybolmak | Aynı iki cümle başta, ortada, sonda |
+| H6·3 | Kademeli açma | Altı belgenin hepsi ile yalnızca seçilen belge: token ve cevap |
+| H6·4 | Sıkıştırma | Aynı sohbet, dört geçmiş stratejisi; özetin kendisi |
+| H6·5 | Not alma | Model notu kendisi yazar; son 6 mesaj tek başına ile son 6 mesaj + not |
+| H6·6 | Alt ajan | Model işi kendisi böler (araç çağrısı); her çağrı ayrı pencerede. İki soru: biri tutar, biri yarım kalır |
+
+H6·3 – H6·6 aynı senaryoyu kullanır: bir mağazanın destek asistanı ve altı belgelik bilgi bankası.
 """)
     d.kod(KURULUM)
     d.kod(SAMAN)
@@ -283,14 +433,66 @@ for konum_adi, konum in [("baş", 0.05), ("orta", 0.50), ("son", 0.95)]:
     ok, c = igne_sor(UZUNLUK, konum, 0)
     print(f"{konum_adi:5} okunan {c['okunan']:6} · {'✓' if ok else '✕'} · cevap: {c['cevap'].strip()[:60]}")
 ''')
-    d.md("## H6·3 · Dört geçmiş stratejisi\n\nMüşteri numarası ilk turda söyleniyor; 13 tur sonra soruluyor. Hangi strateji hatırlıyor, hangisi ucuz?")
+    d.md("""
+## H6·3 · Kademeli açma
+
+Senaryo: altı belgelik bir bilgi bankası. Önce belgeleri kuralım (her biri ~1.000 token; asıl bilgi tek cümlede).
+""")
+    d.kod(BELGELER)
+    d.md("""
+İki kol: (A) altı belgenin hepsini pencereye koy; (B) önce yalnızca **başlıkları** göster, model hangisini açacağını
+söylesin, sonra yalnızca o belgeyi yükle. İkisinde de aynı soru.
+""")
+    d.kod(KADEMELI)
+    d.md("""
+**Tahta notu:** Aynı cevap, pencerede çok daha az token; bedeli bir istek daha ve seçimin modele kalması.
+Model yanlış dosyayı seçerse doğru bilgi pencereye hiç girmez: Başlıklar ve açıklamalar bu yüzden özenle yazılır.
+Hafta 8'deki RAG, bu seçimi modele değil bir aramaya yaptırır.
+""")
+    d.md("## H6·4 · Sıkıştırma: dört geçmiş stratejisi\n\nMüşteri numarası ilk turda söyleniyor; 13 tur sonra soruluyor. Hangi strateji hatırlıyor, hangisi ucuz?")
     d.kod("PENCERE_3 = 16384")
     d.kod(SOHBET)
     d.kod('strateji_olc(["77302", "40915"])')
+    d.md("Özetin kendisine bakalım: Numara özete girmiş mi?")
+    d.kod('print(ozetle(sohbet_kur("77302"))[1]["content"])')
     d.md("""
 **Tahta notu:** "Son 6 mesaj" en ucuzu ama numarayı siliyor. "Çıktıları kırp" neredeyse aynı kadar ucuz ve
 numara yerinde duruyor — çünkü kırpılan şey ilgisiz araç çıktısı. "Özetle" ek bir istek harcıyor ve numaranın
 özete girip girmediği şansa kalıyor. Hangisinin doğru olduğu, **kritik bilginin nerede durduğuna** bağlı.
+""")
+    d.md("""
+## H6·5 · Not alma
+
+Aynı sohbet. Bu kez ilk turdan sonra modelden **kendi notunu** yazmasını istiyoruz; not pencerenin dışında bir
+değişkende durur ve her istekte sistem mesajının yanına eklenir. Geçmiş, H6·4'te numarayı her seferinde kaybeden
+yöntemle kırpılır: yalnızca son 6 mesaj.
+""")
+    d.kod(NOT_ALMA)
+    d.md("""
+**Tahta notu:** Aynı kırpma, aynı token; tek fark bir satırlık not. Kırpma ya da özetleme bilgiyi kaybettikten
+sonra kurtaramaz; not, kaybolmadan önce yazılır. Bedeli: Neyin
+not edileceğine model karar verir. Yazdığı nota bakın: Numara orada mı?
+""")
+    d.md("""
+## H6·6 · Alt ajan
+
+Ana modele belgeler verilmiyor; yalnızca başlıklar ve tek bir araç: `arastir(belge, soru)`. Hangi belgeler için
+yardımcı çağıracağına **model karar verir**. Her çağrı ayrı bir istek olarak, kendi temiz penceresinde çalışır
+ve belgeden ilgili cümleyi aynen alıntılar. (Araç çağırmanın ve bu döngünün ayrıntısı Hafta 10–11'de.)
+""")
+    d.kod(ALT_AJAN)
+    d.md("""
+Şimdi aynı iki bilgiyi **tek cümlede** soralım. Model işi yine ikiye bölecek mi?
+""")
+    d.kod(ALT_AJAN_2)
+    d.md("""
+**Tahta notu:** Üç sayıya bakın: ana pencerenin taşıdığı token, alt ajanların okuduğu toplam token ve altı belgenin
+tek pencerede tuttuğu token. Ana pencere küçük kaldı; toplam harcama ise arttı. Bedeli bu: daha çok istek, daha çok
+süre ve alt ajan önemli bir ayrıntıyı özetine almazsa ana model bunu bilemez.
+
+İkinci soruda model büyük olasılıkla tek bir belgeye bakar ve sorunun yarısını cevapsız bırakır (hoca ölçümü,
+21.12.2026). Bunu saklamayın: Alt ajana ne sorulacağına ana model karar verir; sormadığı şeyin cevabı ana pencereye
+hiç gelmez. Küçük modelde iş bölme kırılgandır ve Hafta 10'un konusu tam olarak budur.
 """)
     d.yaz(KOK / "hafta-06/demo.ipynb")
 
