@@ -1,5 +1,5 @@
 {
- "aciklama": "Hafta 8 altın soru seti. 'alinti' belgede birebir ve tek kez geçer; doğru parça, bu alıntının başladığı yeri içeren parçadır. İlk 12 soru çekirdek settir (lab bunu kullanır). Cevapları hoca yönetmelikle karşılaştırıp onaylamalıdır.",
+ "aciklama": "Hafta 8 altın soru seti. 'alinti' belgede birebir ve tek kez geçer; doğru parça, bu alıntının başladığı yeri içeren parçadır. İlk 12 soru çekirdek settir (lab bunu kullanır). Çekirdek 12 sorunun cevabı 21.12.2026'da madde metniyle ve PDF'le karşılaştırıldı; kalan 88 cevap da aynı gün tek tek madde metniyle karşılaştırıldı.",
  "cekirdek": 12,
  "sorular": [
   {
@@ -14,7 +14,7 @@
    "soru": "Sınava geç kalırsam içeri alınır mıyım?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 30",
-   "cevap": "Sınavın ilk on dakikası içinde gelirseniz alınırsınız; sonra alınmazsınız.",
+   "cevap": "Sınavın ilk on dakikası içinde gelirseniz alınırsınız; sonra alınmazsınız. (Kural, dönem sonu ve bütünleme sınavlarını düzenleyen fıkrada yer alıyor.)",
    "alinti": "Sınava geç kalan öğrenciler, sınavın ilk on dakikası içerisinde sınava katılabilirler",
    "tur": "gündelik dille soru"
   },
@@ -30,7 +30,7 @@
    "soru": "Ortalamam 3,20. Bir dönemde en fazla kaç AKTS'lik ders alabilirim?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 26",
-   "cevap": "En fazla 50 AKTS (GNO 3,00 ve üzeri).",
+   "cevap": "En fazla 50 AKTS (GNO 3,00 ve üzeri). Bu sınırlar üçüncü yarıyıldan itibaren geçerlidir.",
    "alinti": "GNO’su 3,00 ve üzerinde olan öğrenciler için ders yükü en fazla 50 AKTS kredisidir",
    "tur": "sayıdan kurala gitme"
   },
@@ -38,7 +38,7 @@
    "soru": "Okulu toplamda en fazla ne kadar süre dondurabilirim?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 43",
-   "cevap": "Öğrenim süresince en çok iki yıl veya dört yarıyıl.",
+   "cevap": "Öğrenim süresince en çok iki yıl veya dört yarıyıl. Süren hastalık ve hükümlülük hâlinde yönetim kurulu daha fazlasına karar verebilir.",
    "alinti": "Öğrenciler öğrenimleri süresince en çok iki yıl veya dört yarıyıl kayıt dondurabilirler",
    "tur": "gündelik dille soru"
   },
@@ -54,7 +54,7 @@
    "soru": "Mezuniyetime tek bir dersim kaldı ve o dersten kaldım. Ne yapabilirim?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 36",
-   "cevap": "GNO en az 2.00 ise bir defaya mahsus tek ders sınavına girebilirsiniz.",
+   "cevap": "GNO'nuz en az 2.00 ise ve staj hariç yalnızca o dersten FF veya FD ile kaldıysanız, bir defaya mahsus tek ders sınavına girebilirsiniz.",
    "alinti": "başarısız olduğu ders için tek ders sınav hakkı verilir",
    "tur": "durum anlatan soru"
   },
@@ -62,7 +62,7 @@
    "soru": "Yaz okulunda en fazla kaç kredilik ders alabilirim?",
    "belge": "yaz-donemi-yonetmeligi.txt",
    "madde": "Madde 8",
-   "cevap": "Toplam 20 krediyi aşmayacak şekilde.",
+   "cevap": "Toplam 20 krediyi aşmayacak şekilde (yabancı dil hazırlık sınıfı hariç).",
    "alinti": "bir öğrenci toplam 20 krediyi aşmayacak şekilde ders alabilir",
    "tur": "iki belgede benzer kural"
   },
@@ -294,7 +294,7 @@
    "soru": "Vizenin ders notuna etkisi en fazla yüzde kaç olabilir?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 29",
-   "cevap": "Dönem içi çalışmaların katkısı en az %20, en çok %50.",
+   "cevap": "Vize dönem içi çalışmalarından biridir; dönem içi çalışmaların toplam katkısı en az %20, en çok %50 olabilir.",
    "alinti": "en az %20, en çok %50",
    "tur": "gündelik dille soru"
   },
@@ -310,7 +310,7 @@
    "soru": "Aynı gün en fazla kaç sınavım olabilir?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 30",
-   "cevap": "Bir takvim gününde en fazla üç dersin yazılı sınavı.",
+   "cevap": "Bir sınıf için bir takvim gününde en fazla üç dersin yazılı sınavı (ortak zorunlu dersler hariç).",
    "alinti": "bir takvim gününde en fazla üç dersin yazılı sınavı yapılabilir",
    "tur": "gündelik dille soru"
   },
@@ -334,7 +334,7 @@
    "soru": "Hastalandım ve vizeye giremedim. Raporum mazeret sayılır mı?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 33",
-   "cevap": "Evet; tam teşekküllü sağlık kurumundan alınan rapor mazeret sayılır.",
+   "cevap": "Tam teşekküllü bir sağlık kurumundan alınan rapor mazeret hâlleri arasındadır; mazeret hakkını ilgili yönetim kurulu verir.",
    "alinti": "sağlık raporu ile belgelenen sağlık sorunu",
    "tur": "durum anlatan soru"
   },
@@ -406,7 +406,7 @@
    "soru": "Üniversite adına turnuvaya gidiyorum. O günler yok yazılır mıyım?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 38",
-   "cevap": "Hayır; görevli olunan tarihlerde devam zorunluluğu aranmaz.",
+   "cevap": "Üniversitenin ilgili birimince görevlendirildiyseniz hayır; görevli olunan tarihlerde devam zorunluluğu aranmaz.",
    "alinti": "görevli oldukları tarihlerdeki derslerinde devam zorunluluğu aranmaz",
    "tur": "durum anlatan soru"
   },
@@ -494,7 +494,7 @@
    "soru": "Dört yıllık bölümden mezun olmak için toplam kaç AKTS gerekiyor?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 16",
-   "cevap": "En az 240 AKTS.",
+   "cevap": "Dört yıllık programlar en az 240 AKTS olarak planlanır; mezuniyet için kendi programınızın toplam kredisini tamamlamanız gerekir.",
    "alinti": "dört yıl süreli lisans programları en az 240 AKTS kredisi",
    "tur": "gündelik dille soru"
   },
@@ -518,7 +518,7 @@
    "soru": "Dedem vefat etti ve sınava giremedim. Bu mazeret sayılır mı?",
    "belge": "lisans-yonetmeligi-2026.txt",
    "madde": "Madde 33",
-   "cevap": "Evet; birinci ve ikinci dereceden yakının vefatı mazeret sayılır.",
+   "cevap": "Birinci ve ikinci dereceden yakının vefatı mazeret hâlleri arasındadır; mazeret hakkını ilgili yönetim kurulu verir.",
    "alinti": "Birinci ve ikinci dereceden yakının vefatı",
    "tur": "durum anlatan soru"
   },
@@ -582,7 +582,7 @@
    "soru": "Yaz okulunda derse devam zorunlu mu?",
    "belge": "yaz-donemi-yonetmeligi.txt",
    "madde": "Madde 11",
-   "cevap": "Evet; teorik derslerin en az %70'i, uygulama ve laboratuvarın en az %80'i.",
+   "cevap": "Evet; teorik derslerin en az %70'i, uygulama ve laboratuvarın en az %80'i (yabancı dil hazırlık ve ortak zorunlu dersler hariç).",
    "alinti": "yaz okulunda öğrencinin; bir dersin yarıyıl/yılsonu sınavına girebilmek için",
    "tur": "iki belgede benzer kural"
   },
@@ -646,7 +646,7 @@
    "soru": "Başka bir üniversitenin yüksek lisans dersini alabilir miyim?",
    "belge": "lisansustu-yonetmeligi.txt",
    "madde": "Madde 9",
-   "cevap": "Evet; anabilim dalı başkanlığının onayıyla özel öğrenci olarak.",
+   "cevap": "Bir lisansüstü programa kayıtlıysanız evet; kayıtlı olduğunuz anabilim dalı başkanlığının onayıyla özel öğrenci olarak.",
    "alinti": "özel öğrenci olarak kabul edilebilir",
    "tur": "gündelik dille soru"
   },
@@ -782,7 +782,7 @@
    "soru": "Enstitünün internet sitesindeki duyuru bana tebliğ edilmiş sayılır mı?",
    "belge": "lisansustu-yonetmeligi.txt",
    "madde": "Madde 42",
-   "cevap": "Evet.",
+   "cevap": "Eğitim-öğretim, sınavlar ve benzeri konulardaki ilanlar için evet; kişiye özel işlemler adresinize ayrıca tebliğ edilir.",
    "alinti": "öğrencinin şahsına yapılmış sayılır",
    "tur": "gündelik dille soru"
   },
