@@ -47,9 +47,9 @@ URL = "http://localhost:11434/api/chat"
 THINKING_OFF = True
 
 
-def ask(messages, num_ctx=None, model=None, temperature=0):
-    """One request to Ollama's own endpoint. Without num_ctx, Ollama's default window is used.
-    Returns a dict: answer, read (input tokens the model actually read), generated, seconds."""
+def send(messages, num_ctx=None, model=None, temperature=0, tools=None):
+    """One request to Ollama's own endpoint; returns the whole response (raw dict).
+    With tools, the model may choose to call one (the response then carries message.tool_calls)."""
     global THINKING_OFF
     options = {{"temperature": temperature, "num_predict": 400}}     # answers are capped at 400 tokens
     if num_ctx:
@@ -57,6 +57,8 @@ def ask(messages, num_ctx=None, model=None, temperature=0):
     t0 = time.perf_counter()
     while True:
         body = {{"model": model or MODEL, "messages": messages, "stream": False, "options": options}}
+        if tools:
+            body["tools"] = tools
         if THINKING_OFF:
             body["think"] = False      # skips the long reasoning pass of thinking models, so measurements are fast
         req = urllib.request.Request(URL, data=json.dumps(body).encode("utf-8"),
@@ -72,8 +74,16 @@ def ask(messages, num_ctx=None, model=None, temperature=0):
             raise RuntimeError(f"Ollama returned an error ({{h.code}}): {{h.read().decode('utf-8', 'ignore')[:200]}}") from None
         except urllib.error.URLError:
             raise RuntimeError("Could not reach Ollama. Is it running? (try `ollama list`)") from None
-    return {{"answer": d["message"]["content"], "read": d.get("prompt_eval_count", 0),
-            "generated": d.get("eval_count", 0), "seconds": time.perf_counter() - t0}}
+    d["seconds"] = time.perf_counter() - t0
+    return d
+
+
+def ask(messages, num_ctx=None, model=None, temperature=0):
+    """One question, one answer. Without num_ctx, Ollama's default window is used.
+    Returns a dict: answer, read (input tokens the model actually read), generated, seconds."""
+    d = send(messages, num_ctx, model, temperature)
+    return {{"answer": d["message"].get("content", ""), "read": d.get("prompt_eval_count", 0),
+            "generated": d.get("eval_count", 0), "seconds": d["seconds"]}}
 '''
 
 HAYSTACK = '''
@@ -182,6 +192,142 @@ if reads[1] > 4096:
         print("  (", str(err)[:120], ")")
 '''
 
+DOCS = '''
+# A small knowledge base of six documents. Each is ~1,000 tokens; the real fact is one sentence, the rest is filler.
+_FACTS = {
+    "return-policy.md":   ("Return conditions and deadlines", "Opened items can be returned within 17 days; the customer pays the return shipping."),
+    "shipping-times.md":  ("Delivery times and carriers", "Orders ship within 3 business days; delivery to Alaska and Hawaii takes 9 business days."),
+    "warranty-terms.md":  ("Warranty coverage and service", "Electronics carry a 26-month warranty; liquid damage is not covered."),
+    "payment-options.md": ("Payment methods and refunds", "Refunds are issued to the card within 6 business days after the return is approved."),
+    "rewards-program.md": ("Reward points and discounts", "Every 40 dollars spent earns 1 point; points expire after 11 months."),
+    "store-hours.md":     ("Store opening hours", "Stores are open 9:30 am to 9:30 pm on weekdays; on Sundays they open at 11:00 am."),
+}
+DOC = {}
+for _i, (_name, (_blurb, _fact)) in enumerate(_FACTS.items()):
+    _filler = haystack(56, seed=50 + _i)
+    _filler.insert(28, _fact)
+    DOC[_name] = f"# {_blurb}\\n\\n" + " ".join(_filler)
+TITLES = "\\n".join(f"- {name}: {blurb}" for name, (blurb, _) in _FACTS.items())
+SYSTEM = "You are a support assistant for a store. Rely only on the documents you are given; keep answers short and clear."
+print(TITLES)
+print("\\nOne document ≈", len(DOC["return-policy.md"]), "characters")
+'''
+
+JIT = '''
+QUESTION = "Within how many days can I return an opened item?"       # correct answer: 17
+
+# Arm A · Load everything: all six documents sit in the window
+everything = "\\n\\n".join(f"<document name=\\"{name}\\">\\n{text}\\n</document>" for name, text in DOC.items())
+a = ask([{"role": "system", "content": SYSTEM}, {"role": "user", "content": everything + "\\n\\n" + QUESTION}], num_ctx=16384)
+ALL_READ = a["read"]
+print(f"A · load everything   read {a['read']:6} tokens · {'✓' if '17' in a['answer'] else '✕'} · {a['answer'].strip()[:90]}")
+
+# Arm B · Just-in-time: titles first, then only the one document the model picked
+pick = ask([{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"The documents we have:\\n{TITLES}\\n\\nQuestion: {QUESTION}\\n\\n"
+                                        "Which document should I open to answer this? Reply with the file name only."}])
+chosen = next((name for name in DOC if name in pick["answer"]), None)
+print(f"\\nB · step 1 (titles)  read {pick['read']:6} tokens · the model picked: {pick['answer'].strip()[:60]}")
+if chosen:
+    b = ask([{"role": "system", "content": SYSTEM},
+             {"role": "user", "content": f"<document name=\\"{chosen}\\">\\n{DOC[chosen]}\\n</document>\\n\\n{QUESTION}"}])
+    print(f"B · step 2 ({chosen})  read {b['read']:6} tokens · {'✓' if '17' in b['answer'] else '✕'} · {b['answer'].strip()[:90]}")
+    print(f"\\nTotal: load everything {a['read']} tokens  ·  just-in-time {pick['read'] + b['read']} tokens (two requests)")
+else:
+    print("The model did not name a valid file: that is the price of just-in-time loading. Are the titles clear enough?")
+'''
+
+NOTES = '''
+# Note-taking: the model ITSELF writes down what will be needed later; the note lives outside the window (in a variable).
+def take_note(m):
+    opening = "\\n".join(f"{x['role']}: {x['content']}" for x in m[1:3])
+    n = ask([{"role": "user", "content": "From the conversation below, write the lasting facts that may be needed again later "
+                                         "(identity, numbers, preferences) as a single-line note. Write nothing else.\\n\\n" + opening}])
+    return n["answer"].strip()
+
+
+def with_note(m, note):
+    # History is still trimmed (last 6 messages); the difference: the note stays pinned next to the system message.
+    trimmed = last_six(m)
+    trimmed[0] = dict(trimmed[0], content=trimmed[0]["content"] + "\\n\\nNotes:\\n" + note)
+    return trimmed
+
+
+for number in ["77302", "40915"]:
+    m = build_chat(number)
+    note = take_note(m)
+    print(f"Note written by the model: {note[:100]!r}")
+    for label, messages in [("last 6 messages", last_six(m)), ("last 6 messages + note", with_note(m, note))]:
+        r = ask(messages, num_ctx=WINDOW_3)
+        print(f"   {label:23} read {r['read']:5} tokens · {'✓' if number in r['answer'] else '✕'} · answer: {r['answer'].strip()[:50]}")
+'''
+
+SUBAGENT = '''
+# Sub-agent: the main model cannot read the documents; it has a single tool. The MODEL decides how to split the work;
+# we only execute the call. Each call is a separate request in its own clean window and returns one sentence.
+TOOL = [{"type": "function", "function": {
+    "name": "research",
+    "description": "A helper reads the named document and answers a single question with the relevant sentence from it "
+                   "(or says NONE). Ask about one thing per call; make two calls for two things.",
+    "parameters": {"type": "object",
+                   "properties": {"document": {"type": "string", "enum": list(DOC), "description": "Name of the file to read"},
+                                  "question": {"type": "string", "description": "The single question the helper asks the document"}},
+                   "required": ["document", "question"]}}}]
+MAIN_SYSTEM = ("You are a support assistant for a store. You cannot read the documents yourself. Rules: (1) Call the research tool "
+               "before answering. (2) For EACH separate fact in the question, make a SEPARATE call to the most relevant document; "
+               "ask one thing per call. (3) If a result says NONE, look for the same thing in another document. "
+               "(4) Say only what the tool results state; do not guess."
+               f"\\n\\nDocuments:\\n{TITLES}")
+
+
+def sub_agent(document, question):
+    # A separate request in its own window: reads the whole document and quotes the relevant sentence verbatim.
+    if document not in DOC:
+        return f"No such document: {document}. Available: {', '.join(DOC)}", 0
+    r = ask([{"role": "user", "content": f"<document name=\\"{document}\\">\\n{DOC[document]}\\n</document>\\n\\n"
+                                         f"Question: {question}\\nQuote, VERBATIM, the sentence from the document that answers this question "
+                                         "and write nothing else. If the document has no such sentence, write only NONE."}])
+    return r["answer"].strip(), r["read"]
+
+
+def main_agent(question):
+    messages = [{"role": "system", "content": MAIN_SYSTEM}, {"role": "user", "content": question}]
+    main_read, sub_read, calls = 0, 0, 0
+    for turn in range(6):
+        d = send(messages, tools=TOOL)
+        main_read = max(main_read, d.get("prompt_eval_count", 0))      # the largest the main window ever got
+        msg = d["message"]
+        if not msg.get("tool_calls"):
+            break
+        messages.append(msg)
+        for tc in msg["tool_calls"]:
+            arg = tc["function"].get("arguments") or {}
+            if isinstance(arg, str):
+                arg = json.loads(arg)
+            result, read = sub_agent(arg.get("document", ""), arg.get("question", question))
+            sub_read += read; calls += 1
+            print(f"→ the model called: research({arg.get('document')!r}, {str(arg.get('question'))[:55]!r})")
+            print(f"   sub-agent read {read} tokens, returned: {result[:110]}")
+            messages.append({"role": "tool", "tool_name": "research", "name": "research", "content": result})
+    answer = (msg.get("content") or "").strip()
+    print(f"\\nAnswer: {answer[:220]}")
+    shipping = bool(re.search(r"customer|\\byou\\b|buyer", answer, re.I)); days = bool(re.search(r"(?<![0-9])6(?![0-9])", answer))
+    print(f"Customer pays shipping: {'✓' if shipping else '✕'} · 6 business days: {'✓' if days else '✕'}")
+    if calls == 0:
+        print("⚠ The model never called the tool: it answered without seeing the documents.")
+    print(f"Main window peaked at {main_read} tokens · sub-agents read {sub_read} tokens in total ({calls} calls)")
+    print(f"For comparison: all six documents in one window took {ALL_READ} tokens.")
+
+
+print("QUESTION 1 · two separate sentences\\n")
+main_agent("Who pays for return shipping? How many business days until a refund reaches my card?")
+'''
+
+SUBAGENT_2 = '''
+print("QUESTION 2 · the same two facts, in one sentence\\n")
+main_agent("If I return an opened item, who pays for shipping and how many business days until my money is back?")
+'''
+
 CHAT = '''
 # A 15-turn chat: the customer ID is given in the first turn, followed by 13 turns of long, unrelated tool output.
 def build_chat(number, seed=0):
@@ -251,7 +397,12 @@ On Apple Silicon also pull `qwen3.5:2b-q8_0`: the default build ignores the wind
 |---|---|---|
 | H6·1 | What the model card says, what Ollama uses | The same long text: default window, pinned window, opened window |
 | H6·2 | Does position matter? | The same two-hop fact at the start, middle and end |
-| H6·3 | The compaction debate | The same chat, four history strategies: recall, tokens, time |
+| H6·3 | Just-in-time loading | All six documents versus only the one the model picks: tokens and answer |
+| H6·4 | Compaction | The same chat, four history strategies; the summary itself |
+| H6·5 | Note-taking | The model writes its own note; last 6 messages alone versus last 6 messages + note |
+| H6·6 | Sub-agent | The model splits the work itself (tool calling); each call in its own window. Two questions |
+
+H6·3 – H6·6 share one scenario: a store's support assistant and a knowledge base of six documents.
 """)
     d.code(SETUP)
     d.code(HAYSTACK)
@@ -283,14 +434,68 @@ for label, position in [("start", 0.05), ("middle", 0.50), ("end", 0.95)]:
     ok, r = ask_needle(LENGTH, position, 0)
     print(f"{label:7} read {r['read']:6} · {'✓' if ok else '✕'} · answer: {r['answer'].strip()[:60]}")
 ''')
-    d.md("## H6·3 · Four history strategies\n\nThe customer ID is given in the first turn and asked for 13 turns later. Which strategy remembers, and which is cheap?")
+    d.md("""
+## H6·3 · Just-in-time loading
+
+The scenario: a knowledge base of six documents. Build them first (each ~1,000 tokens; the real fact is one sentence).
+""")
+    d.code(DOCS)
+    d.md("""
+Two arms: (A) put all six documents in the window; (B) show only the **titles** first, let the model say which one
+to open, then load only that document. Same question for both.
+""")
+    d.code(JIT)
+    d.md("""
+**For the board:** the same answer with far fewer tokens in the window; the price is one more request and a choice
+left to the model. If it picks the wrong file, the right fact never enters the window, which is why titles and
+descriptions are written with care. RAG in Week 8 hands that choice to a search instead of the model.
+""")
+    d.md("## H6·4 · Compaction: four history strategies\n\nThe customer ID is given in the first turn and asked for 13 turns later. Which strategy remembers, and which is cheap?")
     d.code("WINDOW_3 = 16384")
     d.code(CHAT)
     d.code('measure_strategies(["77302", "40915"])')
+    d.md("Look at the summary itself: did the ID make it in?")
+    d.code('print(summarize(build_chat("77302"))[1]["content"])')
     d.md("""
 **For the board:** “last 6 messages” is cheap but deletes the ID. “Clip outputs” is about as cheap and keeps it, because
 what gets clipped is unrelated tool output. “Summarize” costs an extra request, and whether the ID makes it into the
 summary is left to chance. Which one is right depends on **where the critical fact lives**.
+""")
+    d.md("""
+## H6·5 · Note-taking
+
+The same chat. This time, after the first turn we ask the model to write **its own note**; the note lives outside the
+window in a variable and is added next to the system message on every request. History is trimmed with the method
+that lost the ID every time in H6·4: only the last 6 messages.
+""")
+    d.code(NOTES)
+    d.md("""
+**For the board:** the same trimming, the same token count; the only difference is a one-line note. Trimming or
+summarizing cannot bring a fact back once it is gone; a note is written before it is lost. The price: the model
+decides what is worth noting. Look at the note it wrote: is the ID there?
+""")
+    d.md("""
+## H6·6 · Sub-agent
+
+The main model gets no documents; only the titles and a single tool: `research(document, question)`. **The model
+decides** which documents to send a helper to. Each call runs as a separate request in its own clean window and
+quotes the relevant sentence from the document. (Tool calling and this loop are covered in detail in Weeks 10–11.)
+""")
+    d.code(SUBAGENT)
+    d.md("""
+Now ask for the same two facts **in a single sentence**. Will the model still split the work in two?
+""")
+    d.code(SUBAGENT_2)
+    d.md("""
+**For the board:** look at three numbers: the tokens the main window carried, the total the sub-agents read, and
+what all six documents took in one window. The main window stayed small; total spending went up. That is the price:
+more requests, more time, and if a sub-agent leaves a detail out, the main model cannot know.
+
+When this demo was first run (December 2026, qwen3.5:2b), the second question sent both calls to the same document:
+the helper correctly answered NONE for the refund time, and the main model stopped there instead of trying another
+document, so half the question went unanswered. Do not hide it if that happens: the main model decides which document
+a sub-agent reads, and a fact in a document it never opened never reaches the main window. Splitting work is fragile
+in a small model, and that is exactly the subject of Week 10.
 """)
     d.write(ROOT / "hafta-06/demo.en.ipynb")
 

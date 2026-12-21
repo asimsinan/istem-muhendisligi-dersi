@@ -89,7 +89,7 @@ slaytlar:
     satirlar:
       - ["1 · Bağlamın anatomisi", "15 dk", "Pencerede ne var, kim yazıyor, ne kadar tutuyor"]
       - ["2 · Bağlam neden bozulur?", "20 dk", "Ortada kaybolmak, bağlam çürümesi, dört hata biçimi"]
-      - ["3 · Dört strateji", "25 dk", "Kademeli açma, sıkıştırma, not alma, alt ajan"]
+      - ["3 · Dört strateji", "28 dk", "Kademeli açma, sıkıştırma, not alma, alt ajan; dördü de canlı"]
       - ["4 · Ne zaman hangisi?", "15 dk", "İki karşıt görüş ve “önce kısıtı adlandır”"]
       - ["Mola + Lab", "70 dk", "Kendi pencerenizi, konum etkisini ve dört stratejiyi ölçün"]
       - ["Kapanış", "10 dk", "Sınıfın eğrisi, özet, ödev"]
@@ -317,7 +317,7 @@ slaytlar:
     ornek: "Altı belgenin adı 240 token. Seçilen iade politikası 320 token daha. Hepsini baştan yüklemek 48.000 token olurdu."
     benzetme: "Kitabın içindekiler sayfası: Önce başlıklara bakarsınız, sonra yalnızca gereken bölümü açarsınız."
     not: |
-      [48] Canlı: demo.ipynb H6·3 (yaklaşık 1 dk; süre darsa atlayın). Altı belgenin hepsi ile yalnızca modelin seçtiği belge: okunan token ve cevap yan yana. Hafta 8 bağı: RAG aynı fikrin arama ile yapılan hâli. Bedel: Model yanlış belgeyi seçerse doğru bilgi pencereye hiç girmez; bu yüzden başlıklar ve açıklamalar iyi yazılmalı.
+      [48] Canlı: demo.ipynb H6·3 (yaklaşık 1 dk). Altı belgenin hepsi ile yalnızca modelin seçtiği belge: okunan token ve cevap yan yana. Hafta 8 bağı: RAG aynı fikrin arama ile yapılan hâli. Bedel: Model yanlış belgeyi seçerse doğru bilgi pencereye hiç girmez; bu yüzden başlıklar ve açıklamalar iyi yazılmalı.
 
   - id: m6-4
     tur: video
@@ -361,7 +361,7 @@ slaytlar:
     ornek: "notlar.md: “Müşteri no 77302 · iade talebi açıldı · kargo bekleniyor”. 15 tur sonra pencerede yer almasa da dosyada durur."
     benzetme: "Masadaki defter: Kitabı kaldırsanız da not aldığınız satır elinizin altındadır."
     not: |
-      [57] Canlı: demo.ipynb H6·5 (yaklaşık 1 dk; süre darsa atlayın). Model notu kendisi yazar; “son 6 mesaj” (numarayı kaybeder) ile “son 6 mesaj + not” yan yana. Sıkıştırmadan farkı: Bilgi kaybolmadan ÖNCE ve seçilerek yazılır. Kodlama ajanlarının proje not dosyaları bunun gündelik örneği; Hafta 11'de harness içinde tekrar göreceğiz.
+      [57] Canlı: demo.ipynb H6·5 (yaklaşık 1 dk). Model notu kendisi yazar; “son 6 mesaj” (numarayı kaybeder) ile “son 6 mesaj + not” yan yana. Sıkıştırmadan farkı: Bilgi kaybolmadan ÖNCE ve seçilerek yazılır. Kodlama ajanlarının proje not dosyaları bunun gündelik örneği; Hafta 11'de harness içinde tekrar göreceğiz.
 
   - id: alt-ajan
     tur: kavram
@@ -370,7 +370,7 @@ slaytlar:
     ornek: "Üç alt ajan 38.000'er token okur, 1.400'er token'lık özet döndürür. Ana pencere 115.000 yerine 5.400 token taşır."
     benzetme: "Grup ödevi: Herkes kendi bölümünü okur, toplantıya yalnızca bir sayfalık özetini getirir."
     not: |
-      [59] Canlı: demo.ipynb H6·6 (yaklaşık 1 dk; süre darsa atlayın). Ana modele belgeler verilmez, yalnızca arastir aracı; hangi belgeler için yardımcı çağıracağına model karar verir. Ekranda çağrıları, alt ajanların okuduğu token'ı ve ana pencerenin boyunu gösterin. İki hücre var: İlk soru iki ayrı cümle; model iki belge için iki yardımcı çağırır ve doğru cevaplar. İkinci soru aynı iki bilgiyi tek cümlede sorar; hoca ölçümünde (21.12.2026) model tek belgeye baktı ve sorunun yarısı cevapsız kaldı. Bunu gösterin: Alt ajana ne sorulacağına ana model karar verir. Araç çağırmanın ayrıntısına girmeyin (Hafta 10). Anthropic'in verdiği tipik ölçü: alt ajan on binlerce token harcar, 1.000–2.000 token'lık özet döndürür. Bedel: toplam token ve süre artar, alt ajan önemli bir şeyi özetine almazsa ana ajan bunu bilemez. Hafta 10–11'de kuracağız.
+      [59] Canlı: demo.ipynb H6·6 (yaklaşık 1 dk). Ana modele belgeler verilmez, yalnızca arastir aracı; hangi belgeler için yardımcı çağıracağına model karar verir. Ekranda çağrıları, alt ajanların okuduğu token'ı ve ana pencerenin boyunu gösterin. İki hücre var: İlk soru iki ayrı cümle; model iki belge için iki yardımcı çağırır ve doğru cevaplar. İkinci soru aynı iki bilgiyi tek cümlede sorar; hoca ölçümünde (21.12.2026) model tek belgeye baktı ve sorunun yarısı cevapsız kaldı. Bunu gösterin: Alt ajana ne sorulacağına ana model karar verir. Araç çağırmanın ayrıntısına girmeyin (Hafta 10). Anthropic'in verdiği tipik ölçü: alt ajan on binlerce token harcar, 1.000–2.000 token'lık özet döndürür. Bedel: toplam token ve süre artar, alt ajan önemli bir şeyi özetine almazsa ana ajan bunu bilemez. Hafta 10–11'de kuracağız.
 
   - id: m6-5
     tur: video
