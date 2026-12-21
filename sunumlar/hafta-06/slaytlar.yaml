@@ -326,7 +326,7 @@ slaytlar:
     kapak: ../../animasyonlar/render/h06-m6.4-kademeli-acma-kapak.png
     ipucu: "Altı dosya adı 240 token tutuyor. Model birini seçince yalnızca o belge açılıyor."
     not: |
-      [50] M6.4, 16 sn.
+      [51] M6.4, 16 sn.
 
   - id: sikistirma
     tur: kavram
@@ -335,7 +335,7 @@ slaytlar:
     ornek: "Videodaki örnek sayılarla: 7.400 token'lık geçmiş 900 token'lık bir özete iner. Son birkaç mesaj aynen kalır."
     benzetme: "Ders notu çıkarmak: 40 sayfalık bölümü bir sayfaya indirirsiniz; sınavda not dışında kalan ayrıntı sorulursa yoktur."
     not: |
-      [52] İki bedeli şimdiden söyleyin, Bölüm 4'te sayılarıyla gelecek: (1) özete girmeyen ayrıntı sessizce kaybolur; (2) geçmişin başı değiştiği için önbellek indirimi biter.
+      [53] İki bedeli şimdiden söyleyin, Bölüm 4'te sayılarıyla gelecek: (1) özete girmeyen ayrıntı sessizce kaybolur; (2) geçmişin başı değiştiği için önbellek indirimi biter.
 
   - id: m6-3
     tur: video
@@ -344,7 +344,7 @@ slaytlar:
     kapak: ../../animasyonlar/render/h06-m6.3-sikistirma-kapak.png
     ipucu: "Özete girmeyen ayrıntılara ve sağdaki önbellek göstergesine bakın."
     not: |
-      [54] M6.3, 19 sn. Düşen ayrıntılara ve "dolu → boş" önbellek göstergesine dikkat çekin.
+      [55] M6.3, 19 sn. Düşen ayrıntılara ve "dolu → boş" önbellek göstergesine dikkat çekin.
 
   - id: sessiz-kayip
     tur: ifade
@@ -352,7 +352,7 @@ slaytlar:
     metin: "Özet bir ayrıntıyı düşürdüğünde model “bilmiyorum” demez. Akıcı bir cevap uydurur."
     alt: "Buna sessiz bellek kaybı diyeceğiz. Ölçümümüzde müşteri numarası kırpılınca model şunu yazdı: 1234567890. Eksik bilgi hata olarak değil, yanlış cevap olarak geri gelir."
     not: |
-      [55] Demo H6·4'ü burada çalıştırın (4 kol, 2 deneme; son hücre özetin kendisini yazdırır). "Son 6 mesaj" ve çoğu zaman "özetle" kolunda numara kayboluyor; cevabın nasıl göründüğünü okuyun.
+      [56] Demo H6·4'ü burada çalıştırın (4 kol, 2 deneme; son hücre özetin kendisini yazdırır). "Son 6 mesaj" ve çoğu zaman "özetle" kolunda numara kayboluyor; cevabın nasıl göründüğünü okuyun.
 
   - id: not-alma
     tur: kavram
@@ -361,7 +361,7 @@ slaytlar:
     ornek: "notlar.md: “Müşteri no 77302 · iade talebi açıldı · kargo bekleniyor”. 15 tur sonra pencerede yer almasa da dosyada durur."
     benzetme: "Masadaki defter: Kitabı kaldırsanız da not aldığınız satır elinizin altındadır."
     not: |
-      [57] Canlı: demo.ipynb H6·5 (yaklaşık 1 dk). Model notu kendisi yazar; “son 6 mesaj” (numarayı kaybeder) ile “son 6 mesaj + not” yan yana. Sıkıştırmadan farkı: Bilgi kaybolmadan ÖNCE ve seçilerek yazılır. Kodlama ajanlarının proje not dosyaları bunun gündelik örneği; Hafta 11'de harness içinde tekrar göreceğiz.
+      [58] Canlı: demo.ipynb H6·5 (yaklaşık 1 dk). Model notu kendisi yazar; “son 6 mesaj” (numarayı kaybeder) ile “son 6 mesaj + not” yan yana. Sıkıştırmadan farkı: Bilgi kaybolmadan ÖNCE ve seçilerek yazılır. Kodlama ajanlarının proje not dosyaları bunun gündelik örneği; Hafta 11'de harness içinde tekrar göreceğiz.
 
   - id: alt-ajan
     tur: kavram
@@ -370,7 +370,7 @@ slaytlar:
     ornek: "Videodaki örnek sayılarla: Üç alt ajan 38.000'er token okur, 1.400'er token'lık özet döndürür; ana pencere 115.000 yerine 5.400 token taşır."
     benzetme: "Grup ödevi: Herkes kendi bölümünü okur, toplantıya yalnızca bir sayfalık özetini getirir."
     not: |
-      [59] Canlı: demo.ipynb H6·6 (yaklaşık 1 dk). Ana modele belgeler verilmez, yalnızca arastir aracı; hangi belgeler için yardımcı çağıracağına model karar verir. Ekranda çağrıları, alt ajanların okuduğu token'ı ve ana pencerenin boyunu gösterin. İki hücre var: İlk soru iki ayrı cümle; model iki belge için iki yardımcı çağırır ve doğru cevaplar. İkinci soru aynı iki bilgiyi tek cümlede sorar; hoca ölçümünde (21.12.2026) model tek belgeye baktı ve sorunun yarısı cevapsız kaldı. Bunu gösterin: Alt ajana ne sorulacağına ana model karar verir. Araç çağırmanın ayrıntısına girmeyin (Hafta 10). Anthropic'in verdiği tipik ölçü: alt ajan on binlerce token harcar, 1.000–2.000 token'lık özet döndürür. Bedel: toplam token ve süre artar, alt ajan önemli bir şeyi özetine almazsa ana ajan bunu bilemez. Hafta 10–11'de kuracağız.
+      [61] Canlı: demo.ipynb H6·6 (yaklaşık 1 dk). Ana modele belgeler verilmez, yalnızca arastir aracı; hangi belgeler için yardımcı çağıracağına model karar verir. Ekranda çağrıları, alt ajanların okuduğu token'ı ve ana pencerenin boyunu gösterin. İki hücre var: İlk soru iki ayrı cümle; model iki belge için iki yardımcı çağırır ve doğru cevaplar. İkinci soru aynı iki bilgiyi tek cümlede sorar; hoca ölçümünde (21.12.2026) model tek belgeye baktı ve sorunun yarısı cevapsız kaldı. Bunu gösterin: Alt ajana ne sorulacağına ana model karar verir. Araç çağırmanın ayrıntısına girmeyin (Hafta 10). Anthropic'in verdiği tipik ölçü: alt ajan on binlerce token harcar, 1.000–2.000 token'lık özet döndürür. Bedel: toplam token ve süre artar, alt ajan önemli bir şeyi özetine almazsa ana ajan bunu bilemez. Hafta 10–11'de kuracağız.
 
   - id: m6-5
     tur: video
@@ -379,7 +379,7 @@ slaytlar:
     kapak: ../../animasyonlar/render/h06-m6.5-alt-ajan-kapak.png
     ipucu: "Her alt ajan kendi penceresinde çalışıyor; ana pencereye yalnızca kısa özetler dönüyor."
     not: |
-      [61] M6.5, 17 sn.
+      [64] M6.5, 17 sn.
 
   - id: hangi-care
     tur: tablo
@@ -395,7 +395,7 @@ slaytlar:
     alt: "Önce derdi adlandırın, sonra en hafif çareyi deneyin ve yeniden ölçün."
     kaynak: "Breunig, How to Fix Your Context (26.06.2025) · derleme"
     not: |
-      [63] Breunig'in altı çaresi: RAG, tool loadout, context quarantine, pruning, summarization, offloading. Tablo bunları derde göre dizdi.
+      [66] Breunig'in altı çaresi: RAG, tool loadout, context quarantine, pruning, summarization, offloading. Tablo bunları derde göre dizdi.
 
   - id: kontrol-strateji
     tur: kontrol
@@ -409,7 +409,7 @@ slaytlar:
     dogru: 2
     aciklama: "Kaybolan tek ve belli bir bilgi; onu pencerenin güçlü ve sabit bir yerine not olarak koymak yeter. Özetleme aynı bilgiyi yine düşürebilir; büyük pencere ortada kaybolmayı çözmez."
     not: |
-      [66] Tartışma: "Büyük pencere" neden yetmiyor? Bölüm 2'ye geri bağlayın.
+      [69] Tartışma: "Büyük pencere" neden yetmiyor? Bölüm 2'ye geri bağlayın.
 
   # ───────────────────── BÖLÜM 4 · NE ZAMAN HANGİSİ? (15 dk) ─────────────────────
 
@@ -419,7 +419,7 @@ slaytlar:
     baslik: "Ne zaman hangisi?"
     alt: "Alan henüz anlaşmış değil"
     not: |
-      [70] Bu bölümde tek doğru vermiyoruz; iki gerekçeyi gösterip kararı ölçüme bırakıyoruz.
+      [73] Bu bölümde tek doğru vermiyoruz; iki gerekçeyi gösterip kararı ölçüme bırakıyoruz.
 
   - id: onbellek
     tur: kavram
@@ -428,7 +428,7 @@ slaytlar:
     ornek: "Geçmişin sonuna mesaj eklerseniz ön ek aynı kalır: indirim sürer. Geçmişin başını özetle değiştirirseniz ön ek bozulur: her şey tam fiyat."
     benzetme: "Okuduğunuz kitaba ayraç koymak: Sayfalar aynıysa kaldığınız yerden sürdürürsünüz; baştaki sayfalar değiştiyse en baştan okursunuz."
     not: |
-      [71] İngilizcesi prompt caching. Yerel modelde para yok ama aynı mekanizma süre olarak görünür: Ön ek aynıysa Ollama onu yeniden işlemez. Bu kavram olmadan sıradaki slayttaki tartışma anlaşılmaz.
+      [74] İngilizcesi prompt caching. Yerel modelde para yok ama aynı mekanizma süre olarak görünür: Ön ek aynıysa Ollama onu yeniden işlemez. Bu kavram olmadan sıradaki slayttaki tartışma anlaşılmaz.
 
   - id: iki-gorus
     tur: iki-kolon
@@ -447,7 +447,7 @@ slaytlar:
         - "Varsayılan olarak sıkıştırma; önce kısıtı adlandır"
     alt: "İkisi de mühendislik gerekçesi. Aradaki fark bir yılda değişen fiyatlar ve ölçülen görev."
     not: |
-      [73] Çelişki gibi görünen şey aslında koşul farkı: Anthropic pencereye sığmayan, saatlerce süren ajan görevlerinden söz ediyor; Bouchard pencereye rahatça sığan 11–13 turluk bir üründen.
+      [76] Çelişki gibi görünen şey aslında koşul farkı: Anthropic pencereye sığmayan, saatlerce süren ajan görevlerinden söz ediyor; Bouchard pencereye rahatça sığan 11–13 turluk bir üründen.
 
   - id: bouchard
     tur: sayilar
@@ -459,7 +459,7 @@ slaytlar:
     alt: "Araç çıktılarını sabit boyutta kırpmak ise maliyeti %38 düşürdü ve hatırlamayı bozmadı. Sınırları: tek bir ürün, 11–13 turluk sohbetler, az sayıda deneme; yazar bu konuda kurs satıyor."
     kaynak: "Bouchard, Why We Stopped Compacting Our Agent's Context (18.08.2026)"
     not: |
-      [75] Bu bir ders kuralı değil, tartışma malzemesi. Sınırları mutlaka okuyun. Sorun: Bu sonuç 200 turluk bir kodlama ajanına taşınır mı? (Taşınmaz: Orada geçmiş pencereye sığmaz, kısıt başka.)
+      [78] Bu bir ders kuralı değil, tartışma malzemesi. Sınırları mutlaka okuyun. Sorun: Bu sonuç 200 turluk bir kodlama ajanına taşınır mı? (Taşınmaz: Orada geçmiş pencereye sığmaz, kısıt başka.)
 
   - id: bizim-olcum
     tur: tablo
@@ -474,7 +474,7 @@ slaytlar:
     alt: "Yön Bouchard'ınkiyle aynı. Sınırları: tek makine, 15 turluk tek sohbet, kol başına 5 deneme; maliyet ve önbellek ölçülmedi."
     kaynak: "Hoca ölçümü · qwen3.5:2b, Ollama 0.40.13 · 19.12.2026"
     not: |
-      [76] Bouchard'ın sayıları başkasının ürününden; bunlar bizim not defterimizden (lab'ın 3. adımı). İki kırpma satırını karşılaştırın: "Son 6 mesaj" ve "çıktıları kırpma" ikisi de metin atıyor, ama biri 0/5, diğeri 5/5. Fark ne kadar attığınız değil, neyi attığınız. Mesaj bir kural değil: Aynı deneyi siz de yapabilirsiniz ve sonuç sizin sohbetinize, sizin modelinize bağlıdır.
+      [79] Bouchard'ın sayıları başkasının ürününden; bunlar bizim not defterimizden (lab'ın 3. adımı). İki kırpma satırını karşılaştırın: "Son 6 mesaj" ve "çıktıları kırpma" ikisi de metin atıyor, ama biri 0/5, diğeri 5/5. Fark ne kadar attığınız değil, neyi attığınız. Mesaj bir kural değil: Aynı deneyi siz de yapabilirsiniz ve sonuç sizin sohbetinize, sizin modelinize bağlıdır.
 
   - id: kisiti-adlandir
     tur: akis
@@ -488,7 +488,7 @@ slaytlar:
       - { ad: "Yeniden ölç", aciklama: "Çare başka bir şeyi bozdu mu" }
     alt: "Üç sorunun üçüne de “hayır” diyorsanız hiçbir şey yapmayın: Tam geçmiş en basit ve en güvenilir stratejidir."
     not: |
-      [78] Dersin omurgası: ölçmeden karar verme. Lab'ın dördüncü adımı tam olarak bu akış. "Hiçbir şey yapma" seçeneğinin meşru bir mühendislik kararı olduğunu vurgulayın.
+      [81] Dersin omurgası: ölçmeden karar verme. Lab'ın dördüncü adımı tam olarak bu akış. "Hiçbir şey yapma" seçeneğinin meşru bir mühendislik kararı olduğunu vurgulayın.
 
   - id: kontrol-karar
     tur: kontrol
@@ -502,7 +502,7 @@ slaytlar:
     dogru: 1
     aciklama: "Sığıyor, ucuz, kalite düşüşü ölçülmemiş: Üç soruya da cevap “hayır”. Bu durumda sıkıştırma bir çözüm değil, yeni bir hata kaynağıdır."
     not: |
-      [82] 30 saniye.
+      [85] 30 saniye.
 
   # ───────────────────────── MOLA (10 dk) ─────────────────────────
 
@@ -528,7 +528,7 @@ slaytlar:
       - "sonuclar.md: üç ölçüm + karar"
     sure: "Lab 60 dk · teslim: Hafta 8 dersi"
     not: |
-      [95] Yaklaşık 90 istek var ve uzun bağlamlı olanlar yavaş. Kural: Bir hücre çalışırken sonrakinin açıklamasını okusunlar. Yavaş makineler ve 8 GB bellek için 2. adımın başında HIZLI = True var.
+      [98] Yaklaşık 90 istek var ve uzun bağlamlı olanlar yavaş. Kural: Bir hücre çalışırken sonrakinin açıklamasını okusunlar. Yavaş makineler ve 8 GB bellek için 2. adımın başında HIZLI = True var.
 
   - id: lab-ac
     tur: interaktif
@@ -541,7 +541,7 @@ slaytlar:
       - "İlk iki hücreyi çalıştırın: Künye göründü mü? Mac'te ayrıca: ollama pull qwen3.5:2b-q8_0"
     sure: "3 dakika"
     not: |
-      [96] Geçen haftaki gibi Colab'da çalışmaz. Ek kütüphane gerekmiyor; openai paketi de kullanılmıyor, çünkü pencere boyutunu istek başına ayarlamak için Ollama'nın kendi adresine gidiyoruz.
+      [99] Geçen haftaki gibi Colab'da çalışmaz. Ek kütüphane gerekmiyor; openai paketi de kullanılmıyor, çünkü pencere boyutunu istek başına ayarlamak için Ollama'nın kendi adresine gidiyoruz.
 
   - id: adim-pencere
     tur: etkinlik
@@ -559,7 +559,7 @@ slaytlar:
       son kodu → ✓ / ✕
       ollama ps → bellek ne oldu?
     not: |
-      [99] Sınıfta farklı "okunan" değerleri çıkabilir: Varsayılan pencere makineye ve sürüme göre değişiyor; güçlü makinelerde metnin tamamı sığabilir. Bu bir arıza değil, bulgunun kendisi. Kırpmayı herkes 4.096 satırında görür. Pencere 32 bine açılınca ollama ps'teki bellek artışını gösterin: H5'in ×1,2 payı.
+      [102] Sınıfta farklı "okunan" değerleri çıkabilir: Varsayılan pencere makineye ve sürüme göre değişiyor; güçlü makinelerde metnin tamamı sığabilir. Bu bir arıza değil, bulgunun kendisi. Kırpmayı herkes 4.096 satırında görür. Pencere 32 bine açılınca ollama ps'teki bellek artışını gösterin: H5'in ×1,2 payı.
 
   - id: adim-egri
     tur: etkinlik
@@ -578,7 +578,7 @@ slaytlar:
         16000 | ?/5  ?/5  ?/5
         32000 | ?/5  ?/5  ?/5
     not: |
-      [110] Soru iki bilgiyi birleştirmeyi gerektiriyor: siparişi kim hazırladı + o kişinin dahili telefonu. Hoca ölçümü (19.12.2026, qwen3.5:2b; dört uzunluk × 5 deneme, toplam): baş 14/20, orta 14/20, son 20/20 — klasik U değil, sonda duran bilgi kazanıyor. Uzunluk etkisi ÇIKMADI: 2 bin token'da da (3/5 · 4/5 · 5/5) 32 bin token'da da (3/5 · 3/5 · 5/5) tablo benzer; bunu saklamayın, videodaki ikinci iddia bu soruda görünmedi. Kelimesi kelimesine eşleşen kolay soruda 60 denemenin 60'ı doğruydu; isteğe bağlı adım bu karşılaştırmayı yaptırır. 5 denemede 1 fark gürültü sayılır (H5'teki gürültü tabanı); tek makinenin tablosuna değil sınıf toplamına bakın.
+      [113] Soru iki bilgiyi birleştirmeyi gerektiriyor: siparişi kim hazırladı + o kişinin dahili telefonu. Hoca ölçümü (19.12.2026, qwen3.5:2b; dört uzunluk × 5 deneme, toplam): baş 14/20, orta 14/20, son 20/20 — klasik U değil, sonda duran bilgi kazanıyor. Uzunluk etkisi ÇIKMADI: 2 bin token'da da (3/5 · 4/5 · 5/5) 32 bin token'da da (3/5 · 3/5 · 5/5) tablo benzer; bunu saklamayın, videodaki ikinci iddia bu soruda görünmedi. Kelimesi kelimesine eşleşen kolay soruda 60 denemenin 60'ı doğruydu; isteğe bağlı adım bu karşılaştırmayı yaptırır. 5 denemede 1 fark gürültü sayılır (H5'teki gürültü tabanı); tek makinenin tablosuna değil sınıf toplamına bakın.
 
   - id: adim-strateji
     tur: etkinlik
@@ -596,7 +596,7 @@ slaytlar:
       çıktıları kırp → uzun çıktıyı kısalt
       özetle         → eskiyi özetlet
     not: |
-      [130] Beklenen: "son 6 mesaj" unutur; "çıktıları kırp" hatırlar ve en ucuzlardan biridir, çünkü kırpılan şey ilgisiz araç çıktısıdır. "Özetle" şansa kalır ve ek bir istek harcar. Soru: İki kırpma yönteminden neden biri unutuyor?
+      [133] Beklenen: "son 6 mesaj" unutur; "çıktıları kırp" hatırlar ve en ucuzlardan biridir, çünkü kırpılan şey ilgisiz araç çıktısıdır. "Özetle" şansa kalır ve ek bir istek harcar. Soru: İki kırpma yönteminden neden biri unutuyor?
 
   - id: adim-karar
     tur: etkinlik
@@ -608,7 +608,7 @@ slaytlar:
       - "Bu sohbet için hangi kolu seçerdiniz? 3–4 cümle, sayılarınızla."
       - "Son hücre sonuclar.md dosyasını yazar; boşlukları doldurup teslim edin."
     not: |
-      [150] İyi bir karar cümlesi bir sayı içerir: "Tam geçmiş 5/5 hatırladı ve 7 bin token tuttu; pencerem 16 bin, kısıt yok, dokunmuyorum."
+      [153] İyi bir karar cümlesi bir sayı içerir: "Tam geçmiş 5/5 hatırladı ve 7 bin token tuttu; pencerem 16 bin, kısıt yok, dokunmuyorum."
 
   # ───────────────────────── KAPANIŞ (10 dk) ─────────────────────────
 
@@ -623,7 +623,7 @@ slaytlar:
       - "Varsayılan pencerede okunan token: Sınıfta kaç farklı değer var?"
       - "Özetleme kolu kaç kişide numarayı korudu?"
     not: |
-      [155] Tahtaya üç sütun çizip doğru sayılarını toplayın. Tek tek makinelerde görünmeyen U, sınıf toplamında görünebilir: Küçük örneklemde gürültü, büyük örneklemde kalıp.
+      [158] Tahtaya üç sütun çizip doğru sayılarını toplayın. Tek tek makinelerde görünmeyen U, sınıf toplamında görünebilir: Küçük örneklemde gürültü, büyük örneklemde kalıp.
 
   - id: cevap
     tur: ifade
@@ -631,7 +631,7 @@ slaytlar:
     metin: "Her şeyi pencereye koymak olmuyor, çünkü sığan şey okunmuş sayılmaz ve her token her turda yeniden ödenir."
     alt: "Bağlam mühendisliği pencereyi doldurmak değil, seçmektir."
     not: |
-      [159] Açılışta tahtaya yazdığınız tahminlere dönün.
+      [162] Açılışta tahtaya yazdığınız tahminlere dönün.
 
   - id: ozet
     tur: ozet
@@ -643,7 +643,7 @@ slaytlar:
       - "Sıkıştırma ayrıntıyı ve önbelleği bozar; eksik bilgi “bilmiyorum” olarak değil, uydurma olarak döner."
       - "Önce kısıtı adlandırın, en hafif çareyi deneyin, yeniden ölçün."
     not: |
-      [161] Bir öğrenciye okutun. İkinci ve altıncı madde vizede gelebilir.
+      [164] Bir öğrenciye okutun. İkinci ve altıncı madde vizede gelebilir.
 
   - id: sozluk
     tur: sozluk
@@ -658,7 +658,7 @@ slaytlar:
       - { tr: "Önbellek", en: "prompt caching", tanim: "Değişmeyen ön ekin yeniden hesaplanmaması ve ucuza fiyatlanması." }
       - { tr: "Çeldirici", en: "distractor", tanim: "Aranan bilgiye benzeyen ama cevap olmayan içerik." }
     not: |
-      [163] Vizede tanım sorusu olarak gelebilir.
+      [166] Vizede tanım sorusu olarak gelebilir.
 
   - id: odev
     tur: liste
@@ -670,7 +670,7 @@ slaytlar:
       - "Yarım sayfa: Kendi projenizde ya da stajınızda hangi kısıt geçerli, hangi stratejiyi seçerdiniz?"
       - "Gelecek hafta vize: Hafta 1–6. Her haftanın özet ve sözlük slaytları iyi bir başlangıç."
     not: |
-      [165] Vize kapsamını ve biçimini burada duyurun.
+      [168] Vize kapsamını ve biçimini burada duyurun.
 
   - id: kaynaklar
     tur: kaynak
@@ -684,7 +684,7 @@ slaytlar:
       - { ad: "Ollama: bağlam uzunluğu ve SSS", url: "https://docs.ollama.com/faq", tur: "Araç · belge", tarih: "sürüm 0.40.13 · 19.12.2026" }
       - { ad: "Bağlam bütçesi (V6.1) ve Ortada kaybolmak (V6.2)", url: "https://istem-muhendisligi-dersi.vercel.app/h06/butce", tur: "Ders sayfası", tarih: "19.12.2026" }
     not: |
-      [168] Teşekkür edip bitirin. Gelecek hafta vize; Hafta 8'de RAG ile bugünkü "kademeli açma"ya geri döneceğiz.
+      [171] Teşekkür edip bitirin. Gelecek hafta vize; Hafta 8'de RAG ile bugünkü "kademeli açma"ya geri döneceğiz.
 
   # ───────────────────────── YEDEK ─────────────────────────
 
