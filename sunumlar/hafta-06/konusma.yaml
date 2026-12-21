@@ -339,7 +339,8 @@ bouchard:
 bizim-olcum:
   soyle: |
     Bouchard'ın sayıları başkasının ürününden. Aynı soruyu ben kendi bilgisayarımda, sizin kullandığınız modelle sordum.
-    On beş turluk bir sohbet; müşteri numarası ilk turda söyleniyor, son turda soruluyor. Tam geçmiş beşte beş hatırladı. Özetleme beşte bir. Araç çıktılarını kırpmak yine beşte beş, üstelik en az token'la.
+    On beş turluk bir sohbet; müşteri numarası ilk turda söyleniyor, son turda soruluyor. Dört satır.
+    Tam geçmiş beşte beş hatırladı. Yalnızca son altı mesajı tutmak beşte sıfır. Araç çıktılarını kırpmak beşte beş, üstelik tam geçmişin beşte biri kadar token'la. Özetleme beşte bir.
     Yön aynı. Ama alt satırı okuyun: tek makine, tek sohbet, beşer deneme. Maliyeti ve önbelleği hiç ölçmedim.
   sor: "Bu tablo “asla özetlemeyin” demek mi?"
   beklenen:

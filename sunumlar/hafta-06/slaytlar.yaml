@@ -462,16 +462,19 @@ slaytlar:
       [75] Bu bir ders kuralı değil, tartışma malzemesi. Sınırları mutlaka okuyun. Sorun: Bu sonuç 200 turluk bir kodlama ajanına taşınır mı? (Taşınmaz: Orada geçmiş pencereye sığmaz, kısıt başka.)
 
   - id: bizim-olcum
-    tur: sayilar
+    tur: tablo
     baslik: "Aynı soru, bizim makinemizde"
-    ogeler:
-      - { sayi: "5/5", ad: "tam geçmiş", aciklama: "6.656 token okundu; numara her seferinde doğru" }
-      - { sayi: "1/5", ad: "özetleme", aciklama: "1.152 token; numara özete çoğu kez girmedi" }
-      - { sayi: "5/5", ad: "çıktıları kırpma", aciklama: "1.176 token; en ucuz kol, hiç unutmadı" }
+    basliklar: ["Kol", "Hatırlama", "Okunan token", "Ne oldu?"]
+    genislikler: [2.7, 1.9, 2.3, 5.2]
+    satirlar:
+      - ["Tam geçmiş", "5/5", "6.656", "Numara her seferinde doğru"]
+      - ["Son 6 mesaj", "0/5", "1.547", "Numaranın olduğu mesaj atıldı"]
+      - ["Çıktıları kırpma", "5/5", "1.176", "En ucuz kol; hiç unutmadı"]
+      - ["Özetleme", "1/5", "1.152", "Numara özete çoğu kez girmedi"]
     alt: "Yön Bouchard'ınkiyle aynı. Sınırları: tek makine, 15 turluk tek sohbet, kol başına 5 deneme; maliyet ve önbellek ölçülmedi."
     kaynak: "Hoca ölçümü · qwen3.5:2b, Ollama 0.40.13 · 19.12.2026"
     not: |
-      [76] Bouchard'ın sayıları başkasının ürününden; bunlar bizim not defterimizden (lab'ın 3. adımı). "Son 6 mesaj" kolu 0/5 idi: slayta sığmadı ama sorulursa söyleyin. Mesaj bir kural değil: Aynı deneyi siz de yapabilirsiniz ve sonuç sizin sohbetinize, sizin modelinize bağlıdır.
+      [76] Bouchard'ın sayıları başkasının ürününden; bunlar bizim not defterimizden (lab'ın 3. adımı). İki kırpma satırını karşılaştırın: "Son 6 mesaj" ve "çıktıları kırpma" ikisi de metin atıyor, ama biri 0/5, diğeri 5/5. Fark ne kadar attığınız değil, neyi attığınız. Mesaj bir kural değil: Aynı deneyi siz de yapabilirsiniz ve sonuç sizin sohbetinize, sizin modelinize bağlıdır.
 
   - id: kisiti-adlandir
     tur: akis
