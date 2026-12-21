@@ -314,7 +314,7 @@ slaytlar:
     tur: kavram
     baslik: "Kademeli açma"
     tanim: "Pencereye içeriğin kendisi değil, adresi konur: dosya adları, başlıklar, kısa açıklamalar. Model hangisine ihtiyacı olduğuna karar verir ve yalnızca onu yükler."
-    ornek: "Altı belgenin adı 240 token. Seçilen iade politikası 320 token daha. Hepsini baştan yüklemek 48.000 token olurdu."
+    ornek: "Videodaki örnek sayılarla: Altı belgenin adı 240 token, seçilen iade politikası 320 token daha; hepsini baştan yüklemek 48.000 token olurdu."
     benzetme: "Kitabın içindekiler sayfası: Önce başlıklara bakarsınız, sonra yalnızca gereken bölümü açarsınız."
     not: |
       [48] Canlı: demo.ipynb H6·3 (yaklaşık 1 dk). Altı belgenin hepsi ile yalnızca modelin seçtiği belge: okunan token ve cevap yan yana. Hafta 8 bağı: RAG aynı fikrin arama ile yapılan hâli. Bedel: Model yanlış belgeyi seçerse doğru bilgi pencereye hiç girmez; bu yüzden başlıklar ve açıklamalar iyi yazılmalı.
@@ -332,7 +332,7 @@ slaytlar:
     tur: kavram
     baslik: "Sıkıştırma"
     tanim: "Pencere dolmaya yaklaşınca eski geçmiş modele özetletilir; özet eski mesajların yerine konur ve sohbet oradan devam eder."
-    ornek: "7.400 token'lık geçmiş 900 token'lık bir özete iner. Son birkaç mesaj aynen kalır."
+    ornek: "Videodaki örnek sayılarla: 7.400 token'lık geçmiş 900 token'lık bir özete iner. Son birkaç mesaj aynen kalır."
     benzetme: "Ders notu çıkarmak: 40 sayfalık bölümü bir sayfaya indirirsiniz; sınavda not dışında kalan ayrıntı sorulursa yoktur."
     not: |
       [52] İki bedeli şimdiden söyleyin, Bölüm 4'te sayılarıyla gelecek: (1) özete girmeyen ayrıntı sessizce kaybolur; (2) geçmişin başı değiştiği için önbellek indirimi biter.
@@ -350,7 +350,7 @@ slaytlar:
     tur: ifade
     etiket: "Dikkat"
     metin: "Özet bir ayrıntıyı düşürdüğünde model “bilmiyorum” demez. Akıcı bir cevap uydurur."
-    alt: "Buna sessiz bellek kaybı diyeceğiz. Açılıştaki kırpma ile aynı sorun: Eksik bilgi hata olarak değil, yanlış cevap olarak geri gelir."
+    alt: "Buna sessiz bellek kaybı diyeceğiz. Ölçümümüzde müşteri numarası kırpılınca model şunu yazdı: 1234567890. Eksik bilgi hata olarak değil, yanlış cevap olarak geri gelir."
     not: |
       [55] Demo H6·4'ü burada çalıştırın (4 kol, 2 deneme; son hücre özetin kendisini yazdırır). "Son 6 mesaj" ve çoğu zaman "özetle" kolunda numara kayboluyor; cevabın nasıl göründüğünü okuyun.
 
@@ -367,7 +367,7 @@ slaytlar:
     tur: kavram
     baslik: "Alt ajan"
     tanim: "Geniş bir keşif işi, kendi temiz penceresi olan ayrı bir model çağrısına verilir. Ana pencereye yalnızca kısa sonuç döner."
-    ornek: "Üç alt ajan 38.000'er token okur, 1.400'er token'lık özet döndürür. Ana pencere 115.000 yerine 5.400 token taşır."
+    ornek: "Videodaki örnek sayılarla: Üç alt ajan 38.000'er token okur, 1.400'er token'lık özet döndürür; ana pencere 115.000 yerine 5.400 token taşır."
     benzetme: "Grup ödevi: Herkes kendi bölümünü okur, toplantıya yalnızca bir sayfalık özetini getirir."
     not: |
       [59] Canlı: demo.ipynb H6·6 (yaklaşık 1 dk). Ana modele belgeler verilmez, yalnızca arastir aracı; hangi belgeler için yardımcı çağıracağına model karar verir. Ekranda çağrıları, alt ajanların okuduğu token'ı ve ana pencerenin boyunu gösterin. İki hücre var: İlk soru iki ayrı cümle; model iki belge için iki yardımcı çağırır ve doğru cevaplar. İkinci soru aynı iki bilgiyi tek cümlede sorar; hoca ölçümünde (21.12.2026) model tek belgeye baktı ve sorunun yarısı cevapsız kaldı. Bunu gösterin: Alt ajana ne sorulacağına ana model karar verir. Araç çağırmanın ayrıntısına girmeyin (Hafta 10). Anthropic'in verdiği tipik ölçü: alt ajan on binlerce token harcar, 1.000–2.000 token'lık özet döndürür. Bedel: toplam token ve süre artar, alt ajan önemli bir şeyi özetine almazsa ana ajan bunu bilemez. Hafta 10–11'de kuracağız.
@@ -460,6 +460,18 @@ slaytlar:
     kaynak: "Bouchard, Why We Stopped Compacting Our Agent's Context (18.08.2026)"
     not: |
       [75] Bu bir ders kuralı değil, tartışma malzemesi. Sınırları mutlaka okuyun. Sorun: Bu sonuç 200 turluk bir kodlama ajanına taşınır mı? (Taşınmaz: Orada geçmiş pencereye sığmaz, kısıt başka.)
+
+  - id: bizim-olcum
+    tur: sayilar
+    baslik: "Aynı soru, bizim makinemizde"
+    ogeler:
+      - { sayi: "5/5", ad: "tam geçmiş", aciklama: "6.656 token okundu; numara her seferinde doğru" }
+      - { sayi: "1/5", ad: "özetleme", aciklama: "1.152 token; numara özete çoğu kez girmedi" }
+      - { sayi: "5/5", ad: "çıktıları kırpma", aciklama: "1.176 token; en ucuz kol, hiç unutmadı" }
+    alt: "Yön Bouchard'ınkiyle aynı. Sınırları: tek makine, 15 turluk tek sohbet, kol başına 5 deneme; maliyet ve önbellek ölçülmedi."
+    kaynak: "Hoca ölçümü · qwen3.5:2b, Ollama 0.40.13 · 19.12.2026"
+    not: |
+      [76] Bouchard'ın sayıları başkasının ürününden; bunlar bizim not defterimizden (lab'ın 3. adımı). "Son 6 mesaj" kolu 0/5 idi: slayta sığmadı ama sorulursa söyleyin. Mesaj bir kural değil: Aynı deneyi siz de yapabilirsiniz ve sonuç sizin sohbetinize, sizin modelinize bağlıdır.
 
   - id: kisiti-adlandir
     tur: akis
@@ -670,3 +682,21 @@ slaytlar:
       - { ad: "Bağlam bütçesi (V6.1) ve Ortada kaybolmak (V6.2)", url: "https://istem-muhendisligi-dersi.vercel.app/h06/butce", tur: "Ders sayfası", tarih: "19.12.2026" }
     not: |
       [168] Teşekkür edip bitirin. Gelecek hafta vize; Hafta 8'de RAG ile bugünkü "kademeli açma"ya geri döneceğiz.
+
+  # ───────────────────────── YEDEK ─────────────────────────
+
+  - id: yedek-demo
+    tur: tablo
+    bolum: "Yedek"
+    baslik: "Yedek · Dört stratejinin ölçülmüş sonuçları"
+    basliklar: ["Strateji", "Karşılaştırma", "Sonuç"]
+    genislikler: [2.5, 5.6, 4.0]
+    satirlar:
+      - ["Kademeli açma", "Altı belgenin hepsi 7.638 token ↔ başlıklar + seçilen belge 1.511 token", "İkisi de doğru cevap"]
+      - ["Sıkıştırma", "Tam geçmiş 5/5 · son 6 mesaj 0/5 · çıktı kırpma 5/5 · özetleme 1/5", "Özet numarayı çoğu kez düşürdü"]
+      - ["Not alma", "Son 6 mesaj: “1234567890” ↔ son 6 mesaj + bir satır not: doğru numara", "Fark 18 token"]
+      - ["Alt ajan", "Ana pencere 831 token ↔ altı belge tek pencerede 7.638 token", "İki cümlelik soru doğru; tek cümlelik yarım kaldı"]
+    alt: "Canlı demo çalışmazsa bu tabloyu gösterin. Sayılar tek bir makineden ve birer çalıştırmadan; sizinkiler farklı çıkabilir."
+    kaynak: "Hoca ölçümü · qwen3.5:2b, Ollama 0.40.13 · 19–21.12.2026"
+    not: |
+      Yalnızca demo çalışmazsa kullanın; normal akışta bu slayta gelinmez. Sıkıştırma satırı lab'daki beşer denemeden, diğerleri demo.ipynb'den (H6·3, H6·5, H6·6).

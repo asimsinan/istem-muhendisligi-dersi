@@ -336,6 +336,22 @@ bouchard:
   gecis: |
     İkisinin de üzerinde anlaştığı bir yöntem var.
 
+bizim-olcum:
+  soyle: |
+    Bouchard'ın sayıları başkasının ürününden. Aynı soruyu ben kendi bilgisayarımda, sizin kullandığınız modelle sordum.
+    On beş turluk bir sohbet; müşteri numarası ilk turda söyleniyor, son turda soruluyor. Tam geçmiş beşte beş hatırladı. Özetleme beşte bir. Araç çıktılarını kırpmak yine beşte beş, üstelik en az token'la.
+    Yön aynı. Ama alt satırı okuyun: tek makine, tek sohbet, beşer deneme. Maliyeti ve önbelleği hiç ölçmedim.
+  sor: "Bu tablo “asla özetlemeyin” demek mi?"
+  beklenen:
+    - "Hayır. Bu sohbet pencereye rahatça sığıyordu; özetlemeyi gerektiren bir kısıt yoktu."
+    - "Moladan sonra aynı ölçümü kendi makinenizde yapacaksınız; sonuç farklı çıkarsa onu konuşacağız."
+  gecis: |
+    Peki ne zaman hangisi?
+
+yedek-demo:
+  soyle: |
+    (Yalnızca canlı demo çalışmazsa.) Demoyu çalıştıramadık; bunlar aynı not defterinin benim makinemdeki kayıtlı sonuçları.
+
 kisiti-adlandir:
   soyle: |
     Önce kısıtı adlandırın. Üç soru: Sığıyor mu? Pahalı ya da yavaş mı? Kalite ölçülerek mi düşüyor?

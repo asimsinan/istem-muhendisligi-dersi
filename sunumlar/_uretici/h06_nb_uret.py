@@ -487,8 +487,10 @@ ve belgeden ilgili cümleyi aynen alıntılar. (Araç çağırmanın ve bu döng
     d.kod(ALT_AJAN_2)
     d.md("""
 **Tahta notu:** Üç sayıya bakın: ana pencerenin taşıdığı token, alt ajanların okuduğu toplam token ve altı belgenin
-tek pencerede tuttuğu token. Ana pencere küçük kaldı; toplam harcama ise arttı. Bedeli bu: daha çok istek, daha çok
-süre ve alt ajan önemli bir ayrıntıyı özetine almazsa ana model bunu bilemez.
+tek pencerede tuttuğu token. Ana pencere küçük kaldı. Bu örnekte toplam okunan token da altı belgeyi yüklemekten az:
+Yardımcılar yalnızca gereken iki belgeyi okudu. Bedeli token değil, başka yerde: tek istek yerine beş istek, daha uzun
+süre ve ana model sormadığı şeyin cevabını alamaz. (Geniş bir keşifte, her alt ajan on binlerce token okuduğunda toplam
+harcama tek pencereyi aşar; videodaki örnek onu gösteriyordu.)
 
 İkinci soruda model büyük olasılıkla tek bir belgeye bakar ve sorunun yarısını cevapsız bırakır (hoca ölçümü,
 21.12.2026). Bunu saklamayın: Alt ajana ne sorulacağına ana model karar verir; sormadığı şeyin cevabı ana pencereye

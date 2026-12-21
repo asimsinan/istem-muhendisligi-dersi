@@ -488,8 +488,11 @@ Now ask for the same two facts **in a single sentence**. Will the model still sp
     d.code(SUBAGENT_2)
     d.md("""
 **For the board:** look at three numbers: the tokens the main window carried, the total the sub-agents read, and
-what all six documents took in one window. The main window stayed small; total spending went up. That is the price:
-more requests, more time, and if a sub-agent leaves a detail out, the main model cannot know.
+what all six documents took in one window. The main window stayed small. In this example the total read is also below
+loading all six documents, because the helpers read only the two that were needed. The price is not tokens here but
+something else: five requests instead of one, more time, and the main model never gets an answer to a question it did
+not ask. (In a broad exploration, where each sub-agent reads tens of thousands of tokens, total spending does exceed a
+single window; that is what the video showed.)
 
 When this demo was first run (December 2026, qwen3.5:2b), the second question sent both calls to the same document:
 the helper correctly answered NONE for the refund time, and the main model stopped there instead of trying another
