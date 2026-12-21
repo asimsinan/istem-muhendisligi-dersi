@@ -1,0 +1,825 @@
+{
+ "aciklama": "Hafta 8 altın soru seti. 'alinti' belgede birebir ve tek kez geçer; doğru parça, bu alıntının başladığı yeri içeren parçadır. İlk 12 soru çekirdek settir (lab bunu kullanır). Cevapları hoca yönetmelikle karşılaştırıp onaylamalıdır.",
+ "cekirdek": 12,
+ "sorular": [
+  {
+   "soru": "Güz döneminde bir dersin en az yüzde kaçına gelmem gerekiyor?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 38",
+   "cevap": "Teorik derslerin en az %70'ine, varsa uygulama ve laboratuvarın en az %80'ine.",
+   "alinti": "teorik derslerin en az %70' ine, varsa dersin uygulama ve laboratuvarının en az %80' ine devam etmek zorundadır",
+   "tur": "iki belgede benzer kural"
+  },
+  {
+   "soru": "Sınava geç kalırsam içeri alınır mıyım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 30",
+   "cevap": "Sınavın ilk on dakikası içinde gelirseniz alınırsınız; sonra alınmazsınız.",
+   "alinti": "Sınava geç kalan öğrenciler, sınavın ilk on dakikası içerisinde sınava katılabilirler",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Aldığım nota itiraz etmek için ne kadar sürem var?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 40",
+   "cevap": "Sonucun ilanından itibaren üç iş günü; bölüm veya program başkanlığına yazılı olarak.",
+   "alinti": "ilan edildiği tarihten itibaren üç iş günü içinde bölüm veya program başkanlığına yazılı olarak iletir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Ortalamam 3,20. Bir dönemde en fazla kaç AKTS'lik ders alabilirim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 26",
+   "cevap": "En fazla 50 AKTS (GNO 3,00 ve üzeri).",
+   "alinti": "GNO’su 3,00 ve üzerinde olan öğrenciler için ders yükü en fazla 50 AKTS kredisidir",
+   "tur": "sayıdan kurala gitme"
+  },
+  {
+   "soru": "Okulu toplamda en fazla ne kadar süre dondurabilirim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 43",
+   "cevap": "Öğrenim süresince en çok iki yıl veya dört yarıyıl.",
+   "alinti": "Öğrenciler öğrenimleri süresince en çok iki yıl veya dört yarıyıl kayıt dondurabilirler",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "DD aldığım dersten geçmiş sayılır mıyım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 41",
+   "cevap": "DD koşullu geçer nottur: genel not ortalamanız en az 2.00 ise geçmiş sayılırsınız.",
+   "alinti": "DC ve DD notları, koşullu geçer notlardır",
+   "tur": "kısa, kesin terim"
+  },
+  {
+   "soru": "Mezuniyetime tek bir dersim kaldı ve o dersten kaldım. Ne yapabilirim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 36",
+   "cevap": "GNO en az 2.00 ise bir defaya mahsus tek ders sınavına girebilirsiniz.",
+   "alinti": "başarısız olduğu ders için tek ders sınav hakkı verilir",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Yaz okulunda en fazla kaç kredilik ders alabilirim?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 8",
+   "cevap": "Toplam 20 krediyi aşmayacak şekilde.",
+   "alinti": "bir öğrenci toplam 20 krediyi aşmayacak şekilde ders alabilir",
+   "tur": "iki belgede benzer kural"
+  },
+  {
+   "soru": "Yaz okulunda üst sınıftan ders almak için ortalamam en az kaç olmalı?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 8",
+   "cevap": "Başarısız dersiniz olmamalı ve genel not ortalamanız 2.50 veya üzeri olmalı.",
+   "alinti": "genel not ortalamasının 2.50 ve üzerinde olması halinde yaz döneminde üst yarıyıldan ders alabilir",
+   "tur": "iki belgede benzer kural"
+  },
+  {
+   "soru": "Yaz okulunda seçtiğim ders açılmazsa yatırdığım para ne olur?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 16",
+   "cevap": "Ders değişikliği yapmazsanız ücret iade edilir.",
+   "alinti": "ders değişikliği yapılmaması durumunda öğrencilere iade edilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Tezli yüksek lisans en geç kaç dönemde bitirilmek zorunda?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 29",
+   "cevap": "En çok altı yarıyılda.",
+   "alinti": "program en çok altı yarıyılda tamamlanır",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yüksek lisans dersinden 72 alan öğrencinin harf notu ne olur?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 17",
+   "cevap": "CC (70-74 arası).",
+   "alinti": "70-74 CC 2,0",
+   "tur": "tablodan cevap"
+  },
+  {
+   "soru": "Üniversiteye kaydımı postayla yaptırabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 6",
+   "cevap": "Hayır; posta ile yapılan başvurular kabul edilmez.",
+   "alinti": "Posta ile yapılan başvurular kabul edilmez",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Bir belgem eksik, yine de kayıt olabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 6",
+   "cevap": "Hayır; eksik belge ile kayıt yapılamaz.",
+   "alinti": "Eksik belge ile kayıt yapılamaz",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Kayıt yenilemediğim dönem öğrenim süremden sayılır mı?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 7",
+   "cevap": "Evet, öğrenim süresine dâhil edilir.",
+   "alinti": "Kayıt yenilenmeyen dönem öğrenim süresine dâhil edilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Harcı yatırdım ama ders seçmedim. Öğrenci belgesi alabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 7",
+   "cevap": "Hayır; kaydını yenilemeyen öğrenciye o dönem öğrenci belgesi verilmez.",
+   "alinti": "kaydını yenilemeyen öğrencilere o dönem içinde öğrenci belgesi verilmez",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Kayıt yenileme tarihini kaçırdım, ne yapmalıyım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 7",
+   "cevap": "Mazeretinizi anlatan dilekçe ve belgelerle biriminize başvurun; yönetim kurulu kabul ederse ders kaydı yapabilirsiniz.",
+   "alinti": "Zamanında kayıt yenileyemeyen öğrenciler, mazeret gerekçelerini ifade eden dilekçe",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Seçmeli dersimi değiştirmek istiyorum, nasıl yaparım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 8",
+   "cevap": "Ekleme-bırakma bitiminden sonraki üç iş günü içinde bölüme dilekçe verirsiniz; yönetim kurulu onayıyla öğrenci işleri yapar.",
+   "alinti": "Seçmeli derslerin bırakılması veya değiştirilmesi işlemleri",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Ekle-bırak haftası bitti. Sistemden ders ekleyebilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 8",
+   "cevap": "Hayır.",
+   "alinti": "Ders ekleme-bırakma tarihlerinden sonra OBS üzerinden ders ekleme-bırakma işlemi yapılamaz",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Cumartesi günü sınav yapılabilir mi?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 13",
+   "cevap": "Evet; gerekli görülürse ilgili yönetim kurulu kararıyla hafta sonu ders veya sınav yapılabilir.",
+   "alinti": "hafta sonları ders veya sınav yapılabilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Dört yıllık bölümü en fazla kaç yılda bitirmem gerekiyor?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 14",
+   "cevap": "Azami yedi yıl.",
+   "alinti": "Dört yıllık lisans programları için yedi yıl",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Hazırlıkta geçen yıl azami öğrenim süresine sayılıyor mu?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 14",
+   "cevap": "Hayır, dâhil değildir.",
+   "alinti": "Hazırlık programlarında geçirilen süreler program süresine",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Erasmus'ta geçirdiğim dönem azami süreme dâhil mi?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 14",
+   "cevap": "Evet, değişim programında geçen dönemler dâhildir.",
+   "alinti": "Değişim programları kapsamında yurt içi veya yurt dışı yükseköğretim kurumlarında geçirilen dönemler",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Harcımı ödemezsem okuldan atılır mıyım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 14",
+   "cevap": "Azami süre içinde hayır; ancak dört yıl üst üste ödememe ve kayıt yenilememe hâlinde Senato kararı ve YÖK onayıyla ilişik kesilebilir.",
+   "alinti": "dört yıl üst üste katkı payı veya öğrenim ücretinin ödenmemesi",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Yan dal sertifikası diploma sayılır mı?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 17",
+   "cevap": "Hayır.",
+   "alinti": "Yan dal sertifikası diploma yerine geçmez",
+   "tur": "kısa, kesin terim"
+  },
+  {
+   "soru": "Değişim programıyla en fazla kaç dönem başka bir üniversitede okuyabilirim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 19",
+   "cevap": "En fazla iki yarıyıl.",
+   "alinti": "en fazla iki yarıyıl ilgili kurumlara gönderilebilirler",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Başka üniversiteden lisans bölümüne bahar döneminde yatay geçiş yapabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 20",
+   "cevap": "Hayır; lisans için kurumlar arası yatay geçiş yalnızca güz yarıyılında yapılır.",
+   "alinti": "lisans programları için sadece güz yarıyılında",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Ön lisanstan geldim. Üçüncü sınıf derslerinden muaf olabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 21",
+   "cevap": "Hayır; yalnızca birinci ve ikinci sınıf dersleri için muafiyet başvurusu yapılabilir.",
+   "alinti": "sadece birinci ve ikinci sınıf müfredatında yer alan dersler için",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Ön koşullu bir dersi, ön koşulunu geçmeden alabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 23",
+   "cevap": "Hayır.",
+   "alinti": "ön koşullu dersler alınamaz",
+   "tur": "kısa, kesin terim"
+  },
+  {
+   "soru": "Birinci sınıftan kalan dersim varken üçüncü sınıf dersi alabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 26",
+   "cevap": "Hayır; birinci sınıf derslerinin tümünü başarmadan üçüncü sınıf dersi alınamaz.",
+   "alinti": "birinci sınıf derslerinin tümünden başarılı olmadan üçüncü sınıf derslerini",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Ortalamam 1,80. Bu dönem en çok kaç AKTS alabilirim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 26",
+   "cevap": "En fazla 30 AKTS.",
+   "alinti": "1,99 ve daha az olan öğrencinin bir yarıyıldaki ders yükü",
+   "tur": "sayıdan kurala gitme"
+  },
+  {
+   "soru": "Birinci sınıftayım, üst sınıftan ders alabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 26",
+   "cevap": "Hayır (muafiyet ya da önceki öğrenimin tanınması yoksa).",
+   "alinti": "hazırlık ve birinci sınıf öğrencileri üstten ders alamaz",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Bölümümün müfredatında olmayan derslerden bir dönemde kaç tane alabilirim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 27",
+   "cevap": "En fazla iki program dışı ders.",
+   "alinti": "Bir dönemde en fazla iki adet PD alınabilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Geçtiğim dersi notumu yükseltmek için tekrar alabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 28",
+   "cevap": "Evet.",
+   "alinti": "daha önce aldıkları ve başardıkları dersleri yeniden alabilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Kaldığım seçmeli dersin yerine başka bir seçmeli alabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 28",
+   "cevap": "Evet; aynı dönemdeki (varsa aynı gruptaki) farklı bir seçmeli dersi alabilirsiniz.",
+   "alinti": "farklı bir seçmeli dersi de alabilir",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Bir dersi tekrar aldım. Ortalamama hangi notum sayılır?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 28",
+   "cevap": "En son alınan not.",
+   "alinti": "alınan en son not dikkate alınır",
+   "tur": "iki belgede benzer kural"
+  },
+  {
+   "soru": "Vizenin ders notuna etkisi en fazla yüzde kaç olabilir?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 29",
+   "cevap": "Dönem içi çalışmaların katkısı en az %20, en çok %50.",
+   "alinti": "en az %20, en çok %50",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Sınav tarihleri ne kadar önceden duyurulur?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 30",
+   "cevap": "En az iki hafta önce.",
+   "alinti": "sınavlardan en az iki hafta öncesinde",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Aynı gün en fazla kaç sınavım olabilir?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 30",
+   "cevap": "Bir takvim gününde en fazla üç dersin yazılı sınavı.",
+   "alinti": "bir takvim gününde en fazla üç dersin yazılı sınavı yapılabilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Sınavı erken bitirdim, hemen çıkabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 30",
+   "cevap": "İlk on beş dakika sınav salonundan çıkılamaz.",
+   "alinti": "ilk on beş dakika sınav salonunu terk edemezler",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Kopya çekerken yakalanan öğrenciye ne olur?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 30",
+   "cevap": "O sınavdan sıfır almış sayılır ve hakkında disiplin işlemi uygulanır.",
+   "alinti": "o sınavlardan sıfır almış sayılır",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Hastalandım ve vizeye giremedim. Raporum mazeret sayılır mı?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 33",
+   "cevap": "Evet; tam teşekküllü sağlık kurumundan alınan rapor mazeret sayılır.",
+   "alinti": "sağlık raporu ile belgelenen sağlık sorunu",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Mazeretim bittikten sonra kaç gün içinde başvurmalıyım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 33",
+   "cevap": "İlk beş iş günü içinde, belgelerle birlikte.",
+   "alinti": "Öğrenci, mazeretinin sona ermesini",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Raporluyken sınava girersem sınavım sayılır mı?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 33",
+   "cevap": "Hayır, geçersiz sayılır.",
+   "alinti": "sınavları geçersiz sayılır",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Finalde geçtim ama notumu yükseltmek için bütünlemeye girebilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 35",
+   "cevap": "Evet; OBS üzerinden bütünlemeye kayıt yaptırmanız gerekir.",
+   "alinti": "bütünleme sınavına katılabilirler",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Bütünlemede finalden düşük alırsam hangisi geçerli olur?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 35",
+   "cevap": "Bütünleme notu geçerlidir ve öncekinin yerine geçer.",
+   "alinti": "Bütünleme sınavında alınan başarı notu geçerlidir",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Tek ders sınavı ne zaman yapılır?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 36",
+   "cevap": "Bütünleme sınavlarının bitişinden itibaren on beş gün içinde.",
+   "alinti": "bütünleme sınavlarının bitiş tarihinden itibaren on beş gün içinde",
+   "tur": "kısa, kesin terim"
+  },
+  {
+   "soru": "Azami sürem doldu. Kaç ek sınav hakkım var?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 37",
+   "cevap": "Başarısız olunan bütün dersler için iki ek sınav hakkı.",
+   "alinti": "iki ek sınav hakkı verilir",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Ek sınavlardan sonra kaç dersim kalırsa ek süre alabilirim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 37",
+   "cevap": "Başarısız ders sayısını beşe kadar düşürenlere dört dönem ek süre verilir.",
+   "alinti": "toplamda beş derse kadar düşürenlere dört dönem ek süre verilir",
+   "tur": "sayıdan kurala gitme"
+  },
+  {
+   "soru": "Devamını aldığım ama kaldığım dersi tekrar alırken derse gelmek zorunda mıyım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 38",
+   "cevap": "Hayır, devamdan muafsınız (bazı fakülteler hariç).",
+   "alinti": "dersin devamından muaftır",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Üniversite adına turnuvaya gidiyorum. O günler yok yazılır mıyım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 38",
+   "cevap": "Hayır; görevli olunan tarihlerde devam zorunluluğu aranmaz.",
+   "alinti": "görevli oldukları tarihlerdeki derslerinde devam zorunluluğu aranmaz",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Finalden en az kaç almam lazım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 39",
+   "cevap": "50; altında alan başarısız sayılır.",
+   "alinti": "50 puanın altında not alan öğrenciler başarısız kabul edilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Staj notum ortalamama katılır mı?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 42",
+   "cevap": "Hayır; G ve K notları GNO hesabında dikkate alınmaz.",
+   "alinti": "G ve K notu aldığı dersler GNO hesaplamasında dikkate alınmaz",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Kayıt dondurma başvurusunu dönemin kaçıncı haftasına kadar yapmalıyım?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 43",
+   "cevap": "Dönemin ilk iki haftası içinde (olağanüstü durumlar hariç).",
+   "alinti": "dönemin ilk iki haftası içinde yapılır",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Kaydımı dondurduğum dönemde sınavlara girebilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 43",
+   "cevap": "Hayır.",
+   "alinti": "izinli olduğu dönemdeki sınavlara giremez",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Kendi isteğimle okulu bırakmak için ne yapmam gerekiyor?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 44",
+   "cevap": "Sistemdeki ilişik kesme formunu doldurmanız gerekir.",
+   "alinti": "ilişik kesme formunu doldurması",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Okuldan ayrılırsam o dönem ödediğim harç geri verilir mi?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 44",
+   "cevap": "Hayır, iade edilmez.",
+   "alinti": "ilgili dönemde yatırdıkları katkı payları",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Mezun olmak için ortalamam en az kaç olmalı?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 45",
+   "cevap": "En az 2,00 GNO.",
+   "alinti": "en az 2,00 GNO sağlayan",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Lisansı yarıda bırakırsam ön lisans diploması alabilir miyim?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 46",
+   "cevap": "İlk dört dönemin tüm derslerini başarıp o dönemlerin GNO'su en az 2.00 ise, talep hâlinde ilişik kesilerek verilir.",
+   "alinti": "Üniversite ile ilişiği kesilerek ön lisans diploması verilir",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Onur belgesi almak için ortalamam kaç olmalı?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 48",
+   "cevap": "Normal sürede mezun olanlardan GNO 3,00-3,49 başarı belgesi, 3,50-4,00 üstün başarı belgesi.",
+   "alinti": "GNO 3,00-3,49 olan öğrencilere başarı belgesi",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "2024'te kaydoldum. Başarı durumum hangi kurallara göre belirlenir?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Geçici Madde 1",
+   "cevap": "Kayıt olduğunuz tarihteki mevzuata göre.",
+   "alinti": "kayıt oldukları tarihteki mevzuat hükümlerine göre belirlenir",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Dört yıllık bölümden mezun olmak için toplam kaç AKTS gerekiyor?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 16",
+   "cevap": "En az 240 AKTS.",
+   "alinti": "dört yıl süreli lisans programları en az 240 AKTS kredisi",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Uzaklaştırma cezası aldığım dönem öğrenim süremden düşülür mü?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 14",
+   "cevap": "Hayır; uzaklaştırma süresi öğrenim süresine dâhildir.",
+   "alinti": "süreli uzaklaştırma cezası alan öğrencilerin",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Final sınavına girebilmek için ne gerekiyor?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 34",
+   "cevap": "Derse kayıtlı olmak ve devam şartını sağlamış olmak.",
+   "alinti": "o derse kayıtlı olmak ve gerekli devam şartlarını sağlamış olmak",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Dedem vefat etti ve sınava giremedim. Bu mazeret sayılır mı?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 33",
+   "cevap": "Evet; birinci ve ikinci dereceden yakının vefatı mazeret sayılır.",
+   "alinti": "Birinci ve ikinci dereceden yakının vefatı",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Yaz okulunda geçen süre öğrenim süremden sayılır mı?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 7",
+   "cevap": "Hayır.",
+   "alinti": "Yaz döneminde geçen süre eğitim-öğretim süresinden sayılmaz",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yaz okulunda açılacak dersler en geç ne zaman duyurulur?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 8",
+   "cevap": "En geç Haziran ayının ikinci haftası.",
+   "alinti": "en geç Haziran ayının ikinci haftası ilan edilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yaz okuluna katılmak zorunlu mu?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 8",
+   "cevap": "Hayır, öğrencinin isteğine bağlıdır.",
+   "alinti": "Yaz döneminde ders almak öğrencinin isteğine bağlıdır",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yaz okulunda bir dersin açılması için kaç öğrenci gerekir, kim karar verir?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 8",
+   "cevap": "Sayıyı Kurulun önerisi üzerine Üniversite Yönetim Kurulu belirler.",
+   "alinti": "gerekli öğrenci sayısı, Kurulun önerisi üzerine Üniversite Yönetim Kurulu tarafından belirlenir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yaz okulunda seçtiğim iki ders çakıştı. Başka ders seçebilir miyim?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 8",
+   "cevap": "Evet; alamadığınız ders sayısı kadar, toplam 20 krediyi aşmadan ders değişikliği yapabilirsiniz.",
+   "alinti": "açılmış olan derslerden ders değişikliği yapabilir",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Yaz okulunda kayıttan sonra dersi bırakabilir miyim?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 9",
+   "cevap": "Hayır; çakışan veya açılmayan dersler dışında ders bırakılamaz.",
+   "alinti": "ders bırakma işlemi yapılmaz",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yaz okulunda başka bir üniversiteden ders alabilir miyim?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 10",
+   "cevap": "Evet; içerik, kredi ve saat ölçütleri biriminizin yönetim kurulunca önceden kabul edilmişse.",
+   "alinti": "Üniversite içinde veya dışında başka bir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yaz okulunda derse devam zorunlu mu?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 11",
+   "cevap": "Evet; teorik derslerin en az %70'i, uygulama ve laboratuvarın en az %80'i.",
+   "alinti": "yaz okulunda öğrencinin; bir dersin yarıyıl/yılsonu sınavına girebilmek için",
+   "tur": "iki belgede benzer kural"
+  },
+  {
+   "soru": "Dönem içinde devamını almıştım. Yaz okulunda yine derse gitmem gerekir mi?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 11",
+   "cevap": "Evet; dönemde devam almış olmak yaz dönemindeki devam zorunluluğunu kaldırmaz.",
+   "alinti": "bu dersin yaz döneminde devam zorunluluğunu ortadan kaldırmaz",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Yaz okulunda tekrar aldığım dersten daha düşük not aldım. Hangisi geçerli?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 12",
+   "cevap": "Son alınan not geçerlidir.",
+   "alinti": "Tekrarlanan derste önceki not ne olursa olsun alınan son not geçerlidir",
+   "tur": "iki belgede benzer kural"
+  },
+  {
+   "soru": "Başka üniversitenin öğrencisiyim. SDÜ yaz okulunda aldığım notları nasıl belgelerim?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 13",
+   "cevap": "Not döküm belgesi verilir.",
+   "alinti": "not döküm belgesi verilir",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "İkinci öğretim öğrencisi yaz okulunda ne kadar ücret öder?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 14",
+   "cevap": "Örgün öğretim için belirlenen azami ders saati ücretinin iki katını geçemez.",
+   "alinti": "iki katını geçemez",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Hazırlık öğrencisi yaz okulunda haftada kaç kredi ders alır?",
+   "belge": "yaz-donemi-yonetmeligi.txt",
+   "madde": "Madde 8",
+   "cevap": "Haftalık en az 30 kredi.",
+   "alinti": "haftalık en az 30 kredi ders alabilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "İntihal ne demek?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 4",
+   "cevap": "Başkalarının fikir, yöntem, veri veya eserlerini atıf yapmadan kendi eseri gibi göstermek.",
+   "alinti": "İntihal: Başkalarının fikirlerini",
+   "tur": "kısa, kesin terim"
+  },
+  {
+   "soru": "Yüksek lisans tezi en az kaç AKTS'dir?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 4",
+   "cevap": "En az 60 AKTS.",
+   "alinti": "En az 60 AKTS karşılığı olan yüksek lisans tez çalışmasını",
+   "tur": "kısa, kesin terim"
+  },
+  {
+   "soru": "Başka bir üniversitenin yüksek lisans dersini alabilir miyim?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 9",
+   "cevap": "Evet; anabilim dalı başkanlığının onayıyla özel öğrenci olarak.",
+   "alinti": "özel öğrenci olarak kabul edilebilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yüksek lisansta harcı zamanında yatırmazsam ne olur?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 13",
+   "cevap": "Mazeretiniz kabul edilmezse o dönem kayıt yaptıramaz ve öğrencilik haklarından yararlanamazsınız.",
+   "alinti": "o dönem için kayıt yaptıramaz ve öğrencilik haklarından yararlanamaz",
+   "tur": "durum anlatan soru"
+  },
+  {
+   "soru": "Tezimi hangi dilde yazmalıyım?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 16",
+   "cevap": "Programın eğitim dilinde.",
+   "alinti": "lisansüstü programın eğitim dilinde yazılır",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Seminer dersi ortalamaya girer mi?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 18",
+   "cevap": "Hayır; başarılı/başarısız değerlendirilir ve ortalamaya katılmaz.",
+   "alinti": "Seminer ve uzmanlık alan dersleri başarılı veya başarısız olarak değerlendirilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yüksek lisansta bir dersi tekrar alırsam hangi notum sayılır?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 18",
+   "cevap": "Son başarı notu.",
+   "alinti": "tekrar alınan derslerde son başarı notu geçerlidir",
+   "tur": "iki belgede benzer kural"
+  },
+  {
+   "soru": "Tezsiz yüksek lisansta en az kaç ders almam gerekiyor?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 23",
+   "cevap": "En az on ders ve dönem projesi.",
+   "alinti": "en az on ders ile dönem projesi dersinden oluşur",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Tezsiz yüksek lisans en fazla kaç dönem sürer?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 24",
+   "cevap": "En az iki, en çok üç yarıyıl.",
+   "alinti": "en az iki yarıyıl, en çok üç yarıyıldır",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Tezsiz yüksek lisanstan tezliye geçebilir miyim?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 25",
+   "cevap": "Evet; tezli programın asgari başvuru şartlarını sağlıyorsanız.",
+   "alinti": "tezli yüksek lisans programına geçiş yapabilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Tezli yüksek lisans toplam kaç AKTS?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 27",
+   "cevap": "En az 120 AKTS.",
+   "alinti": "120 AKTS kredisinden az olmamak koşuluyla",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yüksek lisansta tez aşamasına geçmek için ortalamam kaç olmalı?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 28",
+   "cevap": "Bütün derslerden başarılı olup en az 2,00; ayrıca seminer dâhil en az 60 AKTS.",
+   "alinti": "tez aşamasına geçebilmesi için",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Tezli yüksek lisansı en erken kaç dönemde bitirebilirim?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 29",
+   "cevap": "En erken üç yarıyılda.",
+   "alinti": "en erken üç yarıyılda tamamlanabilir",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yüksek lisans tez savunmasından sonra tezi ne kadar sürede teslim etmeliyim?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 30",
+   "cevap": "Savunma tarihini izleyen bir ay içinde.",
+   "alinti": "tez savunma sınav tarihini takip eden bir ay içerisinde, üç kişiden oluşan jüri",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Doktora tezinde hangi nitelikler aranır?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 31",
+   "cevap": "Bilime yenilik getirme, yeni bir yöntem geliştirme ya da bilinen bir yöntemi yeni bir alana uygulama.",
+   "alinti": "bilime yenilik getirme, yeni bir bilimsel yöntem geliştirme, bilinen bir yöntemi yeni bir alana uygulama",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Lisanstan doğrudan doktoraya girersem en az kaç ders alırım?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 32",
+   "cevap": "En az 16 ders.",
+   "alinti": "en az 16 ders",
+   "tur": "sayıdan kurala gitme"
+  },
+  {
+   "soru": "Doktora yeterlik sınavına girmek için ortalamam kaç olmalı?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 33",
+   "cevap": "En az 2,50.",
+   "alinti": "Öğrencinin yeterlik sınavına girebilmesi için aldığı bütün derslerden",
+   "tur": "iki belgede benzer kural"
+  },
+  {
+   "soru": "Yüksek lisans mezunu olarak girdiğim doktorayı en geç kaç dönemde bitirmeliyim?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 34",
+   "cevap": "Azami on iki yarıyıl.",
+   "alinti": "Doktora programı, bilimsel hazırlıkta geçen süre hariç",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Aynı anda iki yüksek lisans programına kayıt olabilir miyim?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 41",
+   "cevap": "Tezsiz programlar hariç hayır.",
+   "alinti": "aynı anda birden fazla lisansüstü programa kayıt yaptırılamaz",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Enstitünün internet sitesindeki duyuru bana tebliğ edilmiş sayılır mı?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 42",
+   "cevap": "Evet.",
+   "alinti": "öğrencinin şahsına yapılmış sayılır",
+   "tur": "gündelik dille soru"
+  },
+  {
+   "soru": "Yüksek lisansta kaç puanın altı FF?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 17",
+   "cevap": "0-39 arası FF.",
+   "alinti": "0-39 FF 0,0",
+   "tur": "tablodan cevap"
+  },
+  {
+   "soru": "Tezsiz yüksek lisans uzaktan okunabilir mi?",
+   "belge": "lisansustu-yonetmeligi.txt",
+   "madde": "Madde 22",
+   "cevap": "Evet; ikinci öğretim ve uzaktan öğretim olarak da yürütülebilir.",
+   "alinti": "ikinci öğretim ve uzaktan öğretim olarak da yürütülebilir",
+   "tur": "gündelik dille soru"
+  }
+ ],
+ "madde_no": [
+  {
+   "soru": "Lisans yönetmeliğinin 36. maddesi neyi düzenler?",
+   "belge": "lisans-yonetmeligi-2026.txt",
+   "madde": "Madde 36",
+   "cevap": "Tek ders sınavını.",
+   "alinti": "En az 2.00 GNO’ya sahip olan ve staj hariç en fazla bir dersten FF veya FD ile başarısız olan"
+  }
+ ],
+ "belgede_yok": [
+  {
+   "soru": "Zorunlu staj kaç iş günü sürer?",
+   "not": "Bu üç yönetmelikte süre yazmıyor; lisans yönetmeliği Madde 39 stajın ilgili kurullarca belirlenen esaslara göre yapılacağını söyler."
+  },
+  {
+   "soru": "Yemekhanede öğle yemeği kaç lira?",
+   "not": "Belgelerde hiç geçmiyor."
+  }
+ ]
+}
