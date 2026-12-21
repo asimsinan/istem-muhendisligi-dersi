@@ -115,10 +115,25 @@ class NicemlemeNasil(DersSahnesi):
         self.play(FadeIn(dort_bit), run_time=0.4)
         self.wait(3.0)
 
-        # ── Geri okuma ve bedel ──
+        # ── Bir adım ne kadar? (0,1333'ün nereden geldiği) ──
         self.play(FadeOut(VGroup(kutu, sakla_bas, sakla, dort_bit)), run_time=0.4)
+        uc_sol2 = yazi("−1", boyut=20, renk_=METIN, kalin=True).move_to([x_of(-1), DOGRU_Y + 0.62, 0])
+        uc_sag2 = yazi("+1", boyut=20, renk_=METIN, kalin=True).move_to([x_of(1), DOGRU_Y + 0.62, 0])
+        bir_adim = Line([x_of(-1), DOGRU_Y, 0], [x_of(-1 + ADIM), DOGRU_Y, 0], stroke_width=8, stroke_color=KIRMIZI)
+        adim = VGroup(
+            kod("−1 ile +1 arası :  16 kademe, 15 eşit adım", boyut=25, renk_=METIN),
+            kod("bir adım        :  2 ÷ 15  =  0,1333", boyut=25, renk_=KIRMIZI),
+        ).arrange(DOWN, buff=0.22, aligned_edge=LEFT).move_to([0, -2.0, 0])
+        self.play(FadeIn(uc_sol2), FadeIn(uc_sag2), run_time=0.4)
+        self.play(FadeIn(adim[0], shift=UP * 0.1), run_time=0.45)
+        self.wait(1.6)
+        self.play(Create(bir_adim), FadeIn(adim[1], shift=UP * 0.1), run_time=0.6)
+        self.wait(2.6)
+
+        # ── Geri okuma ve bedel ──
+        self.play(FadeOut(adim), run_time=0.4)
         geri = VGroup(
-            kod("geri okuma :  12 × 0,1333 − 1  =  0,600", boyut=25, renk_=METIN),
+            kod("geri okuma :  −1 + 12 adım × 0,1333  =  0,600", boyut=25, renk_=METIN),
             kod("asıl değer  :  0,6391", boyut=25, renk_=METIN_IKINCIL),
             kod("fark        :  0,039", boyut=25, renk_=KIRMIZI),
         ).arrange(DOWN, buff=0.22, aligned_edge=LEFT).move_to([0, -2.1, 0])
@@ -127,7 +142,7 @@ class NicemlemeNasil(DersSahnesi):
         self.wait(3.2)
 
         # ── Son kare ──
-        self.play(FadeOut(VGroup(bas, deger, dogru, nokta, ip, seyrek, numaralar, vurgu, geri)), run_time=0.7)
+        self.play(FadeOut(VGroup(bas, deger, dogru, nokta, ip, seyrek, numaralar, vurgu, geri, uc_sol2, uc_sag2, bir_adim)), run_time=0.7)
         son = VGroup(
             yazi("Değeri değil, hangi kademeye düştüğünü saklıyoruz.", boyut=30, renk_=METIN, kalin=True),
             yazi("Kademe sayısı azaldıkça yer de azalır, doğruluk da.", boyut=22, renk_=KIRMIZI),

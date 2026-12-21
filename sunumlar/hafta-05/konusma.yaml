@@ -234,7 +234,7 @@ m5-3:
     (Kademe derken sayı doğrusundaki durakları kastediyoruz; ondalık basamakla karıştırmasınlar.)
     (Burada durdurun.)
   sor: "Şimdi asıl soru: Diske ne yazılıyor?"
-  beklenen: ["Çoğunluk “0,6391” ya da “0,600” der.", "Doğrusu: **12**. Yani 1100. Değerin kendisi değil, hangi kademeye düştüğü saklanıyor — ve bir kademe numarası dört bite sığıyor.", "Ölçek çarpanını (0,1333) soran olursa: Gerçekte her blok için ayrı bir çarpan saklanır; q4_K_M'yi tam 4 değil ≈4,5 bit yapan da budur."]
+  beklenen: ["Çoğunluk “0,6391” ya da “0,600” der.", "Doğrusu: **12**. Yani 1100. Değerin kendisi değil, hangi kademeye düştüğü saklanıyor — ve bir kademe numarası dört bite sığıyor.", "0,1333 nereden geldi? Videonun devamı gösteriyor: −1 ile +1 arası 2 birim; 16 kademe arasında 15 eşit adım var; bir adım 2 ÷ 15 = 0,1333. Geri okurken −1'den başlayıp 12 adım gidiyoruz.", "Soran olursa: Gerçekte her blok için ayrı bir adım boyu (ölçek) saklanır; q4_K_M'yi tam 4 değil ≈4,5 bit yapan da budur."]
   gecis: |
     Geri okurken 0,600 buluyoruz; aradaki 0,039 nicemlemenin bedeli. Milyarlarca ağırlıkta bu bedel birikir. Şimdi gerçek sayılara bakalım.
 

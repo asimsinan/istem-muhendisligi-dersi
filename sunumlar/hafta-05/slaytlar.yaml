@@ -311,7 +311,7 @@ slaytlar:
     kapak: ../../animasyonlar/render/h05-m5.3-nicemleme-nasil-kapak.png
     ipucu: "Tek bir ağırlık 16 kademeden birine oturuyor; diske değeri değil, kademenin numarası yazılıyor."
     not: |
-      [27] Videonun kalbi 12 → 1100 karesi. Orada durdurun ve sorun: "Diske ne yazıldı?" Beklenen cevap "0,6391" olur; doğrusu "12". Dört bit, 16 basamağı numaralamaya tam yeter (2⁴ = 16) — "4 bit" adı buradan gelir. Geri okurken 0,600 çıkar; aradaki 0,039 nicemlemenin bedelidir ve milyarlarca ağırlıkta birikir. Ölçek çarpanını (0,1333) soran olursa: Gerçekte her blok için ayrı bir çarpan saklanır, q4_K_M'yi tam 4 değil ≈4,5 bit yapan da budur.
+      [27] Videonun kalbi 12 → 1100 karesi. Orada durdurun ve sorun: "Diske ne yazıldı?" Beklenen cevap "0,6391" olur; doğrusu "12". Dört bit, 16 basamağı numaralamaya tam yeter (2⁴ = 16) — "4 bit" adı buradan gelir. Sonra video 0,1333'ün nereden geldiğini gösterir: −1 ile +1 arası 2 birim, 16 kademe arasında 15 eşit adım var, bir adım 2 ÷ 15 = 0,1333. Geri okuma: −1'den başla, 12 adım git → 0,600; aradaki 0,039 nicemlemenin bedelidir ve milyarlarca ağırlıkta birikir. Soran olursa: Gerçekte her blok için ayrı bir adım boyu (ölçek) saklanır, q4_K_M'yi tam 4 değil ≈4,5 bit yapan da budur.
 
   - id: boyut-tablosu
     tur: tablo
