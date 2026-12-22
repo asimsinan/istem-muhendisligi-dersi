@@ -14,3 +14,4 @@ Claude outputs/
 .venv/
 *-cikti.ipynb
 hafta-08/site-vektor.json
+hafta-08/cevap-*.json

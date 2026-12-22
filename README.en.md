@@ -9,7 +9,7 @@
 **Version:** 3.6 · **Last updated:** October 2026  
 **Status:** Draft — will be updated as the field evolves.
 
-Artificial intelligence tools are no longer just a curiosity; they have become part of the daily workflow in many professions. However, working productively with these tools requires far more than "asking good questions": systematically designing what information the model receives, which tools it can use, and when the process should stop is an engineering skill. This course is designed to build that skill from the ground up, through hands-on practice. [📺 Course introduction video](https://youtu.be/NW00MA3qW-E) (the video may be from an older version; the current framework is defined in this document).
+Artificial intelligence tools are no longer just a curiosity; they have become part of the daily workflow in many professions. However, working productively with these tools requires far more than "asking good questions": systematically designing what information the model receives, which tools it can use, and when the process should stop is an engineering skill. This course is designed to build that skill from the ground up, through hands-on practice.
 
 ![Prompt Engineering roadmap](infografik.en.png)
 
