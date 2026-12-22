@@ -118,8 +118,8 @@ def sabit_parcala(boyut, ortusme=0.0):
     return p
 
 
-def madde_parcala(en_cok=1500):
-    """Yapıya duyarlı: her madde (başlığıyla) bir parça; uzun madde fıkra sınırından bölünür."""
+def madde_parcala(en_cok=800):
+    """Yapıya duyarlı: her madde (başlığıyla) bir parça; en_cok karakteri aşan madde fıkra sınırından bölünür."""
     p = []
     for ad, m in BELGELER.items():
         baslar = [x.start() for x in MADDE.finditer(m)]
@@ -464,7 +464,7 @@ for i, (c, a) in enumerate(zip(CUMLELER, v), 1):
 
 ## Adım 3 · Hattı kur (15 dk)
 
-**3a · Parçala.** İki yol var: metne bakmadan eşit dilimler (`sabit_parcala`) ve her maddeyi bütün tutan bölme (`madde_parcala`).
+**3a · Parçala.** İki yol var: metne bakmadan eşit dilimler (`sabit_parcala`) ve belgenin kendi sınırlarından bölme (`madde_parcala`): her madde ayrı parça, 800 karakteri aşan madde de fıkra sınırından bölünür.
 """)
     d.kod(PARCALA)
     d.kod(r'''

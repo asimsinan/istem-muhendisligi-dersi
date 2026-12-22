@@ -12,7 +12,7 @@ _ders:
     - "Lisans yönetmeliği 2026-2027'de yürürlüğe girdi ve Geçici Madde 1 daha önce kayıtlı öğrencilerin başarı durumunu eski mevzuata bağlıyor. Sınıftakilerin çoğu için bu kurallar geçerli olmayabilir. Biri “bana uygulanmıyor” derse haklı olabilir; bu, RAG'in sınırına iyi bir örnektir: doğru madde, yanlış kişi."
     - "“Final notu en az 50” gibi maddeler tartışma çıkarabilir; dersin konusu yönetmeliğin kendisi değil, onu bulan sistem. Kişisel sorular için öğrenci işlerine yönlendirin."
     - "Bilge ile bge-m3 arasındaki 82–84 farkını “bge-m3 daha iyi” diye anlatmayın: 100 soruda ayrıştıkları 10 sorunun 6'sını biri, 4'ünü öteki buldu. Ayrıca Bilge bir sürüm uyarısıyla çalıştı."
-    - "qwen3.5:2b küçük bir model; doğru parçayla bile yanlış okuyabiliyor. Bunu gizlemeyin, dersin parçası. “Büyük model olsa olmazdı” diyen haklı: 9B aynı iki parçayı birleştirip 50 dedi. Ama büyük model de parça hiç gelmeyince çaresiz: o 16 sorunun hiçbirini tam bilemedi."
+    - "qwen3.5:2b küçük bir model; doğru parçayla bile yanlış okuyabiliyor. Bunu gizlemeyin, dersin parçası. “Büyük model olsa olmazdı” diyen haklı: 9B aynı iki parçayı birleştirip 50 dedi. Ama büyük model de parça hiç gelmeyince çaresiz: o 11 sorunun hiçbirini tam bilemedi."
     - "100 soruluk cevap ölçümü tek makinede, her soru bir kez sorularak yapıldı; puanları Claude cevapları okuyarak verdi. Sorulursa söyleyin. Öğrencinin lab'daki 12 sorusu farklı çıkabilir."
     - "Chroma'nın 2024 tablosunda satırlar arası geri çağırma farkı sapmaların içinde; “400/0 en iyi ayardır” demeyin."
 
@@ -149,7 +149,7 @@ v8-2:
 gomme-tuzaklari:
   soyle: |
     Dört tuzak. Birincisi: Soruyu ve belgeyi aynı modelle gömün.
-    İkincisi: Bazı modeller metnin başında görev etiketi ister. Unutunca 76 yerine 63. Hata mesajı yok.
+    İkincisi: Bazı modeller metnin başında görev etiketi ister. Unutunca bu ölçümde 72 yerine 68, eski bölmede 76 yerine 63 bulmuştu. Hata mesajı yok.
     Üçüncüsü: (H8·3'ü gösterin.) Yönetmeliğin tamamını verdim; model 2.048 token okudu, gerisini attı. Belgenin tamamıyla yarısının vektörü aynı çıktı. Hafta 6'daki sessiz kırpmanın aynısı.
     Dördüncüsü: “36. madde” deyince doğru madde 38. sırada geldi. Numaralar anlam taşımaz. Bunu gelecek hafta çözeceğiz.
 
@@ -200,8 +200,8 @@ chroma-olcum:
 
 bizim-olcum:
   soyle: |
-    Aynı yüz soru, beş bölme. Önce “ilk 3” sütununa bakın: Büyük ve örtüşmeli olan 82, madde madde 84. Neredeyse eşit.
-    Şimdi son sütun. Herkese eşit yer verdim, iki bin dört yüz karakter. Büyük parça 55'e düştü, madde madde 82'de kaldı.
+    Aynı yüz soru, beş bölme. Önce “ilk 3” sütununa bakın: Büyük ve örtüşmeli olan 82, küçük ve örtüşmeli olan 78. Büyük kazanmış görünüyor.
+    Şimdi son sütun. Herkese eşit yer verdim, iki bin dört yüz karakter. Büyük parça 55'e düştü, küçük parça 78'de kaldı. Madde madde ise iki sütunda da 89.
   sor: "Büyük parça neden iyi görünüyordu?"
   beklenen:
     - "Üç büyük parça, belgelerin çok daha büyük bir kısmını veriyor; ağ büyüyünce balık da artar."
@@ -211,6 +211,7 @@ boyut-cevap:
   soyle: |
     Peki cevaplar? Büyük modele her bölmeyle aynı yüz soruyu sordum.
     Sabit 800 ile sabit 2.400 arasında küçük bir fark var. Ama ilk ve son satıra bakın: İkisi de en çok 800 karakter. Kör kesince 68, madde sınırından kesince 81.
+    Bir uyarı: Bu sayılar büyük modelden. Küçük modelde 1.500'den 800'e geçmek cevapları değiştirmedi, 48'den 49. Parçayı bulmak yetmiyor, okumak da gerekiyor.
     Yani “kaç karakter?” sorusundan önce “nereden kesiyorum?” sorusu geliyor.
   sor: "Belgenizde madde numarası yoksa sınırı nereden alırsınız?"
   beklenen:
@@ -248,7 +249,7 @@ bolum-4:
 chroma-kod:
   soyle: |
     Vektör veritabanı iki iş yapar: saklar, en yakını bulur. Dört alan veriyoruz: numara, vektör, metin, kaynak bilgisi.
-    Yüz otuz beş parça için veritabanı şart değil; milyonlarca parçada şart.
+    Yüz yetmiş bir parça için veritabanı şart değil; milyonlarca parçada şart.
 
 istem-kod:
   soyle: |
@@ -273,19 +274,19 @@ rag-sonuc:
   soyle: |
     Yüz soruyu iki modele sordum: labda kullandığınız küçük model ve aynı ailenin daha büyüğü. Tablodaki sayılar tam doğru cevaplar.
     Önce ilk satır: Belge yokken küçük model 16, büyük model 23 biliyor. Büyük model de yönetmeliği okumamış.
-    RAG'le küçük model 48'e, büyük model 74'e çıkıyor.
-    Son satır: Cevabı belgede olmayan on soruda küçük model altı kez uydurdu, büyük model hiç uydurmadı.
+    RAG'le küçük model 49'a, büyük model 81'e çıkıyor.
+    Son satır: Cevabı belgede olmayan on soruda küçük model beş kez uydurdu, büyük model hiç uydurmadı.
   sor: "Belgesiz 16 doğru nereden geliyor? Model yönetmeliği okumadı."
   beklenen:
     - "Çoğu evet/hayır sorusu; tahmin tutabiliyor. Doğru cevap, bildiği anlamına gelmez."
   gecis: |
-    Büyük modelde bile 26 soru eksik. O hatalar nereden geliyor?
+    Büyük modelde bile 19 soru eksik. O hatalar nereden geliyor?
 
 hata-nerede:
   soyle: |
     Hataları ikiye ayırdım: Doğru parça geldi ama model okuyamadı; doğru parça hiç gelmedi.
-    Küçük modelde sorun okuma: 39. Büyük modelde bu 10'a iniyor; ama gelmeyen parça için büyük modelin de yapabileceği bir şey yok: 16.
-    Bedeli de son satırda: Büyük model yaklaşık üç kat yavaş.
+    Küçük modelde sorun okuma: 44. Büyük modelde bu 8'e iniyor; ama gelmeyen parça için büyük modelin de yapabileceği bir şey yok: 11.
+    Bedeli de son satırda: Büyük model yaklaşık iki buçuk kat yavaş.
   sor: "Sisteminizi iyileştirecek tek bir hakkınız var. Küçük modelde nereye, büyük modelde nereye harcarsınız?"
   beklenen:
     - "Küçük modelde modele, büyük modelde aramaya."

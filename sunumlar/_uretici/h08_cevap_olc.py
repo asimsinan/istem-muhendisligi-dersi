@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Uçtan uca cevap ölçümü: 100 soru × 4 koşul + belgede olmayan 10 soru, tek bir cevap modeliyle.
 
-Koşullar: belgesiz · elden (doğru fıkra doğrudan verilir: yalnızca okuma ölçülür) · rag-madde · rag-2400.
+Koşullar: belgesiz · elden (doğru fıkra doğrudan verilir: yalnızca okuma ölçülür) · rag-madde (en çok 1.500 karakter; 22.12.2026'ya kadarki lab ayarı) · rag-2400.
 Hocanın makinesinde (Ollama açık; bge-m3 ve cevap modeli inmiş) çalışır; ek paket istemez. Yarıda kesilirse kaldığı yerden sürer.
   cd hafta-08 && python3 ../sunumlar/_uretici/h08_cevap_olc.py qwen3.5:2b      → cevap-qwen3.5-2b.json
 """
@@ -36,7 +36,7 @@ def main():
     except (ValueError, OSError):
         pass
     print("Model:", MODEL_ADI, "· bellek:", kayit.get("bellek_gb", "?"), "GB")
-    depolar = {"rag-madde": depo_kur("m", madde_parcala()), "rag-2400": depo_kur("b", sabit_parcala(2400))}
+    depolar = {"rag-madde": depo_kur("m", madde_parcala(1500)), "rag-2400": depo_kur("b", sabit_parcala(2400))}
     yok_v = gom(YOK)
     isler = [(k, i) for k in ("belgesiz", "elden", "rag-madde", "rag-2400") for i in range(len(SORULAR))] + [("yok", i) for i in range(len(YOK))]
     t0 = time.perf_counter(); yapilan = 0

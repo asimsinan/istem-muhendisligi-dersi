@@ -256,7 +256,7 @@ slaytlar:
     genislikler: [3.4, 4.5, 4.2]
     satirlar:
       - ["Farklı modelle gömmek", "Soru ve belge ayrı haritalarda kalır", "Tek model: ikisi de bge-m3"]
-      - ["Öneki unutmak", "Bazı modeller başta görev etiketi bekler", "EmbeddingGemma 2: 76 yerine 63 / 100"]
+      - ["Öneki unutmak", "Bazı modeller başta görev etiketi bekler", "EmbeddingGemma 2: 72 yerine 68 / 100"]
       - ["Uzun metin", "Sığmayan kısım sessizce atılır", "44.168 karakterin 2.048 token'ı okundu"]
       - ["Kesin eşleşme aramak", "Madde no, ders kodu anlam taşımaz", "“36. madde” sorusu: doğru madde 38. sırada"]
     alt: "Çoğu zaman hata mesajı çıkmaz; sonuç yalnızca kötüleşir. Fark etmenin yolu ölçmektir."
@@ -276,9 +276,9 @@ slaytlar:
       - ["EmbeddingGemma 2, öneksiz", "64 / 100", "Aynı model, tek fark etiket"]
       - ["Model yok: harf benzerliği", "57 / 100", "Karşılaştırma tabanı"]
     alt: "İlk üç satır bu 100 soruyla birbirinden ayırt edilemiyor. Tabanın 57 olması da bir uyarı: Soruların yarısı kelimeyle de bulunuyor."
-    kaynak: "Hoca ölçümü · üç SDÜ yönetmeliği, madde madde parçalama · 21.12.2026"
+    kaynak: "Hoca ölçümü · üç SDÜ yönetmeliği, madde madde (en çok 1.500 karakter) · 21.12.2026"
     not: |
-      [42] Bilge için kapıyı açık bırakın: Yüklenirken bir sürüm uyarısı çıktı, sonuç alt sınır olabilir. EmbeddingGemma satırları 21.12 denemesinden; demo H8·3 biraz farklı bir parçalamayla 63 ve 76 verir.
+      [42] Bilge için kapıyı açık bırakın: Yüklenirken bir sürüm uyarısı çıktı, sonuç alt sınır olabilir. EmbeddingGemma satırları 21.12 denemesinden; demo H8·3 bugünkü lab ayarıyla (en çok 800) 68 ve 72, bge-m3 için 89 verir. Modelleri birbiriyle yalnızca aynı bölmede karşılaştırın.
 
   - id: kontrol-gomme
     tur: kontrol
@@ -308,7 +308,7 @@ slaytlar:
     tur: kavram
     baslik: "Parçalama"
     tanim: "Belgeyi, tek başına aranıp modele verilebilecek parçalara bölmek. Arama belgeyi değil, parçayı bulur."
-    ornek: "Üç yönetmelik, 79.433 karakter: 800 karakterlik dilimlerle 101 parça, madde madde bölünce 135 parça."
+    ornek: "Üç yönetmelik, 79.433 karakter: 800 karakterlik dilimlerle 101 parça, madde madde bölünce 171 parça."
     benzetme: "Ders notunu fişlere bölmek: Fiş çok küçükse yarım cümle kalır; çok büyükse aradığınız cümle kalabalıkta kaybolur."
     not: |
       [50]
@@ -375,11 +375,11 @@ slaytlar:
       - ["küçük + %15 örtüşme", "0", "78", "78"]
       - ["büyük (2.400 karakter)", "2", "76", "50"]
       - ["büyük + %15 örtüşme", "0", "82", "55"]
-      - ["madde madde", "0", "84", "82"]
+      - ["madde madde (en çok 800)", "0", "89", "89"]
     alt: "Büyük parça iyi görünüyor, çünkü modele üç kat fazla metin veriyor. Herkese eşit yer (2.400 karakter) verince 50'ye düşüyor."
     kaynak: "Hoca ölçümü · bge-m3 · 22.12.2026 · lab'da aynısını siz ölçeceksiniz"
     not: |
-      [63] Buradaki “madde madde”, uzun maddeyi 1.500 karakterde bölüyor (lab ayarı). Son sütun dersin en önemli sayısı. Sorun: "Büyük + örtüşme 82, madde madde 84; hangisi daha iyi?" Son sütun olmadan ayırt edilemez. Kesilen cevap: cevabı taşıyan cümlenin tamamı hiçbir parçada yok.
+      [63] Son sütun dersin en önemli sayısı. Sorun: "Büyük + örtüşme 82, küçük + örtüşme 78; hangisi daha iyi?" Son sütunda sıralama tersine dönüyor: 55 ve 78. Kesilen cevap: cevabı taşıyan cümlenin tamamı hiçbir parçada yok.
 
   - id: boyut-cevap
     tur: tablo
@@ -394,7 +394,7 @@ slaytlar:
     alt: "Aynı 800 karakter: kör bölünce 68, madde sınırından bölünce 81. Boyutu değil, nereden kestiğinizi düşünün."
     kaynak: "Hoca ölçümü · 100 soru, bge-m3 + qwen3.5:9b · cevaplar okunarak puanlandı · 22.12.2026"
     not: |
-      [65] Sabit 800 ile madde madde 800 arasında 18 soru kazanıldı, 5 soru kaybedildi; bu fark belirgin. 1.500 ile 800 arasındaki 7 soruluk fark (12 kazanç, 5 kayıp) tek başına kesin değil. “Doğru bilgi geldi”: alıntının tamamı gelen parçaların birleşiminde var; önceki slaytta tek parçada olması aranıyordu, bu yüzden sabit satırlar 1–2 puan yüksek. Puanlamada 800'lük iki ayarın adı gizliydi, öbür ikisininki değildi. Arama ölçümünde 400, 1.200 ve 1.600 de denendi: 71, 77, 77.
+      [65] Sabit 800 ile madde madde 800 arasında 18 soru kazanıldı, 5 soru kaybedildi; bu fark belirgin. 1.500 ile 800 arasındaki 7 soruluk fark (12 kazanç, 5 kayıp) tek başına kesin değil. “Doğru bilgi geldi”: alıntının tamamı gelen parçaların birleşiminde var; önceki slaytta tek parçada olması aranıyordu, bu yüzden sabit satırlar 1–2 puan yüksek. Küçük modelde 1.500 yerine 800 cevapları değiştirmedi (48 → 49): Onun sorunu arama değil, okuma. Puanlamada 800'lük iki ayarın adı gizliydi, öbür ikisininki değildi. Arama ölçümünde 400, 1.200 ve 1.600 de denendi: 71, 77, 77.
 
   - id: ortusme-etki
     tur: tablo
@@ -473,7 +473,7 @@ slaytlar:
       sonuc = depo.query(query_embeddings=[soru_vektoru], n_results=3)
     alt: "Vektör veritabanı: vektörleri saklar ve en yakınları hızlı bulur. Chroma bilgisayarınızda çalışır; Qdrant ve pgvector aynı işi yapan başka araçlar."
     not: |
-      [75] Kısa geçin. Satır satır: numara, vektör, metin, kaynak bilgisi. 135 parça için veritabanı şart değil (lab'daki yedek yol saf Python); milyonlarca parçada şart.
+      [75] Kısa geçin. Satır satır: numara, vektör, metin, kaynak bilgisi. 171 parça için veritabanı şart değil (lab'daki yedek yol saf Python); milyonlarca parçada şart.
 
   - id: istem-kod
     tur: kod
@@ -528,13 +528,13 @@ slaytlar:
     satirlar:
       - ["Belgesiz", "16", "23"]
       - ["RAG, 2.400 karakterlik parçalar", "44", "73"]
-      - ["RAG, madde madde (en çok 1.500)", "48", "74"]
+      - ["RAG, madde madde (en çok 800)", "49", "81"]
       - ["Doğru fıkra elden verilince", "75", "83"]
-      - ["Belgede olmayan 10 soruda uydurma", "6 / 10", "0 / 10"]
-    alt: "Model büyütmek RAG'in yerini tutmuyor: Belgesiz hâlde büyük model de 23'te kalıyor. RAG'le 74'e çıkıyor."
+      - ["Belgede olmayan 10 soruda uydurma", "5 / 10", "0 / 10"]
+    alt: "Model büyütmek RAG'in yerini tutmuyor: Belgesiz hâlde büyük model de 23'te kalıyor. RAG'le 81'e çıkıyor."
     kaynak: "Hoca ölçümü · bge-m3, ilk 3 parça; qwen3.5:2b ve qwen3.5:9b · her soru bir kez, cevaplar okunarak puanlandı · 22.12.2026"
     not: |
-      [82] Yarım doğrular tabloda yok (madde madde: küçükte 16, büyükte 7). Belgesiz ve elden satırlarındaki model farkı küçük, tesadüf olabilir; RAG satırlarındaki fark belirgin (madde madde 32 soruyu yalnız büyük, 6 soruyu yalnız küçük bildi). Bölme biçimleri arasında cevap farkı çıkmadı. Puanları yapay zekâ (Claude) cevapları okuyarak verdi; sınırdaki cevaplarda birkaç puan oynayabilir.
+      [82] Yarım doğrular tabloda yok (madde madde: küçükte 19, büyükte 6). Belgesiz ve elden satırlarındaki model farkı küçük, tesadüf olabilir; RAG satırlarındaki fark belirgin (madde madde 41 soruyu yalnız büyük, 9 soruyu yalnız küçük bildi). Uydurma satırı madde madde ayarından. Puanları yapay zekâ (Claude) cevapları okuyarak verdi; sınırdaki cevaplarda birkaç puan oynayabilir.
 
   - id: hata-nerede
     tur: tablo
@@ -542,14 +542,14 @@ slaytlar:
     basliklar: ["Madde madde, 100 soru", "Küçük model (2B)", "Büyük model (9B)"]
     genislikler: [5.9, 3.1, 3.1]
     satirlar:
-      - ["Tam doğru cevap", "48", "74"]
-      - ["Doğru parça geldi, model tam okuyamadı", "39", "10"]
-      - ["Doğru parça hiç gelmedi", "13", "16"]
-      - ["Ortalama cevap süresi", "1,1 sn", "3,2 sn"]
-    alt: "Küçük modelde asıl sorun okuma, büyük modelde arama. Gelecek hafta aramayı güçlendireceğiz."
+      - ["Tam doğru cevap", "49", "81"]
+      - ["Doğru parça geldi, model tam okuyamadı", "44", "8"]
+      - ["Doğru parça hiç gelmedi", "7", "11"]
+      - ["Ortalama cevap süresi", "1,0 sn", "2,6 sn"]
+    alt: "Küçük modelde asıl sorun okuma. Büyük modelde kalan 19 hatanın 11'i aramada; gelecek hafta aramayı güçlendireceğiz."
     kaynak: "Hoca ölçümü · aynı 100 soru, iki modele de aynı parçalar · 48 GB bellekli Mac · 22.12.2026"
     not: |
-      [84] Son iki hata satırı "tam doğru olmayan" cevapları sayar, yarımlar dâhil. Doğru parça iki modelde de 16 soruda gelmedi; küçük model bunların 3'ünü yine de bildi, bu yüzden onda 13 yazıyor. Büyük modelin madde maddedeki 19 yanlışından 10'u "belgede bulamadım" türünden.
+      [84] Son iki hata satırı "tam doğru olmayan" cevapları sayar, yarımlar dâhil. Doğru parça iki modelde de 11 soruda gelmedi; küçük model bunların 4'ünü yine de bildi, bu yüzden onda 7 yazıyor. Büyük modelde 8 ile 11 arasındaki fark küçük; “tek sorun arama” demeyin.
 
   - id: cevap-neden-yanlis
     tur: akis
@@ -712,7 +712,7 @@ slaytlar:
       - "Anlam araması kusursuz değildir: Eş sesli kelimeler ve madde numaraları onu yanıltır."
       - "Belgeyi kendi sınırlarından bölün; ayarı tahminle değil, cevabı bilinen sorularla seçin."
       - "Kaynağı doğru bir cevap yine de yanlış olabilir; kaynağı açıp okuyun."
-      - "RAG doğru cevabı küçük modelde 16'dan 48'e, büyükte 23'ten 74'e çıkardı."
+      - "RAG doğru cevabı küçük modelde 16'dan 49'a, büyükte 23'ten 81'e çıkardı."
     not: |
       [166]
 
@@ -768,7 +768,7 @@ slaytlar:
     satirlar:
       - ["H8·1", "Nota itiraz süresi: belgesiz ↔ belgeli", "“10 iş günü” ✕ ↔ “üç iş günü” ✓"]
       - ["H8·3", "Lisans yönetmeliğinin tamamını tek seferde gömmek", "2.048 token okundu, uyarı yok"]
-      - ["H8·6", "Zorunlu staj kaç iş günü? (belgede yok)", "“Belgede bulamadım.”"]
+      - ["H8·6", "Zorunlu staj kaç iş günü? (belgede yok)", "“…süresi belgede belirtilmemiştir.”"]
       - ["H8·7", "Madde numarasıyla sormak", "Doğru madde 38. sırada"]
       - ["H8·7", "“Finalden en az kaç almam lazım?”", "Doğru madde 30. sırada"]
     alt: "Canlı demo çalışmazsa bu tabloyu gösterin."
