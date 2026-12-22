@@ -189,7 +189,7 @@ stratejiler:
 
 v8-1:
   soyle: |
-    Beş dakika. Üç bölmeyi de deneyin; sonunda bana “tek başına anlaşılan” bir parça gösterin.
+    Dört dakika. Üç bölmeyi de deneyin; sonunda bana “tek başına anlaşılan” bir parça gösterin.
 
 chroma-olcum:
   soyle: |
@@ -206,6 +206,22 @@ bizim-olcum:
   beklenen:
     - "Üç büyük parça, belgelerin çok daha büyük bir kısmını veriyor; ağ büyüyünce balık da artar."
     - "Bedeli: daha çok token, daha yavaş, daha gürültülü bağlam (Hafta 6)."
+
+boyut-cevap:
+  soyle: |
+    Peki cevaplar? Büyük modele her bölmeyle aynı yüz soruyu sordum.
+    Sabit 800 ile sabit 2.400 arasında küçük bir fark var. Ama ilk ve son satıra bakın: İkisi de en çok 800 karakter. Kör kesince 68, madde sınırından kesince 81.
+    Yani “kaç karakter?” sorusundan önce “nereden kesiyorum?” sorusu geliyor.
+  sor: "Belgenizde madde numarası yoksa sınırı nereden alırsınız?"
+  beklenen:
+    - "Başlıklar, paragraflar, soru-cevap çiftleri, sayfadaki bölümler."
+    - "Hiçbiri yoksa sabit boyut ve örtüşme; bir sonraki slayt."
+
+ortusme-etki:
+  soyle: |
+    Örtüşmeyi beş farklı oranda denedim. İlk sütun: Örtüşme yokken ortalama beş cevap ortadan kesiliyor; yüzde 20'de hiç kesilmiyor.
+    Arama biraz düzeliyor, sonra duruyor. Yüzde 50'de parça sayısı neredeyse iki katı, kazanç aynı.
+    Cevaplarda ise net bir artış göremedim. Örtüşme sigortadır: Kaza olunca işe yarar, arabayı hızlandırmaz.
 
 kesik-cevap:
   soyle: |
@@ -341,6 +357,15 @@ cevap:
   soyle: |
     Baştaki soruya dönelim. Okumadığı belgeden sorarsanız uydurabilir. Doğru parçayı verirseniz çoğu kez okur; ne kadar iyi okuduğu modele bağlı.
     İki halka var: arama ve okuma. Biri zayıfsa zincir oradan kopar.
+
+oneriler:
+  soyle: |
+    Bugünün bütün ölçümlerini beş öneriye indirdim. Projenizde bu sırayla deneyin.
+    Üçüncüsü şaşırtıcı: Üç parça yerine on parça verince doğru bilgi daha sık geldi, ama cevap sayısı 81'den yalnızca 84'e çıktı ve süre iki katını aştı.
+    Dördüncüsü en çok unutulanı: Yüz soruda üç beş soruluk fark şansla da çıkar.
+  sor: "Kendi projenizin belgesinde doğal sınır nerede?"
+  beklenen:
+    - "Herkes kendi belgesinden bir örnek versin; cevabı olmayan sabit boyutla başlasın."
 
 ozet:
   soyle: |

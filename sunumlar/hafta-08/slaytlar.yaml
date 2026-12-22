@@ -346,9 +346,9 @@ slaytlar:
       - "Sabit boyutu 400, 800, 1.600 yapın: Kaç cümle ortadan kesildi?"
       - "Örtüşmeyi açın: Kesikler kayboldu mu, toplam metin ne kadar arttı?"
       - "Yapıya duyarlı bölmeye geçin: Hangi parça tek başına anlaşılıyor?"
-    sure: "5 dakika · ikişerli"
+    sure: "4 dakika · ikişerli"
     not: |
-      [58]
+      [57]
 
   - id: chroma-olcum
     tur: tablo
@@ -363,7 +363,7 @@ slaytlar:
     alt: "Geri çağırma: gereken metnin ne kadarı geldi. IoU: gelen metnin ne kadarı gerekliydi. 800/400 bazı araçların varsayılanıydı."
     kaynak: "Chroma, Evaluating Chunking Strategies for Retrieval (03.07.2024) · İngilizce metinler, ilk 5 parça"
     not: |
-      [63] Satırlar arası geri çağırma farkı küçük ve makaledeki sapmalar büyük (±30); asıl fark IoU'da. İngilizce ve 2024 modeli: Türkçe yönetmelikte ne olduğuna bir sonraki slaytta bakıyoruz.
+      [61] Satırlar arası geri çağırma farkı küçük ve makaledeki sapmalar büyük (±30); asıl fark IoU'da. İngilizce ve 2024 modeli: Türkçe yönetmelikte ne olduğuna bir sonraki slaytta bakıyoruz.
 
   - id: bizim-olcum
     tur: tablo
@@ -379,7 +379,38 @@ slaytlar:
     alt: "Büyük parça iyi görünüyor, çünkü modele üç kat fazla metin veriyor. Herkese eşit yer (2.400 karakter) verince 50'ye düşüyor."
     kaynak: "Hoca ölçümü · bge-m3 · 22.12.2026 · lab'da aynısını siz ölçeceksiniz"
     not: |
-      [66] Son sütun dersin en önemli sayısı. Sorun: "Büyük + örtüşme 82, madde madde 84; hangisi daha iyi?" Son sütun olmadan ayırt edilemez. Kesilen cevap: cevabı taşıyan cümlenin tamamı hiçbir parçada yok.
+      [63] Buradaki “madde madde”, uzun maddeyi 1.500 karakterde bölüyor (lab ayarı). Son sütun dersin en önemli sayısı. Sorun: "Büyük + örtüşme 82, madde madde 84; hangisi daha iyi?" Son sütun olmadan ayırt edilemez. Kesilen cevap: cevabı taşıyan cümlenin tamamı hiçbir parçada yok.
+
+  - id: boyut-cevap
+    tur: tablo
+    baslik: "Sihirli bir parça boyutu yok"
+    basliklar: ["Bölme (ilk 3 parça)", "Doğru bilgi geldi", "Tam doğru cevap (9B)"]
+    genislikler: [5.5, 3.2, 3.4]
+    satirlar:
+      - ["sabit 800 karakter", "75", "68"]
+      - ["sabit 2.400 karakter", "77", "73"]
+      - ["madde madde, en çok 1.500", "84", "74"]
+      - ["madde madde, en çok 800", "89", "81"]
+    alt: "Aynı 800 karakter: kör bölünce 68, madde sınırından bölünce 81. Boyutu değil, nereden kestiğinizi düşünün."
+    kaynak: "Hoca ölçümü · 100 soru, bge-m3 + qwen3.5:9b · cevaplar okunarak puanlandı · 22.12.2026"
+    not: |
+      [65] Sabit 800 ile madde madde 800 arasında 18 soru kazanıldı, 5 soru kaybedildi; bu fark belirgin. 1.500 ile 800 arasındaki 7 soruluk fark (12 kazanç, 5 kayıp) tek başına kesin değil. “Doğru bilgi geldi”: alıntının tamamı gelen parçaların birleşiminde var; önceki slaytta tek parçada olması aranıyordu, bu yüzden sabit satırlar 1–2 puan yüksek. Puanlamada 800'lük iki ayarın adı gizliydi, öbür ikisininki değildi. Arama ölçümünde 400, 1.200 ve 1.600 de denendi: 71, 77, 77.
+
+  - id: ortusme-etki
+    tur: tablo
+    baslik: "Örtüşme bir sigorta, mucize değil"
+    basliklar: ["Örtüşme", "Kesilen cevap", "Doğru bilgi ilk 3'te", "Fazladan parça"]
+    genislikler: [3.0, 2.8, 3.5, 2.8]
+    satirlar:
+      - ["yok", "5,2", "75", "0"]
+      - ["%10", "0,8", "75", "+%10"]
+      - ["%20", "0", "79", "+%24"]
+      - ["%30", "0", "80", "+%41"]
+      - ["%50", "0", "80", "+%95"]
+    alt: "%20'den sonrası pek kazandırmıyor, yalnızca metni çoğaltıyor. Cevaplardaki artış (68 → 72 ve 73 → 74) tesadüf olabilecek kadar küçük."
+    kaynak: "Hoca ölçümü · 100 soru, bge-m3 · 400–2.400 karakterlik 5 boyutun ortalaması · 22.12.2026"
+    not: |
+      [67] Cevap sayıları %15 örtüşmeyle, 9B modelle: 800 karakterde 68 → 72 (13 kazanç, 9 kayıp), 2.400'de 73 → 74 (12 kazanç, 11 kayıp). Madde madde bölmede örtüşme olmadan da kesilen cevap yok.
 
   - id: kesik-cevap
     tur: iki-kolon
@@ -413,7 +444,7 @@ slaytlar:
     dogru: 2
     aciklama: "Daha çok metin veren ayar elbette daha çok cevap yakalar. Eşit metin verince sıralama değişebilir. Bir ayarı överken bedelini de aynı tabloya yazın."
     not: |
-      [72]
+      [73]
 
   # ───────────────────── BÖLÜM 4 · SAKLA, ARA, CEVAPLA (15 dk) ─────────────────────
 
@@ -497,7 +528,7 @@ slaytlar:
     satirlar:
       - ["Belgesiz", "16", "23"]
       - ["RAG, 2.400 karakterlik parçalar", "44", "73"]
-      - ["RAG, madde madde", "48", "74"]
+      - ["RAG, madde madde (en çok 1.500)", "48", "74"]
       - ["Doğru fıkra elden verilince", "75", "83"]
       - ["Belgede olmayan 10 soruda uydurma", "6 / 10", "0 / 10"]
     alt: "Model büyütmek RAG'in yerini tutmuyor: Belgesiz hâlde büyük model de 23'te kalıyor. RAG'le 74'e çıkıyor."
@@ -659,17 +690,31 @@ slaytlar:
     not: |
       [163]
 
+  - id: oneriler
+    tur: liste
+    numarali: true
+    baslik: "Kendi belgenizde: ölçümden çıkan beş öneri"
+    maddeler:
+      - "Belgenin madde ya da başlık yapısı varsa oradan bölün; uzun maddeyi de kendi içinde bölün."
+      - "Yapı yoksa sabit bölün ve %10–20 örtüşme ekleyin: sınırdaki cümleyi kaybetmezsiniz."
+      - "Az parçayla başlayın. Bizde 3, 5 ve 10 parça 81, 81 ve 84 doğru verdi; süre iki katını aştı."
+      - "Cevabını bildiğiniz sorularla ölçün; birkaç soruluk farkı kazanç saymayın."
+      - "Önce hatanın yerini bulun: Parça gelmediyse aramayı, geldiyse modeli iyileştirin."
+    kaynak: "Hoca ölçümü · madde madde (en çok 800), qwen3.5:9b, 100 soru · 22.12.2026"
+    not: |
+      [164] Bunlar üç yönetmelik, 100 soru ve tek bir model ailesinden çıktı; başka belgede sayılar değişir, yöntem değişmez. Süre: 2,6 → 3,3 → 5,9 saniye. Doğru parça 89, 92 ve 96 soruda geldi; daha çok gelen parça cevaba aynı ölçüde yansımadı.
+
   - id: ozet
     tur: ozet
     maddeler:
       - "RAG altı adımdır: parçala, göm, sakla, ara, isteme koy, cevapla. Dil modeli yalnızca sonuncuda çalışır."
       - "Soru ve belge aynı gömme modeliyle vektöre çevrilir; yakın yön, yakın anlam demektir."
       - "Anlam araması kusursuz değildir: Eş sesli kelimeler ve madde numaraları onu yanıltır."
-      - "Bölme biçimini tahminle değil, cevabı bilinen sorularla seçin; ayarları eşit metinle karşılaştırın."
+      - "Belgeyi kendi sınırlarından bölün; ayarı tahminle değil, cevabı bilinen sorularla seçin."
       - "Kaynağı doğru bir cevap yine de yanlış olabilir; kaynağı açıp okuyun."
       - "RAG doğru cevabı küçük modelde 16'dan 48'e, büyükte 23'ten 74'e çıkardı."
     not: |
-      [164]
+      [166]
 
   - id: sozluk
     tur: sozluk
@@ -684,7 +729,7 @@ slaytlar:
       - { tr: "Altın soru seti", en: "gold set", tanim: "Cevabı ve yeri önceden bilinen, ölçümde kullanılan sorular." }
       - { tr: "Dayandırma", en: "grounding", tanim: "Cevabı verilen belgeye bağlamak ve kaynağını göstermek." }
     not: |
-      [165]
+      [167]
 
   - id: odev
     tur: liste
@@ -696,7 +741,7 @@ slaytlar:
       - "Final projesi: Konunuzu yarım sayfada yazın. Hangi belge, kim soracak, doğru cevabı nereden bileceksiniz?"
       - "Gelecek hafta: Aramanın kaçırdığı soruları yakalamak (hibrit arama, yeniden sıralama)."
     not: |
-      [166] İkinci maddede kişisel ya da gizli belge kullanmamalarını söyleyin; her şey yerelde çalışsa da teslim GitHub'a gidiyor.
+      [168] İkinci maddede kişisel ya da gizli belge kullanmamalarını söyleyin; her şey yerelde çalışsa da teslim GitHub'a gidiyor.
 
   - id: kaynaklar
     tur: kaynak

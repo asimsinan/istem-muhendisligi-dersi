@@ -485,6 +485,9 @@ Sınavdan sonra dersin odağı değişecektir: ilk yarıda edindiğiniz kavramsa
 | **Üstveri (metadata)** | Parçanın yanına belge ve madde yazar | Kaynak göstermek için şart |
 
 - **Bölme ölçülerek seçilir:** Üç SDÜ yönetmeliğinde 100 soruyla (hocanın ölçümü, `bge-m3`, 22.12.2026) doğru parça ilk üçte: 800 karakter 73 · 2.400 karakter 76 · madde madde 84. Büyük parçaların başarısı büyük ölçüde modele daha çok metin vermesinden geliyor: eşit metin verilince 50'ye düşüyor, madde madde bölme 82'de kalıyor.
+- **Sihirli boyut yok, sınır var:** 100 soruda tam doğru cevap (hocanın ölçümü, `qwen3.5:9b`, ilk 3 parça, 22.12.2026): sabit 800 karakter 68 · sabit 2.400 karakter 73 · madde madde (en çok 1.500) 74 · madde madde (en çok 800) **81**. Aynı boyutta belirleyici olan, nereden kestiğiniz.
+- **Örtüşme bir sigortadır:** %20 örtüşme kesilen cevapları sıfırladı, ama cevap doğruluğunda net bir artış görülmedi (68 → 72, 73 → 74; %15 örtüşme). Madde madde bölmede gerek yok.
+- **Çok parça, az kazanç:** 3 / 5 / 10 parça → 81 / 81 / 84 doğru, süre 2,6 / 3,3 / 5,9 sn.
 - **Kaynak göstermek cevabı doğru yapmaz:** Kuralı iki parçaya bölen bir ayarda küçük model "3,00 ve üzeri … en fazla 40 AKTS" yazıp doğru maddeyi kaynak gösterdi; doğrusu 50. Daha büyük model aynı iki parçayı birleştirip 50 dedi. Kaynağın değeri, açıp okuyabilmenizdir.
 - **RAG işe yarıyor, ama iki halkası var:** 100 soruda tam doğru cevap (hocanın ölçümü, `qwen3.5:2b` / `qwen3.5:9b`, 22.12.2026): belgesiz 16 / 23 · RAG madde madde 48 / 74 · doğru fıkra elden verilince 75 / 83. Küçük modelde hataların çoğu okumadan, büyük modelde aramanın parçayı bulamamasından geliyor (Hafta 9).
 - **İstem:** yalnızca parçalara dayan · parça numarası göster · yoksa "Belgede bulamadım" yaz. Talimat parçalardan **sonra** yinelenir (Hafta 6: konum etkisi).
