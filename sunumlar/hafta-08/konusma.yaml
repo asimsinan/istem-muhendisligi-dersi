@@ -12,7 +12,8 @@ _ders:
     - "Lisans yönetmeliği 2026-2027'de yürürlüğe girdi ve Geçici Madde 1 daha önce kayıtlı öğrencilerin başarı durumunu eski mevzuata bağlıyor. Sınıftakilerin çoğu için bu kurallar geçerli olmayabilir. Biri “bana uygulanmıyor” derse haklı olabilir; bu, RAG'in sınırına iyi bir örnektir: doğru madde, yanlış kişi."
     - "“Final notu en az 50” gibi maddeler tartışma çıkarabilir; dersin konusu yönetmeliğin kendisi değil, onu bulan sistem. Kişisel sorular için öğrenci işlerine yönlendirin."
     - "Bilge ile bge-m3 arasındaki 82–84 farkını “bge-m3 daha iyi” diye anlatmayın: 100 soruda ayrıştıkları 10 sorunun 6'sını biri, 4'ünü öteki buldu. Ayrıca Bilge bir sürüm uyarısıyla çalıştı."
-    - "qwen3.5:2b küçük bir model; doğru parçayla bile yanlış okuyabiliyor. Bunu gizlemeyin, dersin parçası. “Büyük model olsa olmazdı” diyene: Kesik parçada eksik olan bilgi büyük modelde de eksiktir."
+    - "qwen3.5:2b küçük bir model; doğru parçayla bile yanlış okuyabiliyor. Bunu gizlemeyin, dersin parçası. “Büyük model olsa olmazdı” diyen haklı: 9B aynı iki parçayı birleştirip 50 dedi. Ama büyük model de parça hiç gelmeyince çaresiz: o 16 sorunun hiçbirini tam bilemedi."
+    - "100 soruluk cevap ölçümü tek makinede, her soru bir kez sorularak yapıldı; puanları Claude cevapları okuyarak verdi. Sorulursa söyleyin. Öğrencinin lab'daki 12 sorusu farklı çıkabilir."
     - "Chroma'nın 2024 tablosunda satırlar arası geri çağırma farkı sapmaların içinde; “400/0 en iyi ayardır” demeyin."
 
 kapak:
@@ -209,12 +210,14 @@ bizim-olcum:
 kesik-cevap:
   soyle: |
     Bugünün en önemli slaytı. Bir dakika sessizce okuyun.
-    Parça “3,00 ve üzerinde olan öğrenciler için” deyip bitiyor. Model devamını bilmiyor; bir üst satırdaki 40'ı almış. Üstelik kaynağını da göstermiş: Madde 26, beşinci fıkra, c bendi. Kaynak doğru, cevap yanlış. Doğrusu 50.
+    Bir parça “3,00 ve üzerinde olan öğrenciler için” deyip bitiyor. Devamı öbür parçanın ilk satırında: “en fazla 50 AKTS”. İki parça da modele gitti.
+    Küçük model iki yarıyı birleştiremedi, bir üst satırdaki 40'ı aldı. Üstelik kaynağını da gösterdi: Madde 26, beşinci fıkra, c bendi. Kaynak doğru, cevap yanlış.
+    Büyük model aynı parçalarla 50 dedi.
   sor: "Bu cevaba güvenir miydiniz? Hatayı nasıl yakalardınız?"
   beklenen:
     - "Çoğu güvenirdi: Akıcı, ayrıntılı, kaynaklı."
     - "Yakalamanın tek yolu parçayı açıp okumak."
-    - "“Daha büyük model yapmazdı”: Belki “bulamadım” derdi, ama 50'yi o da bilemezdi; bilgi parçada yok."
+    - "“Büyük model kullanırız, olur biter”: Bu soruda evet. Ama ikinci parça ilk üçe girmeseydi o da bilemezdi. Kuralı bütün tutmak her iki modele de yarar."
 
 kontrol-parca:
   soyle: |
@@ -247,6 +250,32 @@ hatirlatma:
 v8-3:
   soyle: |
     Üç dakika. Bu sayfa cevap üretmez; modelin ne göreceğini gösterir. Hata ayıklarken bakmanız gereken yer tam burasıdır.
+  gecis: |
+    Hattın tamamı hazır. Peki bütün bunlar işe yaradı mı?
+
+rag-sonuc:
+  soyle: |
+    Yüz soruyu iki modele sordum: labda kullandığınız küçük model ve aynı ailenin daha büyüğü. Tablodaki sayılar tam doğru cevaplar.
+    Önce ilk satır: Belge yokken küçük model 16, büyük model 23 biliyor. Büyük model de yönetmeliği okumamış.
+    RAG'le küçük model 48'e, büyük model 74'e çıkıyor.
+    Son satır: Cevabı belgede olmayan on soruda küçük model altı kez uydurdu, büyük model hiç uydurmadı.
+  sor: "Belgesiz 16 doğru nereden geliyor? Model yönetmeliği okumadı."
+  beklenen:
+    - "Çoğu evet/hayır sorusu; tahmin tutabiliyor. Doğru cevap, bildiği anlamına gelmez."
+  gecis: |
+    Büyük modelde bile 26 soru eksik. O hatalar nereden geliyor?
+
+hata-nerede:
+  soyle: |
+    Hataları ikiye ayırdım: Doğru parça geldi ama model okuyamadı; doğru parça hiç gelmedi.
+    Küçük modelde sorun okuma: 39. Büyük modelde bu 10'a iniyor; ama gelmeyen parça için büyük modelin de yapabileceği bir şey yok: 16.
+    Bedeli de son satırda: Büyük model yaklaşık üç kat yavaş.
+  sor: "Sisteminizi iyileştirecek tek bir hakkınız var. Küçük modelde nereye, büyük modelde nereye harcarsınız?"
+  beklenen:
+    - "Küçük modelde modele, büyük modelde aramaya."
+    - "Önce ölçüp hatanın yerini bulmadan karar verilemez."
+  gecis: |
+    Bu ayrımı tek bir cevap için nasıl yaparsınız?
 
 cevap-neden-yanlis:
   soyle: |
@@ -310,7 +339,8 @@ sinif-tablosu:
 
 cevap:
   soyle: |
-    Baştaki soruya dönelim. Okumadığı belgeden sorarsanız uydurur. Doğru parçayı verirseniz okur. Yarım parça verirseniz yarısını uydurur.
+    Baştaki soruya dönelim. Okumadığı belgeden sorarsanız uydurabilir. Doğru parçayı verirseniz çoğu kez okur; ne kadar iyi okuduğu modele bağlı.
+    İki halka var: arama ve okuma. Biri zayıfsa zincir oradan kopar.
 
 ozet:
   soyle: |

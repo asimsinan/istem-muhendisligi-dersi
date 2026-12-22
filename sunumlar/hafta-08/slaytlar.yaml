@@ -383,21 +383,21 @@ slaytlar:
 
   - id: kesik-cevap
     tur: iki-kolon
-    baslik: "Kötü parça, kaynaklı yanlış cevap"
+    baslik: "Bölünen kural, kaynaklı yanlış cevap"
     sol:
-      baslik: "Modele giden parçanın sonu"
+      baslik: "Modele giden iki parça"
       maddeler:
-        - "b) GNO'su 2,00–2,99 arasında … en fazla 40 AKTS kredisidir."
-        - "c) GNO'su 3,00 ve üzerinde olan öğrenciler için"
-        - "Parça burada bitiyor"
+        - "1. parçanın sonu: “b) 2,00–2,99 … en fazla 40 AKTS. c) GNO'su 3,00 ve üzerinde olan öğrenciler için”"
+        - "2. parçanın başı: “ders yükü en fazla 50 AKTS kredisidir.”"
+        - "Kural ikiye bölünmüş"
     sag:
-      baslik: "Modelin cevabı"
+      baslik: "Modellerin cevabı"
       maddeler:
-        - "“GNO'su 3,00 ve üzerinde olan öğrenciler için … en fazla 40 AKTS kredisidir.”"
-        - "Kaynak: Madde 26-(5) c)"
+        - "Küçük (2B): “3,00 ve üzerinde … en fazla 40 AKTS”, kaynak: Madde 26"
+        - "Büyük (9B): “en fazla 50 AKTS”"
         - "Doğrusu: 50 AKTS"
-    alt: "Soru: “Ortalamam 3,20. En fazla kaç AKTS?” Model eksik kuralı bir üst satırdan tamamladı. Kaynağı doğru, cevabı yanlış."
-    kaynak: "Hoca ölçümü · 2.400 karakterlik dilimler, qwen3.5:2b · 22.12.2026"
+    alt: "Soru: “Ortalamam 3,20. En fazla kaç AKTS?” Küçük model kuralı bir üst satırdan tamamladı: Kaynağı doğru, cevabı yanlış."
+    kaynak: "Hoca ölçümü · 2.400 karakterlik dilimler, qwen3.5:2b ve qwen3.5:9b · 22.12.2026"
     not: |
       [69] Haftanın en önemli slaytı. Bir dakika sessizce okusunlar, sonra sorun: "Bu cevaba güvenir miydiniz?"
 
@@ -442,7 +442,7 @@ slaytlar:
       sonuc = depo.query(query_embeddings=[soru_vektoru], n_results=3)
     alt: "Vektör veritabanı: vektörleri saklar ve en yakınları hızlı bulur. Chroma bilgisayarınızda çalışır; Qdrant ve pgvector aynı işi yapan başka araçlar."
     not: |
-      [75] Satır satır: numara, vektör, metin, kaynak bilgisi. 135 parça için veritabanı şart değil (lab'daki yedek yol saf Python); milyonlarca parçada şart.
+      [75] Kısa geçin. Satır satır: numara, vektör, metin, kaynak bilgisi. 135 parça için veritabanı şart değil (lab'daki yedek yol saf Python); milyonlarca parçada şart.
 
   - id: istem-kod
     tur: kod
@@ -462,7 +462,7 @@ slaytlar:
       Cevap parçalarda yoksa yalnızca "Belgede bulamadım." yaz.
     alt: "Üç kural: yalnızca parçalara dayan, numara göster, yoksa söyle. Etiketler Hafta 3'ten; talimatın sonda olması Hafta 6'dan."
     not: |
-      [77] demo.ipynb, H8·5: istemin tamamını kaydırarak gösterin.
+      [76] demo.ipynb, H8·5: istemin tamamını kaydırarak gösterin.
 
   - id: hatirlatma
     tur: sayilar
@@ -474,7 +474,7 @@ slaytlar:
     alt: "Hafta 6'daki konum etkisi, bu kez işe yarar hâlde. 7/12 hâlâ düşük: Küçük model yanlış parçayı da gösterebiliyor."
     kaynak: "Hoca ölçümü · qwen3.5:2b, 12 soru · 22.12.2026"
     not: |
-      [79] Küçük örnek: 12 soru. Yön net, sayının kendisi değil.
+      [78] Küçük örnek: 12 soru. Yön net, sayının kendisi değil.
 
   - id: v8-3
     tur: interaktif
@@ -487,7 +487,38 @@ slaytlar:
       - "Parçalamayı değiştirin: Aynı soruda gelen parçalar değişti mi?"
     sure: "3 dakika"
     not: |
-      [81] Sayfa model çağırmaz; cevabı değil, modelin göreceği bağlamı gösterir.
+      [79] Sayfa model çağırmaz; cevabı değil, modelin göreceği bağlamı gösterir.
+
+  - id: rag-sonuc
+    tur: tablo
+    baslik: "RAG işe yaradı mı? 100 soru, iki model"
+    basliklar: ["100 soruda tam doğru cevap", "Küçük model (2B)", "Büyük model (9B)"]
+    genislikler: [5.9, 3.1, 3.1]
+    satirlar:
+      - ["Belgesiz", "16", "23"]
+      - ["RAG, 2.400 karakterlik parçalar", "44", "73"]
+      - ["RAG, madde madde", "48", "74"]
+      - ["Doğru fıkra elden verilince", "75", "83"]
+      - ["Belgede olmayan 10 soruda uydurma", "6 / 10", "0 / 10"]
+    alt: "Model büyütmek RAG'in yerini tutmuyor: Belgesiz hâlde büyük model de 23'te kalıyor. RAG'le 74'e çıkıyor."
+    kaynak: "Hoca ölçümü · bge-m3, ilk 3 parça; qwen3.5:2b ve qwen3.5:9b · her soru bir kez, cevaplar okunarak puanlandı · 22.12.2026"
+    not: |
+      [82] Yarım doğrular tabloda yok (madde madde: küçükte 16, büyükte 7). Belgesiz ve elden satırlarındaki model farkı küçük, tesadüf olabilir; RAG satırlarındaki fark belirgin (madde madde 32 soruyu yalnız büyük, 6 soruyu yalnız küçük bildi). Bölme biçimleri arasında cevap farkı çıkmadı. Puanları yapay zekâ (Claude) cevapları okuyarak verdi; sınırdaki cevaplarda birkaç puan oynayabilir.
+
+  - id: hata-nerede
+    tur: tablo
+    baslik: "Kalan hatalar nerede: aramada mı, okumada mı?"
+    basliklar: ["Madde madde, 100 soru", "Küçük model (2B)", "Büyük model (9B)"]
+    genislikler: [5.9, 3.1, 3.1]
+    satirlar:
+      - ["Tam doğru cevap", "48", "74"]
+      - ["Doğru parça geldi, model tam okuyamadı", "39", "10"]
+      - ["Doğru parça hiç gelmedi", "13", "16"]
+      - ["Ortalama cevap süresi", "1,1 sn", "3,2 sn"]
+    alt: "Küçük modelde asıl sorun okuma, büyük modelde arama. Gelecek hafta aramayı güçlendireceğiz."
+    kaynak: "Hoca ölçümü · aynı 100 soru, iki modele de aynı parçalar · 48 GB bellekli Mac · 22.12.2026"
+    not: |
+      [84] Son iki hata satırı "tam doğru olmayan" cevapları sayar, yarımlar dâhil. Doğru parça iki modelde de 16 soruda gelmedi; küçük model bunların 3'ünü yine de bildi, bu yüzden onda 13 yazıyor. Büyük modelin madde maddedeki 19 yanlışından 10'u "belgede bulamadım" türünden.
 
   - id: cevap-neden-yanlis
     tur: akis
@@ -501,7 +532,7 @@ slaytlar:
       - { ad: "Model doğru okudu mu?", aciklama: "Parça doğru, cevap yanlışsa sorun modelde" }
     alt: "Hattı baştan sona, sırayla kontrol edin. İstemi değiştirmek ilk değil, son adımdır."
     not: |
-      [83] Dördüncü örnek gerçek: "Güz döneminde yüzde kaç devam?" sorusunda model yaz dönemi yönetmeliğine dayanıp %70 dedi. Sayı doğru, dayanak yanlış.
+      [86] Dördüncü örnek gerçek: "Güz döneminde yüzde kaç devam?" sorusunda model yaz dönemi yönetmeliğine dayanıp %70 dedi. Sayı doğru, dayanak yanlış.
 
   - id: kontrol-kaynak
     tur: kontrol
@@ -515,7 +546,7 @@ slaytlar:
     dogru: 2
     aciklama: "Kaynak göstermenin değeri, sizin gidip bakabilmenizdir. Tekrar sormak aynı parçayı ve büyük olasılıkla aynı hatayı getirir; “emin misin” sorusu da yeni bilgi eklemez."
     not: |
-      [86]
+      [88]
 
   # ───────────────────────── MOLA + LAB (70 dk) ─────────────────────────
 
@@ -623,8 +654,8 @@ slaytlar:
   - id: cevap
     tur: ifade
     etiket: "Baştaki soruya dönüş"
-    metin: "Okumadığı belgeden sorarsanız, uydurur. Doğru parçayı verirseniz, okur. Yarım parça verirseniz, yarısını uydurur."
-    alt: "RAG'in kalitesi, modele ulaşan parçanın kalitesidir."
+    metin: "Okumadığı belgeden sorarsanız, uydurabilir. Doğru parçayı verirseniz, çoğu kez okur. Ne kadar iyi okuduğu, modele bağlıdır."
+    alt: "RAG'in kalitesi iki halkaya bağlı: doğru parçayı bulan arama ve onu doğru okuyan model."
     not: |
       [163]
 
@@ -635,8 +666,8 @@ slaytlar:
       - "Soru ve belge aynı gömme modeliyle vektöre çevrilir; yakın yön, yakın anlam demektir."
       - "Anlam araması kusursuz değildir: Eş sesli kelimeler ve madde numaraları onu yanıltır."
       - "Bölme biçimini tahminle değil, cevabı bilinen sorularla seçin; ayarları eşit metinle karşılaştırın."
-      - "Kesik parça, kaynağı doğru ama kendisi yanlış cevap üretir."
-      - "Kaynak göstermenin değeri, açıp okuyabilmenizdir."
+      - "Kaynağı doğru bir cevap yine de yanlış olabilir; kaynağı açıp okuyun."
+      - "RAG doğru cevabı küçük modelde 16'dan 48'e, büyükte 23'ten 74'e çıkardı."
     not: |
       [164]
 

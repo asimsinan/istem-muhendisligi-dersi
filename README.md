@@ -467,7 +467,7 @@ Sınavdan sonra dersin odağı değişecektir: ilk yarıda edindiğiniz kavramsa
 
 ### Hafta 8 — RAG: Belgelerinizden cevap üretmek
 
-**Bu hafta ne öğreneceksiniz?** Modele hiç görmediği belgelerden, kaynağını göstererek cevap verdirmeyi. Haftanın sorusu: "Modeliniz SDÜ'nün yönetmeliğini hiç okumadı. Ona yönetmelikten bir soru sorarsanız ne olur?" Belge verilmeyince model akıcı bir cevap **uydurur**; doğru parça verilince okur; yarım parça verilince yarısını uydurur.
+**Bu hafta ne öğreneceksiniz?** Modele hiç görmediği belgelerden, kaynağını göstererek cevap verdirmeyi. Haftanın sorusu: "Modeliniz SDÜ'nün yönetmeliğini hiç okumadı. Ona yönetmelikten bir soru sorarsanız ne olur?" Belge verilmeyince model akıcı bir cevap **uydurabilir**; doğru parça verilince çoğu kez okur. Ne kadar iyi okuduğu modele bağlıdır.
 
 - **RAG (erişimle desteklenmiş üretim):** Soruyla ilgili parçaları belgelerden arayıp bulmak ve modele soruyla birlikte vermek. Benzetme: kitap açık sınav — kitabı ezberlemezsiniz, doğru sayfayı bulursunuz.
 - **Altı adım:** bir kez, önceden: **parçala → göm → sakla**; her soruda: **ara → isteme koy → cevapla**. Cevabı yazan dil modeli yalnızca son adımda çalışır.
@@ -485,7 +485,8 @@ Sınavdan sonra dersin odağı değişecektir: ilk yarıda edindiğiniz kavramsa
 | **Üstveri (metadata)** | Parçanın yanına belge ve madde yazar | Kaynak göstermek için şart |
 
 - **Bölme ölçülerek seçilir:** Üç SDÜ yönetmeliğinde 100 soruyla (hocanın ölçümü, `bge-m3`, 22.12.2026) doğru parça ilk üçte: 800 karakter 73 · 2.400 karakter 76 · madde madde 84. Büyük parçaların başarısı büyük ölçüde modele daha çok metin vermesinden geliyor: eşit metin verilince 50'ye düşüyor, madde madde bölme 82'de kalıyor.
-- **Kaynak göstermek cevabı doğru yapmaz:** Kuralı ortadan kesen bir bölmeyle model "3,00 ve üzeri … en fazla 40 AKTS" yazıp doğru maddeyi kaynak gösterdi; doğrusu 50. Kaynağın değeri, açıp okuyabilmenizdir.
+- **Kaynak göstermek cevabı doğru yapmaz:** Kuralı iki parçaya bölen bir ayarda küçük model "3,00 ve üzeri … en fazla 40 AKTS" yazıp doğru maddeyi kaynak gösterdi; doğrusu 50. Daha büyük model aynı iki parçayı birleştirip 50 dedi. Kaynağın değeri, açıp okuyabilmenizdir.
+- **RAG işe yarıyor, ama iki halkası var:** 100 soruda tam doğru cevap (hocanın ölçümü, `qwen3.5:2b` / `qwen3.5:9b`, 22.12.2026): belgesiz 16 / 23 · RAG madde madde 48 / 74 · doğru fıkra elden verilince 75 / 83. Küçük modelde hataların çoğu okumadan, büyük modelde aramanın parçayı bulamamasından geliyor (Hafta 9).
 - **İstem:** yalnızca parçalara dayan · parça numarası göster · yoksa "Belgede bulamadım" yaz. Talimat parçalardan **sonra** yinelenir (Hafta 6: konum etkisi).
 - **Vektör veritabanı:** Lab'da **Chroma**; Qdrant ve pgvector isim olarak tanıtılır.
 

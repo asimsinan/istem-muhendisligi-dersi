@@ -70,6 +70,6 @@ class Parcalama(DersSahnesi):
         self.play(FadeIn(y4), FadeIn(n3), run_time=.7); self.wait(4.2)
 
         self.play(*[FadeOut(m) for m in self.mobjects[1:]], run_time=.7)
-        son = VGroup(yazi("Yarım parça, iyi modeli de yanıltır.", boyut=34, kalin=True),
+        son = VGroup(yazi("İkiye bölünen kural, modeli yanıltabilir.", boyut=34, kalin=True),
                      yazi("Hangi bölmenin sizin belgenizde iyi olduğunu ölçerek bulursunuz.", boyut=25, renk_=KIRMIZI)).arrange(DOWN, buff=.35)
         self.play(FadeIn(son, shift=UP * .2), run_time=.8); self.wait(3.5)
