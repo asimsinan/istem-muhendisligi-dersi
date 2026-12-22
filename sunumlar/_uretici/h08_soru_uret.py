@@ -122,6 +122,10 @@ EK = [
  ("Tezsiz yüksek lisans uzaktan okunabilir mi?", U, "Madde 22", "Evet; ikinci öğretim ve uzaktan öğretim olarak da yürütülebilir.", "ikinci öğretim ve uzaktan öğretim olarak da yürütülebilir", G),
 ]
 
+# Çekirdek 12 için otomatik ön kontrol: cevapta geçmesi beklenen sayı ya da terim (son karar okuyanındır)
+ANAHTAR = [r"70", r"\bon dakika|\b10 dakika|ilk on\b|ilk 10\b", r"(üç|3) iş", r"\b50\b", r"(iki|2) yıl|(dört|4) yarıyıl", r"koşul|2[.,]00?",
+           r"tek ders", r"\b20\b", r"2[.,]50?", r"iade", r"\baltı\b|\b6\b", r"\bCC\b"]
+
 YOK = [("Zorunlu staj kaç iş günü sürer?", "Bu üç yönetmelikte süre yazmıyor; lisans yönetmeliği Madde 39 stajın ilgili kurullarca belirlenen esaslara göre yapılacağını söyler."),
        ("Yemekhanede öğle yemeği kaç lira?", "Belgelerde hiç geçmiyor.")]
 MADDE_NO = [("Lisans yönetmeliğinin 36. maddesi neyi düzenler?", L, "Madde 36", "Tek ders sınavını.", "En az 2.00 GNO’ya sahip olan ve staj hariç en fazla bir dersten FF veya FD ile başarısız olan")]
@@ -148,6 +152,10 @@ def main():
            "sorular": [dogrula(t, hatalar) for t in CEKIRDEK + EK],
            "madde_no": [dogrula(t, hatalar) for t in MADDE_NO],
            "belgede_yok": [{"soru": s, "not": n} for s, n in YOK]}
+    if not hatalar:
+        for d, k in zip(out["sorular"], ANAHTAR, strict=False):
+            d["anahtar"] = k
+            if not re.search(k, d["cevap"], re.I): hatalar.append("anahtar beklenen cevapta yok: " + d["soru"])
     sorular = [t[0] for t in CEKIRDEK + EK]
     for s in set(sorular):
         if sorular.count(s) > 1: hatalar.append("aynı soru iki kez: " + s)

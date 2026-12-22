@@ -8,7 +8,8 @@
    "madde": "Madde 38",
    "cevap": "Teorik derslerin en az %70'ine, varsa uygulama ve laboratuvarın en az %80'ine.",
    "alinti": "teorik derslerin en az %70' ine, varsa dersin uygulama ve laboratuvarının en az %80' ine devam etmek zorundadır",
-   "tur": "iki belgede benzer kural"
+   "tur": "iki belgede benzer kural",
+   "anahtar": "70"
   },
   {
    "soru": "Sınava geç kalırsam içeri alınır mıyım?",
@@ -16,7 +17,8 @@
    "madde": "Madde 30",
    "cevap": "Sınavın ilk on dakikası içinde gelirseniz alınırsınız; sonra alınmazsınız. (Kural, dönem sonu ve bütünleme sınavlarını düzenleyen fıkrada yer alıyor.)",
    "alinti": "Sınava geç kalan öğrenciler, sınavın ilk on dakikası içerisinde sınava katılabilirler",
-   "tur": "gündelik dille soru"
+   "tur": "gündelik dille soru",
+   "anahtar": "\\bon dakika|\\b10 dakika|ilk on\\b|ilk 10\\b"
   },
   {
    "soru": "Aldığım nota itiraz etmek için ne kadar sürem var?",
@@ -24,7 +26,8 @@
    "madde": "Madde 40",
    "cevap": "Sonucun ilanından itibaren üç iş günü; bölüm veya program başkanlığına yazılı olarak.",
    "alinti": "ilan edildiği tarihten itibaren üç iş günü içinde bölüm veya program başkanlığına yazılı olarak iletir",
-   "tur": "gündelik dille soru"
+   "tur": "gündelik dille soru",
+   "anahtar": "(üç|3) iş"
   },
   {
    "soru": "Ortalamam 3,20. Bir dönemde en fazla kaç AKTS'lik ders alabilirim?",
@@ -32,7 +35,8 @@
    "madde": "Madde 26",
    "cevap": "En fazla 50 AKTS (GNO 3,00 ve üzeri). Bu sınırlar üçüncü yarıyıldan itibaren geçerlidir.",
    "alinti": "GNO’su 3,00 ve üzerinde olan öğrenciler için ders yükü en fazla 50 AKTS kredisidir",
-   "tur": "sayıdan kurala gitme"
+   "tur": "sayıdan kurala gitme",
+   "anahtar": "\\b50\\b"
   },
   {
    "soru": "Okulu toplamda en fazla ne kadar süre dondurabilirim?",
@@ -40,7 +44,8 @@
    "madde": "Madde 43",
    "cevap": "Öğrenim süresince en çok iki yıl veya dört yarıyıl. Süren hastalık ve hükümlülük hâlinde yönetim kurulu daha fazlasına karar verebilir.",
    "alinti": "Öğrenciler öğrenimleri süresince en çok iki yıl veya dört yarıyıl kayıt dondurabilirler",
-   "tur": "gündelik dille soru"
+   "tur": "gündelik dille soru",
+   "anahtar": "(iki|2) yıl|(dört|4) yarıyıl"
   },
   {
    "soru": "DD aldığım dersten geçmiş sayılır mıyım?",
@@ -48,7 +53,8 @@
    "madde": "Madde 41",
    "cevap": "DD koşullu geçer nottur: genel not ortalamanız en az 2.00 ise geçmiş sayılırsınız.",
    "alinti": "DC ve DD notları, koşullu geçer notlardır",
-   "tur": "kısa, kesin terim"
+   "tur": "kısa, kesin terim",
+   "anahtar": "koşul|2[.,]00?"
   },
   {
    "soru": "Mezuniyetime tek bir dersim kaldı ve o dersten kaldım. Ne yapabilirim?",
@@ -56,7 +62,8 @@
    "madde": "Madde 36",
    "cevap": "GNO'nuz en az 2.00 ise ve staj hariç yalnızca o dersten FF veya FD ile kaldıysanız, bir defaya mahsus tek ders sınavına girebilirsiniz.",
    "alinti": "başarısız olduğu ders için tek ders sınav hakkı verilir",
-   "tur": "durum anlatan soru"
+   "tur": "durum anlatan soru",
+   "anahtar": "tek ders"
   },
   {
    "soru": "Yaz okulunda en fazla kaç kredilik ders alabilirim?",
@@ -64,7 +71,8 @@
    "madde": "Madde 8",
    "cevap": "Toplam 20 krediyi aşmayacak şekilde (yabancı dil hazırlık sınıfı hariç).",
    "alinti": "bir öğrenci toplam 20 krediyi aşmayacak şekilde ders alabilir",
-   "tur": "iki belgede benzer kural"
+   "tur": "iki belgede benzer kural",
+   "anahtar": "\\b20\\b"
   },
   {
    "soru": "Yaz okulunda üst sınıftan ders almak için ortalamam en az kaç olmalı?",
@@ -72,7 +80,8 @@
    "madde": "Madde 8",
    "cevap": "Başarısız dersiniz olmamalı ve genel not ortalamanız 2.50 veya üzeri olmalı.",
    "alinti": "genel not ortalamasının 2.50 ve üzerinde olması halinde yaz döneminde üst yarıyıldan ders alabilir",
-   "tur": "iki belgede benzer kural"
+   "tur": "iki belgede benzer kural",
+   "anahtar": "2[.,]50?"
   },
   {
    "soru": "Yaz okulunda seçtiğim ders açılmazsa yatırdığım para ne olur?",
@@ -80,7 +89,8 @@
    "madde": "Madde 16",
    "cevap": "Ders değişikliği yapmazsanız ücret iade edilir.",
    "alinti": "ders değişikliği yapılmaması durumunda öğrencilere iade edilir",
-   "tur": "gündelik dille soru"
+   "tur": "gündelik dille soru",
+   "anahtar": "iade"
   },
   {
    "soru": "Tezli yüksek lisans en geç kaç dönemde bitirilmek zorunda?",
@@ -88,7 +98,8 @@
    "madde": "Madde 29",
    "cevap": "En çok altı yarıyılda.",
    "alinti": "program en çok altı yarıyılda tamamlanır",
-   "tur": "gündelik dille soru"
+   "tur": "gündelik dille soru",
+   "anahtar": "\\baltı\\b|\\b6\\b"
   },
   {
    "soru": "Yüksek lisans dersinden 72 alan öğrencinin harf notu ne olur?",
@@ -96,7 +107,8 @@
    "madde": "Madde 17",
    "cevap": "CC (70-74 arası).",
    "alinti": "70-74 CC 2,0",
-   "tur": "tablodan cevap"
+   "tur": "tablodan cevap",
+   "anahtar": "\\bCC\\b"
   },
   {
    "soru": "Üniversiteye kaydımı postayla yaptırabilir miyim?",

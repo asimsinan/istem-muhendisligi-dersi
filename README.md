@@ -467,69 +467,57 @@ Sınavdan sonra dersin odağı değişecektir: ilk yarıda edindiğiniz kavramsa
 
 ### Hafta 8 — RAG: Belgelerinizden cevap üretmek
 
-**Bu hafta ne öğreneceksiniz?** "Model bilmiyor veya uyduruyor" sorununa pratik bir çözüm olarak RAG yaklaşımını öğreneceksiniz: belgeyi **doğru parçalayın** → gömün → arayın → ilgili parçayı modele verin → cevap üretin. Bu süreç, bağlam mühendisliğinin *erişim* ayağını oluşturur. Zayıf RAG performansının çoğu, modelden değil **kötü parçalamadan** kaynaklanır.
+**Bu hafta ne öğreneceksiniz?** Modele hiç görmediği belgelerden, kaynağını göstererek cevap verdirmeyi. Haftanın sorusu: "Modeliniz SDÜ'nün yönetmeliğini hiç okumadı. Ona yönetmelikten bir soru sorarsanız ne olur?" Belge verilmeyince model akıcı bir cevap **uydurur**; doğru parça verilince okur; yarım parça verilince yarısını uydurur.
 
-Basit (naive) akış şu şekilde özetlenebilir:
+- **RAG (erişimle desteklenmiş üretim):** Soruyla ilgili parçaları belgelerden arayıp bulmak ve modele soruyla birlikte vermek. Benzetme: kitap açık sınav — kitabı ezberlemezsiniz, doğru sayfayı bulursunuz.
+- **Altı adım:** bir kez, önceden: **parçala → göm → sakla**; her soruda: **ara → isteme koy → cevapla**. Cevabı yazan dil modeli yalnızca son adımda çalışır.
+- **Hafta 6 bağı:** RAG, kademeli açmanın aramayla yapılanıdır. Bulunan parçalar da bağlamdır; alakasız parça gürültüdür.
+- **Arama gömmesi (embedding):** Bir metnin tamamını tek bir vektöre çevirmek; yakın yön, yakın anlam (kosinüs benzerliği). Hafta 2'deki token gömmesinden farklıdır: orada tek bir token'ın, burada bütün bir metnin vektörü vardır. Soru ve belge **aynı** modelle gömülür.
+- **Anlam araması kusursuz değil:** Eş sesli kelimeler ve madde numaraları yanıltır. Uzun metin sessizce kırpılabilir; bazı modeller metnin başında görev etiketi ister. Çoğunda hata mesajı çıkmaz.
+- **Parçalama (chunking):** Arama belgeyi değil, **parçayı** bulur.
 
-```text
-Belgeler → parçala (chunking) → göm (embedding) → sakla (vektör DB)
-       → sorguya yakın parçaları bul → modele ekle → cevap üret
-```
+| Yol | Ne yapar? | Bedeli |
+| --- | --- | --- |
+| **Sabit boyut** | Her N karakterde ya da token'da keser | Cümleyi ortadan bölebilir |
+| **Örtüşme** | Komşu dilimler %10–20 üst üste biner | Aynı metin iki kez saklanır |
+| **Yapıya duyarlı** | Başlık, madde, paragraf sınırından böler | Belgeye göre kural yazmak gerekir |
+| **Anlamsal** (kavramsal) | Konu değişince böler | Yavaş; kazancı tutarlı değil (Qu vd., 2024) |
+| **Üstveri (metadata)** | Parçanın yanına belge ve madde yazar | Kaynak göstermek için şart |
 
+- **Bölme ölçülerek seçilir:** Üç SDÜ yönetmeliğinde 100 soruyla (hocanın ölçümü, `bge-m3`, 22.12.2026) doğru parça ilk üçte: 800 karakter 73 · 2.400 karakter 76 · madde madde 84. Büyük parçaların başarısı büyük ölçüde modele daha çok metin vermesinden geliyor: eşit metin verilince 50'ye düşüyor, madde madde bölme 82'de kalıyor.
+- **Kaynak göstermek cevabı doğru yapmaz:** Kuralı ortadan kesen bir bölmeyle model "3,00 ve üzeri … en fazla 40 AKTS" yazıp doğru maddeyi kaynak gösterdi; doğrusu 50. Kaynağın değeri, açıp okuyabilmenizdir.
+- **İstem:** yalnızca parçalara dayan · parça numarası göster · yoksa "Belgede bulamadım" yaz. Talimat parçalardan **sonra** yinelenir (Hafta 6: konum etkisi).
+- **Vektör veritabanı:** Lab'da **Chroma**; Qdrant ve pgvector isim olarak tanıtılır.
 
+**Ne zaman ne?**
 
-#### RAG neden gereklidir?
+| İhtiyaç | Genelde doğru araç |
+| --- | --- |
+| Davranış, biçim, rol tanımlamak | İstem ve yapılandırılmış çıktı (Hafta 3) |
+| Tek ve kısa bir belgeden cevap | Belgeyi doğrudan bağlama koymak |
+| Çok sayıda, değişen, kuruma özel belge | RAG |
+| Üslubu ya da alan dilini kalıcı değiştirmek | İnce ayar — **bu derste lab yoktur** |
+| Araç kullanan, çok adımlı iş | Ajan (Hafta 10 ve sonrası) |
 
-- Modelin bilgi kesiti eski veya genel kalabilir.
-- Uydurma (hallucination) riskini somut belgelere dayandırarak azaltmak mümkündür.
-- Kurum, ders veya şirket belgelerine dayalı güvenilir cevaplar üretmek gerektiğinde vazgeçilmezdir.
+**Zorunlu:** Lab teslimi; kendi seçtiğiniz bir belgeyle (kişisel ya da gizli olmayan) aynı hattı kurup cevabını bildiğiniz 5 soruyla ölçmek; yarım sayfa final projesi konu taslağı.
 
+Lab **kendi bilgisayarınızda** çalışır ve `hafta-08/` klasörünün **tamamını** ister (belgeler ve soru seti içinde): [hafta-08/](hafta-08/) · [depoyu ZIP olarak indir](https://istem-muhendisligi-dersi.vercel.app/lab/8-zip). Dersten önce `ollama pull bge-m3` (1,2 GB) ve sanal ortamda `pip install jupyter chromadb`; komutlar [lab.ipynb](hafta-08/lab.ipynb)'nin başında. Chroma kurulamazsa defter aynı aramayı saf Python'la yapar. Beş adım:
 
+1. **Kurulum (8 dk):** Gömme modeli ve belgeler hazır mı?
+2. **Benzerlik (7 dk):** Önce tahmin, sonra ölçüm; modeli yanıltan bir üçlü bulun.
+3. **Hattı kur (15 dk):** Parçala, göm, sakla, ara, kaynağıyla cevapla. Cevabı belgede olmayan bir soru da var.
+4. **Ölç (20 dk):** 5 bölme biçimi × 100 soru (yalnızca arama), sonra en iyi ve en kötü bölmeyle 12 cevap. Otomatik ✓ işaretine güvenmeyin, okuyun.
+5. **Karar (10 dk):** Hangi bölme, hangi sütuna dayanarak?
 
-#### Parçalama (chunking) — bu haftanın omurgası
-
-
-| Strateji                          | Ne yapar?                                                        | Ne zaman kullanılır?                                        |
-| --------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Sabit boyut**                   | Örneğin 500 veya 1000 token'lık dilimler oluşturur               | Hızlı başlangıç (laboratuvarda zorunlu)                     |
-| **Örtüşme (overlap)**             | Dilimler biraz üst üste biner (örn. %10–20)                      | Cümle veya konu sınırında bilgi kopmasını azaltmak için     |
-| **Yapıya duyarlı / özyinelemeli** | Önce başlık, paragraf ve cümle sınırlarına göre bölmeye çalışır  | Markdown, rapor ve yönetmelik gibi yapılandırılmış metinler |
-| **Anlamsal (semantic)**           | Konu değiştiğinde yeni bir parça başlatır (**kavramsal**)        | Konu karışık uzun metinler                                  |
-| **Metadata**                      | Kaynak dosya, sayfa ve başlık bilgisini parçayla birlikte saklar | Cevapta alıntı ve filtreleme için                           |
-
-
-**Dikkat:** Parça çok küçükse bağlam eksik kalır; çok büyükse arama gürültülü olur ve token maliyeti artar. Laboratuvarda bu dengeyi ölçmeniz beklenmektedir.
-
-#### Arama gömmesi (embedding) — mini modül (~30–40 dk)
-
-- Bu modülün amacı, parçayı vektöre çevirip "anlamca yakın" olanları aramaktır (Hafta 2'deki token embedding'den farklı bir amaçtır).
-- Benzerlik fikri: yakın vektörler yakın anlama işaret eder (cosine benzerliği; formül ezberi beklenmez).
-- Pratik seçim: OpenRouter veya yerel küçük bir embedding modeli kullanılabilir; sorgu ve belgeler **aynı** embedding ailesiyle gömülmelidir.
-- Tuzaklar: dil uyumsuzluğu, çok kısa veya çok uzun parçalar ve "yalnızca vektör" ile kod veya madde numarası gibi kesin eşleşmelerin kaçırılması (Hafta 9'da hibrit arama ile ele alınacaktır).
-
-
-
-#### Diğer bileşenler
-
-- **Vektör veritabanı:** Laboratuvarda **Chroma** kullanılacaktır; Qdrant gibi alternatifler isim olarak tanıtılacaktır (**kavramsal**).
-- Bulunan parçalar da bağlamın bir parçasıdır; alakasız parça gürültü anlamına gelir (Hafta 6 ile bağlantılı).
-- **Kaynak ve alıntı (grounding):** Cevapta hangi dosya veya parçaya dayandığının gösterilmesi gerekir (en az dosya adı ve kısa alıntı).
-
-**Zorunlu lab:**
-3 PDF veya metin dosyası ile RAG sistemi kurmak; **en az iki chunk ayarını karşılaştırmak** (örn. 500 ve 1000 token; overlap %0 ve %15) ve cevaplarda **kaynak göstermek**. Kısa not: hangisi hangi tip soruda daha iyi sonuç veriyor?
+`lab.ipynb` ve `sonuclar.md` GitHub reponuzda `hafta-08/` klasörüne konur. Son tarih Hafta 9 dersidir. Yönetmelik metinleri ders malzemesidir, resmî metin değildir ([BELGELER.md](hafta-08/belgeler/BELGELER.md)).
 
 **Not:** Final proje konuları bu haftadan sonra netleşecektir.
 
-#### Ne zaman ne? (karar tablosu — kavramsal)
+**Bu haftanın sayfaları:** [Parçalama laboratuvarı](https://istem-muhendisligi-dersi.vercel.app/h08/parcala) · [Anlam haritası](https://istem-muhendisligi-dersi.vercel.app/h08/anlam) · [Mini RAG](https://istem-muhendisligi-dersi.vercel.app/h08/rag)
 
+**Ders videoları:** M8.1 RAG hattı · M8.2 Aynı madde, üç bölme · M8.3 Kelime değil, anlam.
 
-| İhtiyaç                                          | Genelde tercih edilen yaklaşım                                                                |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Davranış, format veya rol tanımlama              | İstem ve yapılandırılmış çıktı                                                                |
-| Güncel veya kurumsal belgelere dayandırma        | RAG                                                                                           |
-| Modelin üslubunu veya alanını kalıcı değiştirmek | İnce ayar (fine-tuning) — **bu derste lab yoktur**; ne zaman düşünüleceğini bilmek yeterlidir |
-| Çok adımlı araç kullanımı                        | Ajan, döngü ve harness                                                                        |
-
+**Kaynaklar:** [Lewis vd., Retrieval-Augmented Generation](https://arxiv.org/abs/2005.11401) · [Chroma, Evaluating Chunking Strategies for Retrieval](https://www.trychroma.com/research/evaluating-chunking) · [Qu vd., Is Semantic Chunking Worth the Computational Cost?](https://arxiv.org/abs/2410.13070) · [Ollama, Embeddings](https://docs.ollama.com/capabilities/embeddings) · [SDÜ Mevzuat ve Karar Sistemi](https://mys.sdu.edu.tr/Mevzuatlar/yonetmelikler)
 
 ---
 

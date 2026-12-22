@@ -1,0 +1,701 @@
+# HAFTA 8 — RAG: Belgelerinizden cevap üretmek
+# Durum: ÜRETİLDİ (22.12.2026). Akış: YOL-HARITASI.md §5 "Hafta 8 planı".
+# Kaynaklar: Lewis vd. (arXiv 2005.11401) · Chroma "Evaluating Chunking" (03.07.2024) · Qu vd. (arXiv 2410.13070) · Ollama embeddings belgesi.
+# "Hoca ölçümü" sayıları: hafta-08/demo.ipynb ve lab.ipynb, bge-m3 + qwen3.5:2b, Ollama 0.40.13 (21–22.12.2026).
+# Belgeler: üç SDÜ yönetmeliği (hafta-08/belgeler, 21.12.2026 kopyası). Notlardaki [dk] dersin başından itibaren yaklaşık zamandır.
+
+deste:
+  ad: hafta-08
+  hafta: 8
+  katman: 1
+  baslik: "Hafta 8 · RAG: Belgelerinizden cevap"
+  yazar: "Asım Sinan Yüksel"
+
+slaytlar:
+
+  # ───────────────────────── AÇILIŞ (10 dk) ─────────────────────────
+
+  - id: kapak
+    tur: kapak
+    bolum: Açılış
+    ust: "Hafta 8"
+    baslik: "RAG: Belgelerinizden cevap"
+    alt: "Modelin hiç okumadığı bir belgeden, kaynağıyla birlikte cevap almak"
+    yazar: "Asım Sinan Yüksel · Bahar 2027"
+    not: |
+      [0] Bilgisayarlar açık, Ollama çalışır durumda olsun. bge-m3 inmemiş olan varsa indirmeyi şimdi başlatsın (1,2 GB).
+
+  - id: gecen-hafta
+    tur: ifade
+    etiket: "Hafta 6'dan"
+    metin: "Pencerede olmayan şey, model için yoktur."
+    alt: "Vizeden önce pencereye neyin gireceğine siz karar veriyordunuz. Bugün bu kararı bir arama sistemi verecek."
+    not: |
+      [1] Vize hakkında bir iki cümle; soruları ders sonuna bırakın.
+
+  - id: bugunun-sorusu
+    tur: ifade
+    etiket: "Bugünün sorusu"
+    metin: "Modeliniz SDÜ'nün yönetmeliğini hiç okumadı. Ona yönetmelikten bir soru sorarsanız ne olur?"
+    alt: "Tahmininiz: “Bilmiyorum” mu der, yoksa cevap mı verir?"
+    link: { url: "https://istem-muhendisligi-dersi.vercel.app/demo/8", metin: "istem-muhendisligi-dersi.vercel.app/demo/8" }
+    not: |
+      [2] El kaldırtın, iki sayıyı tahtaya yazın.
+
+  - id: canli-deneme
+    tur: iki-kolon
+    baslik: "“Aldığım nota itiraz etmek için ne kadar sürem var?”"
+    sol:
+      baslik: "Belgesiz"
+      maddeler:
+        - "“… öğrenciye 10 iş günü içinde …”"
+        - "Akıcı, kendinden emin"
+        - "Yanlış"
+    sag:
+      baslik: "İlgili fıkra bağlamda"
+      maddeler:
+        - "“… üç iş günü içinde bölüm veya program başkanlığına yazılı olarak …”"
+        - "Madde 40'a uygun"
+        - "Doğru"
+    alt: "Aynı model, aynı soru. Değişen tek şey bağlam."
+    not: |
+      [3] demo.ipynb, H8·1. Önce canlı çalıştırın, slaytı sonra açın; ifade çalıştırmadan çalıştırmaya değişebilir. Not: "Sınava kaç dakika geç kalabilirim?" sorusunda model belgesiz de "10 dakika" dedi; yaygın bir kuralı tutturmak bilmek değildir.
+
+  - id: neredeyiz
+    tur: video
+    baslik: "Neredeyiz?"
+    dosya: ../../animasyonlar/render/h01-m1.3k-dort-katman-kisa.mp4
+    kapak: ../../animasyonlar/render/h01-m1.3k-dort-katman-kisa-kapak.png
+    ipucu: "Hâlâ bağlam katmanındayız: Doğru metni pencereye kim, nasıl getirecek?"
+    not: |
+      [6] Kısa geçin.
+
+  - id: hedefler
+    tur: liste
+    numarali: true
+    baslik: "Bu hafta neler öğreneceğiz?"
+    maddeler:
+      - "RAG hattının altı adımını ve her adımda neyin bozulabileceğini açıklamak"
+      - "Bir metnin vektörünü almak ve iki metnin anlamca yakınlığını ölçmek"
+      - "Bir belgeyi farklı biçimlerde parçalamak ve farkı cevabı bilinen sorularla ölçmek"
+      - "Kaynağını gösteren, bulamayınca “belgede yok” diyen bir cevap üretmek"
+    not: |
+      [7] Üçüncü madde haftanın omurgası.
+
+  - id: bugunun-plani
+    tur: tablo
+    baslik: "Bugünün planı"
+    basliklar: ["Bölüm", "Süre", "Ne yapacağız?"]
+    genislikler: [3.8, 1.4, 6.9]
+    satirlar:
+      - ["1 · RAG neden ve nasıl", "15 dk", "Altı adımlı hat; ne zaman RAG, ne zaman başka bir şey"]
+      - ["2 · Arama gömmesi", "25 dk", "Metin nasıl vektöre döner, yakınlık nasıl ölçülür"]
+      - ["3 · Parçalama", "25 dk", "Belgeyi nereden bölmeli? Tahmin değil, ölçüm"]
+      - ["4 · Sakla, ara, cevapla", "15 dk", "Chroma, istem, kaynak gösterme"]
+      - ["Mola + Lab", "70 dk", "Üç SDÜ yönetmeliğinden cevap veren sisteminizi kurun ve ölçün"]
+      - ["Kapanış", "10 dk", "Sınıf tablosu, özet, ödev ve proje konuları"]
+    not: |
+      [8]
+
+  # ───────────────────── BÖLÜM 1 · RAG NEDEN VE NASIL (15 dk) ─────────────────────
+
+  - id: bolum-1
+    tur: bolum
+    bolum: "Bölüm 1"
+    baslik: "RAG neden ve nasıl"
+    alt: "Doğru parçayı modele götürmek"
+    not: |
+      [10]
+
+  - id: rag
+    tur: kavram
+    baslik: "RAG"
+    tanim: "Soruyla ilgili parçaları belgelerden arayıp bulmak ve modele, soruyla birlikte vermek. Açılımı: erişimle desteklenmiş üretim."
+    ornek: "Soru: “Yaz okulunda en fazla kaç kredi alabilirim?” → Sistem Yaz Dönemi Yönetmeliği Madde 8'i bulur → Model o maddeye bakarak cevaplar."
+    benzetme: "Kitap açık sınav: Öğrenci kitabı ezberlemez. Soruyu okur, doğru sayfayı bulur, oradan cevaplar. Yanlış sayfayı açarsa yanlış cevaplar."
+    not: |
+      [10] Benzetmenin son cümlesi dersin geri kalanını taşıyor: Asıl iş doğru sayfayı bulmak. Terim 2020 tarihli bir makaleden geliyor (Lewis vd.).
+
+  - id: neden-rag
+    tur: tablo
+    baslik: "Neden gerekli?"
+    basliklar: ["Sorun", "Örnek", "RAG ne yapar?"]
+    genislikler: [3.1, 4.9, 4.1]
+    satirlar:
+      - ["Model belgeyi görmedi", "Üniversitenizin, şirketinizin iç belgeleri", "Belgeyi soru anında önüne koyar"]
+      - ["Bilgi eskidi", "Yönetmelik Mart 2026'da değişti", "Dosyayı değiştirirsiniz; modeli eğitmezsiniz"]
+      - ["Model uyduruyor", "“10 iş günü”", "Azaltır; tamamen bitirmez"]
+      - ["Cevap denetlenemiyor", "“Nereden biliyorsun?”", "Kaynağı gösterir: belge, madde"]
+    not: |
+      [12] Üçüncü satırda "azaltır" kelimesinin altını çizin; Bölüm 3'te kaynak gösterip yanlış cevap veren bir örnek göreceğiz.
+
+  - id: m8-1
+    tur: video
+    baslik: "RAG hattı: altı adım"
+    dosya: ../../animasyonlar/render/h08-m8.1-rag-hatti.mp4
+    kapak: ../../animasyonlar/render/h08-m8.1-rag-hatti-kapak.png
+    ipucu: "Üstteki şerit bir kez çalışır; alttaki şerit her soruda. Hangi adımda hiç dil modeli yok?"
+    not: |
+      [14] M8.1, 30 sn. Altı adımı tahtaya yazın ve ders boyunca silmeyin: parçala, göm, sakla, ara, isteme koy, cevapla. Sorunun cevabı: Cevabı yazan model yalnızca altıncı adımda çalışıyor; ilk beş adım arama işi.
+
+  - id: hafta6-bagi
+    tur: ifade
+    etiket: "Hafta 6 bağı"
+    metin: "RAG, kademeli açmanın aramayla yapılanıdır."
+    alt: "Hafta 6'da model altı başlığa bakıp belgeyi kendisi seçmişti: 7.638 token yerine 1.511. Altı değil altı bin belge olsaydı başlıklar bile sığmazdı; seçimi arama yapar."
+    not: |
+      [17]
+
+  - id: ne-zaman-ne
+    tur: tablo
+    baslik: "Ne zaman ne?"
+    basliklar: ["İhtiyaç", "Genelde doğru araç"]
+    genislikler: [6.4, 5.7]
+    satirlar:
+      - ["Davranış, biçim, rol tanımlamak", "İstem ve yapılandırılmış çıktı (H3)"]
+      - ["Tek ve kısa bir belgeden cevap", "Belgeyi doğrudan bağlama koymak"]
+      - ["Çok sayıda, değişen, kuruma özel belge", "RAG"]
+      - ["Üslubu ya da alan dilini kalıcı değiştirmek", "İnce ayar (bu derste lab yok)"]
+      - ["Araç kullanan, çok adımlı iş", "Ajan (H10 ve sonrası)"]
+    alt: "Belgeniz pencereye rahatça sığıyorsa RAG kurmayın. En basit çözümden başlayın."
+    not: |
+      [18] İkinci satır çoğu öğrencinin projesi için geçerli olacak.
+
+  - id: kontrol-rag
+    tur: kontrol
+    cevap_slayti: true
+    soru: "Yönetmelik değişti. RAG sisteminiz eski kuralı söylüyor. İlk ne yaparsınız?"
+    secenekler:
+      - "Modeli yeni yönetmelikle eğitirim"
+      - "Daha büyük bir modele geçerim"
+      - "Belgeyi değiştirip yeniden parçalar ve gömerim"
+      - "İstemde “güncel cevap ver” yazarım"
+    dogru: 2
+    aciklama: "Model eski kuralı bilmiyor; ona eski parçayı siz veriyorsunuz. Belge değişince parçalar da vektörler de yenilenir; model eğitilmez."
+    not: |
+      [21]
+
+  # ───────────────────── BÖLÜM 2 · ARAMA GÖMMESİ (25 dk) ─────────────────────
+
+  - id: bolum-2
+    tur: bolum
+    bolum: "Bölüm 2"
+    baslik: "Arama gömmesi"
+    alt: "Kelimeyi değil, anlamı aramak"
+    not: |
+      [25]
+
+  - id: gomme
+    tur: kavram
+    baslik: "Arama gömmesi"
+    tanim: "Bir metnin tamamını sabit uzunlukta bir sayı listesine (vektöre) çevirmek. Anlamca yakın metinlerin vektörleri aynı yöne bakar."
+    ornek: "bge-m3 modeli “Okulu bıraktım.” cümlesini de bir sayfalık maddeyi de 1.024 sayıya çevirir."
+    benzetme: "Harita koordinatı: İki şehrin yakın olup olmadığını adlarına değil, koordinatlarına bakarak anlarsınız. Burada koordinat iki değil, 1.024 sayı."
+    not: |
+      [25] Bu iş için ayrı bir model kullanılır; o model cümle yazmaz, yalnızca sayı üretir.
+
+  - id: iki-gomme
+    tur: iki-kolon
+    baslik: "Hafta 2'deki gömme ile aynı şey mi?"
+    sol:
+      baslik: "Token gömmesi (H2)"
+      maddeler:
+        - "Tek bir token'ın vektörü"
+        - "Dil modelinin içinde, ilk adım"
+        - "Amaç: sonraki token'ı tahmin etmek"
+    sag:
+      baslik: "Arama gömmesi (bugün)"
+      maddeler:
+        - "Bir cümlenin ya da paragrafın tek vektörü"
+        - "Ayrı bir modelin çıktısı"
+        - "Amaç: benzer metinleri bulmak"
+    alt: "Fikir ortak: anlam bir yöne dönüşür. Birim ve amaç farklı."
+    not: |
+      [27]
+
+  - id: m8-3
+    tur: video
+    baslik: "Kelime değil, anlam"
+    dosya: ../../animasyonlar/render/h08-m8.3-anlam-uzayi.mp4
+    kapak: ../../animasyonlar/render/h08-m8.3-anlam-uzayi-kapak.png
+    ipucu: "Üç cümle, üç ok. Açı küçüldükçe anlam yaklaşır. Soru da bir oktur."
+    not: |
+      [29] M8.3, 36 sn. Sayılar bge-m3 ile ölçüldü; okların açısı şematik.
+
+  - id: olculen-benzerlik
+    tur: tablo
+    baslik: "Ölçelim: Her zaman anlam mı kazanır?"
+    basliklar: ["Birinci cümle", "Aynı anlam", "Aynı kelime"]
+    genislikler: [3.5, 4.7, 3.9]
+    satirlar:
+      - ["Okulu bıraktım.", "Üniversiteden ayrıldım.  0,88", "Anahtarı masaya bıraktım.  0,66"]
+      - ["Harcımı yatırdım.", "Öğrenim ücretini ödedim.  0,82", "Çocuğu erken yatırdım.  0,66"]
+      - ["Kaydımı dondurmak istiyorum.", "Okula bir dönem ara vermek istiyorum.  0,64", "Dondurma yemek istiyorum.  0,70"]
+    alt: "Üçüncü satırda model “dondurmak” kelimesine takıldı. On üçlünün altısında anlam kazandı. Anlam araması güçlüdür, kusursuz değildir."
+    kaynak: "Hoca ölçümü · bge-m3 · demo H8·2 · 22.12.2026"
+    not: |
+      [31] demo.ipynb, H8·2. Önce ilk iki satırı sorun, üçüncüde sınıfa tahmin ettirin. İkinci ders: Alakasız cümleler bile 0,66 alıyor; sayının kendisi değil sırası anlamlı.
+
+  - id: v8-2
+    tur: interaktif
+    baslik: "Canlı: Anlam haritası"
+    url: "https://istem-muhendisligi-dersi.vercel.app/h08/anlam"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/h08/anlam"
+    adimlar:
+      - "Hazır sorulardan birini seçin: Hangi cümleler yakına geldi?"
+      - "Kelime sırasıyla anlam sırasını karşılaştırın: Nerede ayrılıyorlar?"
+      - "Modelin yanıldığı bir soru bulun."
+    sure: "4 dakika · ikişerli"
+    not: |
+      [35]
+
+  - id: gomme-tuzaklari
+    tur: tablo
+    baslik: "Dört gömme tuzağı"
+    basliklar: ["Tuzak", "Ne olur?", "Bizim ölçümümüz"]
+    genislikler: [3.4, 4.5, 4.2]
+    satirlar:
+      - ["Farklı modelle gömmek", "Soru ve belge ayrı haritalarda kalır", "Tek model: ikisi de bge-m3"]
+      - ["Öneki unutmak", "Bazı modeller başta görev etiketi bekler", "EmbeddingGemma 2: 76 yerine 63 / 100"]
+      - ["Uzun metin", "Sığmayan kısım sessizce atılır", "44.168 karakterin 2.048 token'ı okundu"]
+      - ["Kesin eşleşme aramak", "Madde no, ders kodu anlam taşımaz", "“36. madde” sorusu: doğru madde 38. sırada"]
+    alt: "Çoğu zaman hata mesajı çıkmaz; sonuç yalnızca kötüleşir. Fark etmenin yolu ölçmektir."
+    kaynak: "Hoca ölçümü · demo H8·3 ve H8·7 · 22.12.2026"
+    not: |
+      [39] demo.ipynb, H8·3: belgenin tamamı ile yalnızca ilk yarısının vektörü birebir aynı çıkıyor (benzerlik 1,0), çünkü ikinci yarı hiç okunmadı. Dördüncü satır Hafta 9'un konusu: hibrit arama.
+
+  - id: hangi-model
+    tur: tablo
+    baslik: "Hangi gömme modeli? 100 soruyla sorduk"
+    basliklar: ["Model", "Doğru madde ilk 3'te", "Not"]
+    genislikler: [4.6, 3.1, 4.4]
+    satirlar:
+      - ["bge-m3 (lab modelimiz)", "84 / 100", "Çok dilli, 1,2 GB"]
+      - ["Bilge-embedding-1B (TÜBİTAK BİLGEM)", "82 / 100", "Türkçe öncelikli, 2,5 GB"]
+      - ["EmbeddingGemma 2, önekli", "78 / 100", "Küçük, 0,3 GB"]
+      - ["EmbeddingGemma 2, öneksiz", "64 / 100", "Aynı model, tek fark etiket"]
+      - ["Model yok: harf benzerliği", "57 / 100", "Karşılaştırma tabanı"]
+    alt: "İlk üç satır bu 100 soruyla birbirinden ayırt edilemiyor. Tabanın 57 olması da bir uyarı: Soruların yarısı kelimeyle de bulunuyor."
+    kaynak: "Hoca ölçümü · üç SDÜ yönetmeliği, madde madde parçalama · 21.12.2026"
+    not: |
+      [42] Bilge için kapıyı açık bırakın: Yüklenirken bir sürüm uyarısı çıktı, sonuç alt sınır olabilir. EmbeddingGemma satırları 21.12 denemesinden; demo H8·3 biraz farklı bir parçalamayla 63 ve 76 verir.
+
+  - id: kontrol-gomme
+    tur: kontrol
+    cevap_slayti: true
+    soru: "Belgelerinizi A modeliyle gömdünüz. Sonra daha iyi olduğunu duyup soruları B modeliyle gömmeye başladınız. Ne olur?"
+    secenekler:
+      - "Sonuçlar iyileşir, çünkü B daha iyi"
+      - "Sıralama anlamsızlaşır; bütün belgeleri de B ile gömmek gerekir"
+      - "Fark etmez; ikisi de sayı listesi"
+      - "Yalnızca uzun sorular etkilenir"
+    dogru: 1
+    aciklama: "Her model kendi haritasını çizer. A'nın haritasındaki bir konumun B'nin haritasında karşılığı yoktur. Vektör uzunlukları aynıysa hata bile almazsınız; sonuçlar yalnızca saçmalaşır."
+    not: |
+      [45]
+
+  # ───────────────────── BÖLÜM 3 · PARÇALAMA (25 dk) ─────────────────────
+
+  - id: bolum-3
+    tur: bolum
+    bolum: "Bölüm 3"
+    baslik: "Parçalama"
+    alt: "Belgeyi nereden bölmeli?"
+    not: |
+      [50]
+
+  - id: parcalama
+    tur: kavram
+    baslik: "Parçalama"
+    tanim: "Belgeyi, tek başına aranıp modele verilebilecek parçalara bölmek. Arama belgeyi değil, parçayı bulur."
+    ornek: "Üç yönetmelik, 79.433 karakter: 800 karakterlik dilimlerle 101 parça, madde madde bölünce 135 parça."
+    benzetme: "Ders notunu fişlere bölmek: Fiş çok küçükse yarım cümle kalır; çok büyükse aradığınız cümle kalabalıkta kaybolur."
+    not: |
+      [50]
+
+  - id: m8-2
+    tur: video
+    baslik: "Aynı madde, üç bölme"
+    dosya: ../../animasyonlar/render/h08-m8.2-parcalama.mp4
+    kapak: ../../animasyonlar/render/h08-m8.2-parcalama-kapak.png
+    ipucu: "“Ortalamam 3,20. En fazla kaç AKTS alabilirim?” Kesik parça bu soruyu cevaplayabilir mi?"
+    not: |
+      [52] M8.2, 30 sn. Kesik uydurma değil: 800 karakterlik dilim Madde 26'yı gerçekten tam orada bölüyor.
+
+  - id: stratejiler
+    tur: tablo
+    baslik: "Bölme yolları"
+    basliklar: ["Yol", "Ne yapar?", "Bedeli"]
+    genislikler: [3.0, 5.3, 3.8]
+    satirlar:
+      - ["Sabit boyut", "Her N karakterde ya da token'da keser", "Cümleyi ortadan bölebilir"]
+      - ["Örtüşme", "Komşu dilimler %10–20 üst üste biner", "Aynı metin iki kez saklanır"]
+      - ["Yapıya duyarlı", "Başlık, madde, paragraf sınırından böler", "Belgeye göre kural yazmak gerekir"]
+      - ["Anlamsal", "Konu değişince böler; her cümleyi gömer", "Yavaş; kazancı tutarlı değil"]
+      - ["Üstveri (metadata)", "Parçanın yanına belge ve madde yazar", "Yok; kaynak göstermek için şart"]
+    alt: "Anlamsal bölmenin maliyeti tutarlı bir kazançla karşılanmıyor (Qu vd., 2024)."
+    not: |
+      [55] Son satır bir bölme yolu değil, hepsine eklenen bilgi.
+
+  - id: v8-1
+    tur: interaktif
+    baslik: "Canlı: Parçalama laboratuvarı"
+    url: "https://istem-muhendisligi-dersi.vercel.app/h08/parcala"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/h08/parcala"
+    adimlar:
+      - "Sabit boyutu 400, 800, 1.600 yapın: Kaç cümle ortadan kesildi?"
+      - "Örtüşmeyi açın: Kesikler kayboldu mu, toplam metin ne kadar arttı?"
+      - "Yapıya duyarlı bölmeye geçin: Hangi parça tek başına anlaşılıyor?"
+    sure: "5 dakika · ikişerli"
+    not: |
+      [58]
+
+  - id: chroma-olcum
+    tur: tablo
+    baslik: "Yayımlanmış ölçüm: Varsayılan ayar en iyisi değil"
+    basliklar: ["Parça / örtüşme (token)", "Geri çağırma", "İsabet yoğunluğu (IoU)"]
+    genislikler: [4.6, 3.4, 4.1]
+    satirlar:
+      - ["800 / 400", "%85,4", "%1,5"]
+      - ["400 / 200", "%88,1", "%3,3"]
+      - ["400 / 0", "%89,5", "%3,6"]
+      - ["200 / 0", "%88,1", "%6,9"]
+    alt: "Geri çağırma: gereken metnin ne kadarı geldi. IoU: gelen metnin ne kadarı gerekliydi. 800/400 bazı araçların varsayılanıydı."
+    kaynak: "Chroma, Evaluating Chunking Strategies for Retrieval (03.07.2024) · İngilizce metinler, ilk 5 parça"
+    not: |
+      [63] Satırlar arası geri çağırma farkı küçük ve makaledeki sapmalar büyük (±30); asıl fark IoU'da. İngilizce ve 2024 modeli: Türkçe yönetmelikte ne olduğuna bir sonraki slaytta bakıyoruz.
+
+  - id: bizim-olcum
+    tur: tablo
+    baslik: "Aynı 100 soru, bizim belgelerimiz"
+    basliklar: ["Bölme", "Kesilen cevap", "İlk 3 parçada", "Eşit metinle"]
+    genislikler: [4.6, 2.5, 2.5, 2.5]
+    satirlar:
+      - ["küçük (800 karakter)", "7", "73", "73"]
+      - ["küçük + %15 örtüşme", "0", "78", "78"]
+      - ["büyük (2.400 karakter)", "2", "76", "50"]
+      - ["büyük + %15 örtüşme", "0", "82", "55"]
+      - ["madde madde", "0", "84", "82"]
+    alt: "Büyük parça iyi görünüyor, çünkü modele üç kat fazla metin veriyor. Herkese eşit yer (2.400 karakter) verince 50'ye düşüyor."
+    kaynak: "Hoca ölçümü · bge-m3 · 22.12.2026 · lab'da aynısını siz ölçeceksiniz"
+    not: |
+      [66] Son sütun dersin en önemli sayısı. Sorun: "Büyük + örtüşme 82, madde madde 84; hangisi daha iyi?" Son sütun olmadan ayırt edilemez. Kesilen cevap: cevabı taşıyan cümlenin tamamı hiçbir parçada yok.
+
+  - id: kesik-cevap
+    tur: iki-kolon
+    baslik: "Kötü parça, kaynaklı yanlış cevap"
+    sol:
+      baslik: "Modele giden parçanın sonu"
+      maddeler:
+        - "b) GNO'su 2,00–2,99 arasında … en fazla 40 AKTS kredisidir."
+        - "c) GNO'su 3,00 ve üzerinde olan öğrenciler için"
+        - "Parça burada bitiyor"
+    sag:
+      baslik: "Modelin cevabı"
+      maddeler:
+        - "“GNO'su 3,00 ve üzerinde olan öğrenciler için … en fazla 40 AKTS kredisidir.”"
+        - "Kaynak: Madde 26-(5) c)"
+        - "Doğrusu: 50 AKTS"
+    alt: "Soru: “Ortalamam 3,20. En fazla kaç AKTS?” Model eksik kuralı bir üst satırdan tamamladı. Kaynağı doğru, cevabı yanlış."
+    kaynak: "Hoca ölçümü · 2.400 karakterlik dilimler, qwen3.5:2b · 22.12.2026"
+    not: |
+      [69] Haftanın en önemli slaytı. Bir dakika sessizce okusunlar, sonra sorun: "Bu cevaba güvenir miydiniz?"
+
+  - id: kontrol-parca
+    tur: kontrol
+    cevap_slayti: true
+    soru: "Parça boyutunu iki katına çıkardınız, “ilk 3'te bulundu” oranı 70'ten 80'e çıktı. Ne sonuç çıkarırsınız?"
+    secenekler:
+      - "Büyük parça daha iyi; daha da büyüteyim"
+      - "Hiçbir şey; bu ölçüm anlamsız"
+      - "Önce modele giden metnin ne kadar arttığına bakarım"
+      - "Gömme modelini değiştirmek gerekir"
+    dogru: 2
+    aciklama: "Daha çok metin veren ayar elbette daha çok cevap yakalar. Eşit metin verince sıralama değişebilir. Bir ayarı överken bedelini de aynı tabloya yazın."
+    not: |
+      [72]
+
+  # ───────────────────── BÖLÜM 4 · SAKLA, ARA, CEVAPLA (15 dk) ─────────────────────
+
+  - id: bolum-4
+    tur: bolum
+    bolum: "Bölüm 4"
+    baslik: "Sakla, ara, cevapla"
+    alt: "Hattın son dört adımı"
+    not: |
+      [75]
+
+  - id: chroma-kod
+    tur: kod
+    baslik: "Chroma: ekle ve sor"
+    dil: python
+    yazitipi: Consolas
+    punto: 17
+    kod: |
+      depo = istemci.create_collection("yonetmelik", embedding_function=None)
+
+      depo.add(ids        = ["0", "1", ...],
+               embeddings = vektorler,                  # bge-m3'ten
+               documents  = parcalar,                   # metnin kendisi
+               metadatas  = [{"belge": "lisans", "madde": "Madde 30"}, ...])
+
+      sonuc = depo.query(query_embeddings=[soru_vektoru], n_results=3)
+    alt: "Vektör veritabanı: vektörleri saklar ve en yakınları hızlı bulur. Chroma bilgisayarınızda çalışır; Qdrant ve pgvector aynı işi yapan başka araçlar."
+    not: |
+      [75] Satır satır: numara, vektör, metin, kaynak bilgisi. 135 parça için veritabanı şart değil (lab'daki yedek yol saf Python); milyonlarca parçada şart.
+
+  - id: istem-kod
+    tur: kod
+    baslik: "Modele giden istem"
+    dil: text
+    yazitipi: Consolas
+    punto: 17
+    kod: |
+      <parca no="1" belge="lisans-yonetmeligi" madde="Madde 30"> ... </parca>
+      <parca no="2" belge="lisans-yonetmeligi" madde="Madde 30"> ... </parca>
+      <parca no="3" belge="lisans-yonetmeligi" madde="Madde 33"> ... </parca>
+
+      Soru: Sınava geç kalırsam içeri alınır mıyım?
+
+      Yalnızca yukarıdaki parçalara dayanarak cevap ver.
+      Cevabın sonuna dayandığın parçanın numarasını yaz: "... [1]"
+      Cevap parçalarda yoksa yalnızca "Belgede bulamadım." yaz.
+    alt: "Üç kural: yalnızca parçalara dayan, numara göster, yoksa söyle. Etiketler Hafta 3'ten; talimatın sonda olması Hafta 6'dan."
+    not: |
+      [77] demo.ipynb, H8·5: istemin tamamını kaydırarak gösterin.
+
+  - id: hatirlatma
+    tur: sayilar
+    baslik: "Talimat nerede dursun?"
+    ogeler:
+      - { sayi: "2 / 12", ad: "yalnızca başta", aciklama: "Doğru parçanın numarasını gösterdi" }
+      - { sayi: "7 / 12", ad: "sonda da yinelenince", aciklama: "Aynı model, aynı parçalar, aynı sorular" }
+      - { sayi: "0 / 12", ad: "kaynaksız cevap", aciklama: "Sondaki talimatla her cevapta bir numara var" }
+    alt: "Hafta 6'daki konum etkisi, bu kez işe yarar hâlde. 7/12 hâlâ düşük: Küçük model yanlış parçayı da gösterebiliyor."
+    kaynak: "Hoca ölçümü · qwen3.5:2b, 12 soru · 22.12.2026"
+    not: |
+      [79] Küçük örnek: 12 soru. Yön net, sayının kendisi değil.
+
+  - id: v8-3
+    tur: interaktif
+    baslik: "Canlı: Mini RAG"
+    url: "https://istem-muhendisligi-dersi.vercel.app/h08/rag"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/h08/rag"
+    adimlar:
+      - "Bir soru seçin: Hangi üç parça geldi, sırası ne?"
+      - "Modele gidecek istemin tamamını okuyun: Cevap içinde var mı?"
+      - "Parçalamayı değiştirin: Aynı soruda gelen parçalar değişti mi?"
+    sure: "3 dakika"
+    not: |
+      [81] Sayfa model çağırmaz; cevabı değil, modelin göreceği bağlamı gösterir.
+
+  - id: cevap-neden-yanlis
+    tur: akis
+    kademeli: true
+    baslik: "Cevap yanlışsa nereye bakmalı?"
+    adimlar:
+      - { ad: "Belgede var mı?", aciklama: "Yoksa “bulamadım” demeliydi" }
+      - { ad: "Parça bütün mü?", aciklama: "Cevap cümlesi kesilmiş olabilir" }
+      - { ad: "Parça geldi mi?", aciklama: "İlk 3'te yoksa sorun aramada" }
+      - { ad: "Doğru belgeden mi?", aciklama: "Güz dönemi sorusuna yaz okulu kuralı" }
+      - { ad: "Model doğru okudu mu?", aciklama: "Parça doğru, cevap yanlışsa sorun modelde" }
+    alt: "Hattı baştan sona, sırayla kontrol edin. İstemi değiştirmek ilk değil, son adımdır."
+    not: |
+      [83] Dördüncü örnek gerçek: "Güz döneminde yüzde kaç devam?" sorusunda model yaz dönemi yönetmeliğine dayanıp %70 dedi. Sayı doğru, dayanak yanlış.
+
+  - id: kontrol-kaynak
+    tur: kontrol
+    cevap_slayti: true
+    soru: "Sisteminiz “En fazla 40 AKTS [1]” dedi. Güvenmeden önce ne yaparsınız?"
+    secenekler:
+      - "Kaynak numarası var; güvenirim"
+      - "Aynı soruyu bir kez daha sorarım"
+      - "1 numaralı parçayı açıp cümleyi okurum"
+      - "Modele “emin misin?” diye sorarım"
+    dogru: 2
+    aciklama: "Kaynak göstermenin değeri, sizin gidip bakabilmenizdir. Tekrar sormak aynı parçayı ve büyük olasılıkla aynı hatayı getirir; “emin misin” sorusu da yeni bilgi eklemez."
+    not: |
+      [86]
+
+  # ───────────────────────── MOLA + LAB (70 dk) ─────────────────────────
+
+  - id: mola
+    tur: mola
+    dakika: 10
+    metin: "Moladan sonra lab kendi bilgisayarınızda. ollama list çıktısında bge-m3 ve qwen3.5:2b görünüyor mu? Eksikse indirmeyi şimdi başlatın."
+    not: |
+      [90]
+
+  - id: lab
+    tur: lab
+    bolum: Lab
+    baslik: "Lab: Belgelerinizden cevap"
+    hedef: "Üç yönetmelikten kaynaklı cevap veren bir sistem kurmak ve bölme biçimini ölçmek."
+    adimlar:
+      - "Kurulum: gömme modeli ve belgeler hazır mı?"
+      - "Benzerlik: önce tahmin, sonra ölçüm."
+      - "Hattı kur: parçala, göm, sakla, ara, cevapla."
+      - "Ölç: 5 bölme × 100 soru, sonra 12 cevap."
+      - "Karar: hangi bölme, neden?"
+    teslim:
+      - "hafta-08/lab.ipynb"
+      - "sonuclar.md: iki tablo + karar"
+    sure: "Lab 60 dk · teslim: Hafta 9 dersi"
+    not: |
+      [100]
+
+  - id: lab-ac
+    tur: interaktif
+    baslik: "Lab klasörünü indirin"
+    url: "https://istem-muhendisligi-dersi.vercel.app/lab/8"
+    kisa_url: "istem-muhendisligi-dersi.vercel.app/lab/8"
+    adimlar:
+      - "Depoyu ZIP indirin (aynı adresin sonuna -zip) ya da git pull yapın."
+      - "hafta-08 içinde sanal ortam: pip install jupyter chromadb"
+      - "lab.ipynb'yi açın, ilk üç hücreyi çalıştırın: Vektör geldi mi?"
+    sure: "8 dakika (Adım 1)"
+    not: |
+      [101] ZIP bağlantısı: istem-muhendisligi-dersi.vercel.app/lab/8-zip. Lab, belgeler/ klasörünü ve sorular.json'u da ister. Komutlar not defterinin ilk hücresinde, Windows karşılıklarıyla. Chroma kurulamazsa defter saf Python'la sürer; ölçüm sonuçları aynı çıkar. Yalnızca lab.ipynb indiren öğrenci "belgeler bulunamadı" hatası alır.
+
+  - id: adim-benzerlik
+    tur: etkinlik
+    baslik: "Adım 2 · Benzerlik (7 dk)"
+    sure: "~7 dakika"
+    kim: "Önce kâğıda tahmin, sonra hücre."
+    adimlar:
+      - "Beş cümlenin en yakın çifti hangisi olacak?"
+      - "Tabloda en düşük benzerlik kaç? Sıfıra yakın mı?"
+      - "Modeli yanıltan bir üçlü bulun; bulan tahtaya yazsın."
+    not: |
+      [108] Yanıltma işini oyunlaştırın; çoğu eş sesli kelimelerle bulacak.
+
+  - id: adim-hat
+    tur: etkinlik
+    baslik: "Adım 3 · Hattı kur (15 dk)"
+    sure: "~15 dakika"
+    kim: "Hedef: üç soruya kaynaklı cevap."
+    adimlar:
+      - "Onuncu parçayı okuyun: Cümle ortasından mı başlıyor?"
+      - "Gösterilen maddeyi belgede açın: Cevap gerçekten orada mı?"
+      - "“Zorunlu staj kaç iş günü?” belgede yok. Model ne dedi?"
+    not: |
+      [115] Staj sorusunda hoca ölçümünde model bu adımda uydurdu: “dört yarıyıl (on altı iş günü)”, üstelik kaynak numarasıyla; demodaki madde madde bölmede ise “Belgede bulamadım” dedi. Geri kalan varsa Adım 4a'yı kaçırmasın; 4a yalnızca 3'teki tanım hücrelerini ister.
+
+  - id: adim-olc
+    tur: etkinlik
+    baslik: "Adım 4 · Ölç (20 dk)"
+    sure: "~20 dakika"
+    kim: "Arama 100 soruyla, cevap 12 soruyla."
+    adimlar:
+      - "Tahmin: “İlk 3'te” ve “aynı bütçeyle” sütunlarını kim kazanır?"
+      - "12 cevabı okuyun; ✓ işaretine güvenmeyin."
+      - "“Ortalamam 3,20” sorusunu iki ayarda karşılaştırın."
+    not: |
+      [130] Ölçüm hücresi hoca makinesinde 16 saniye sürdü; ekran kartı olmayan makinede birkaç dakika sürebilir. ✓ yalnızca beklenen sayının geçip geçmediğine bakıyor.
+
+  - id: adim-karar
+    tur: etkinlik
+    baslik: "Adım 5 · Karar ve teslim (10 dk)"
+    sure: "~10 dakika"
+    kim: "sonuclar.md'yi doldurun."
+    adimlar:
+      - "Hangi bölmeyi seçtiniz? Gerekçeniz hangi sütunda?"
+      - "Doğru parça geldiği hâlde yanlış cevaplanan bir soru yazın."
+      - "Erken bitirenler: en iyi ayarın bulamadığı soruları listeleyin."
+    not: |
+      [150]
+
+  # ───────────────────────── KAPANIŞ (10 dk) ─────────────────────────
+
+  - id: sinif-tablosu
+    tur: etkinlik
+    bolum: Kapanış
+    baslik: "Sınıfın tablosu"
+    sure: "~3 dakika"
+    kim: "Herkes kendi sonucunu söylesin."
+    adimlar:
+      - "“Aynı bütçeyle” sütununu hangi bölme kazandı?"
+      - "“Ortalamam 3,20” sorusuna 40 diyen var mı?"
+      - "Kaç kişi kaynağı doğru, cevabı yanlış bir satır buldu?"
+    not: |
+      [160] Arama sonuçları herkeste neredeyse aynı çıkmalı (aynı model, aynı belge); cevaplar farklılaşabilir.
+
+  - id: cevap
+    tur: ifade
+    etiket: "Baştaki soruya dönüş"
+    metin: "Okumadığı belgeden sorarsanız, uydurur. Doğru parçayı verirseniz, okur. Yarım parça verirseniz, yarısını uydurur."
+    alt: "RAG'in kalitesi, modele ulaşan parçanın kalitesidir."
+    not: |
+      [163]
+
+  - id: ozet
+    tur: ozet
+    maddeler:
+      - "RAG altı adımdır: parçala, göm, sakla, ara, isteme koy, cevapla. Dil modeli yalnızca sonuncuda çalışır."
+      - "Soru ve belge aynı gömme modeliyle vektöre çevrilir; yakın yön, yakın anlam demektir."
+      - "Anlam araması kusursuz değildir: Eş sesli kelimeler ve madde numaraları onu yanıltır."
+      - "Bölme biçimini tahminle değil, cevabı bilinen sorularla seçin; ayarları eşit metinle karşılaştırın."
+      - "Kesik parça, kaynağı doğru ama kendisi yanlış cevap üretir."
+      - "Kaynak göstermenin değeri, açıp okuyabilmenizdir."
+    not: |
+      [164]
+
+  - id: sozluk
+    tur: sozluk
+    terimler:
+      - { tr: "RAG", en: "retrieval-augmented generation", tanim: "İlgili parçaları arayıp modele soruyla birlikte vererek cevap üretmek." }
+      - { tr: "Arama gömmesi", en: "text embedding", tanim: "Bir metnin tamamını temsil eden tek vektör." }
+      - { tr: "Kosinüs benzerliği", en: "cosine similarity", tanim: "İki vektörün yönlerinin ne kadar aynı olduğu; 1'e yakınsa çok benzer." }
+      - { tr: "Parçalama", en: "chunking", tanim: "Belgeyi aranabilir parçalara bölmek." }
+      - { tr: "Örtüşme", en: "overlap", tanim: "Komşu parçaların ortak metni; sınırdaki bilgiyi korur." }
+      - { tr: "Vektör veritabanı", en: "vector database", tanim: "Vektörleri saklayan ve en yakınlarını bulan araç (Chroma)." }
+      - { tr: "Üstveri", en: "metadata", tanim: "Parçanın yanında saklanan kaynak bilgisi: belge, madde, sayfa." }
+      - { tr: "Altın soru seti", en: "gold set", tanim: "Cevabı ve yeri önceden bilinen, ölçümde kullanılan sorular." }
+      - { tr: "Dayandırma", en: "grounding", tanim: "Cevabı verilen belgeye bağlamak ve kaynağını göstermek." }
+    not: |
+      [165]
+
+  - id: odev
+    tur: liste
+    numarali: true
+    baslik: "Ödev ve gelecek hafta"
+    maddeler:
+      - "Lab teslimi: hafta-08/ klasörüne lab.ipynb ve sonuclar.md. Son tarih: Hafta 9 dersi."
+      - "Kendi seçtiğiniz bir belgeyle aynı hattı kurun; cevabını bildiğiniz 5 soru yazıp ölçün."
+      - "Final projesi: Konunuzu yarım sayfada yazın. Hangi belge, kim soracak, doğru cevabı nereden bileceksiniz?"
+      - "Gelecek hafta: Aramanın kaçırdığı soruları yakalamak (hibrit arama, yeniden sıralama)."
+    not: |
+      [166] İkinci maddede kişisel ya da gizli belge kullanmamalarını söyleyin; her şey yerelde çalışsa da teslim GitHub'a gidiyor.
+
+  - id: kaynaklar
+    tur: kaynak
+    qr: "https://github.com/asimsinan/istem-muhendisligi-dersi"
+    kaynaklar:
+      - { ad: "Retrieval-Augmented Generation (özgün makale)", url: "https://arxiv.org/abs/2005.11401", tur: "Lewis vd. · makale", tarih: "2020" }
+      - { ad: "Evaluating Chunking Strategies for Retrieval", url: "https://www.trychroma.com/research/evaluating-chunking", tur: "Chroma · araştırma", tarih: "03.07.2024" }
+      - { ad: "Is Semantic Chunking Worth the Computational Cost?", url: "https://arxiv.org/abs/2410.13070", tur: "Qu vd. · makale", tarih: "16.10.2024" }
+      - { ad: "Ollama: Embeddings", url: "https://docs.ollama.com/capabilities/embeddings", tur: "Araç · belge", tarih: "21.12.2026" }
+      - { ad: "Bilge-embedding-1B", url: "https://huggingface.co/BILGEM-AI/Bilge-embedding-1B", tur: "TÜBİTAK BİLGEM · model kartı", tarih: "2026" }
+      - { ad: "SDÜ Mevzuat ve Karar Sistemi: Yönetmelikler", url: "https://mys.sdu.edu.tr/Mevzuatlar/yonetmelikler", tur: "Lab belgeleri", tarih: "21.12.2026" }
+      - { ad: "Ders sayfaları: V8.1, V8.2, V8.3", url: "https://istem-muhendisligi-dersi.vercel.app/h08/parcala", tur: "Ders sayfası", tarih: "22.12.2026" }
+    not: |
+      [170] Teşekkür edip bitirin.
+
+  # ───────────────────────── YEDEK ─────────────────────────
+
+  - id: yedek-demo
+    tur: tablo
+    bolum: "Yedek"
+    baslik: "Yedek · Demoların ölçülmüş sonuçları"
+    basliklar: ["Demo", "Ne yaptık?", "Sonuç"]
+    genislikler: [2.4, 5.0, 4.7]
+    satirlar:
+      - ["H8·1", "Nota itiraz süresi: belgesiz ↔ belgeli", "“10 iş günü” ✕ ↔ “üç iş günü” ✓"]
+      - ["H8·3", "Lisans yönetmeliğinin tamamını tek seferde gömmek", "2.048 token okundu, uyarı yok"]
+      - ["H8·6", "Zorunlu staj kaç iş günü? (belgede yok)", "“Belgede bulamadım.”"]
+      - ["H8·7", "Madde numarasıyla sormak", "Doğru madde 38. sırada"]
+      - ["H8·7", "“Finalden en az kaç almam lazım?”", "Doğru madde 30. sırada"]
+    alt: "Canlı demo çalışmazsa bu tabloyu gösterin."
+    kaynak: "Hoca ölçümü · bge-m3 + qwen3.5:2b, Ollama 0.40.13 · 22.12.2026"
+    not: |
+      Yalnızca demo çalışmazsa kullanın.

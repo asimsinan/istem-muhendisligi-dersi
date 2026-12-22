@@ -10,3 +10,7 @@ media/
 _to_delete/
 Claude outputs/
 
+# Not defteri çalıştırma artıkları
+.venv/
+*-cikti.ipynb
+hafta-08/site-vektor.json

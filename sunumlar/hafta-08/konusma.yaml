@@ -1,0 +1,335 @@
+# HAFTA 8 — Konuşma metni (hoca için). Biçim: hafta-06/konusma.yaml ile aynı.
+# Sunumun konuşmacı notlarına ve telefon boyutlu hoca kılavuzuna (cikti/hafta-08-hoca.pdf) girer. Öğrenciye gösterilmez.
+
+_ders:
+  hazirlik:
+    - "demo.ipynb'yi ders sabahı bir kez baştan sona çalıştırın (yaklaşık bir iki dakika). Gerekenler: bge-m3, qwen3.5:2b, embeddinggemma-2:270m, chromadb."
+    - "Öğrencilere bir gün önceden duyurun: ollama pull bge-m3 (1,2 GB) ve ders deposunun güncel kopyası. Sınıfın tamamı aynı anda 1,2 GB indirmesin."
+    - "Yönetmelik metinleri 21.12.2026 kopyası. Ders döneminde yönetmelik değiştiyse belgeler/ klasörünü ve sorular.json'daki cevapları yenileyin."
+    - "V8.1, V8.2, V8.3 sayfalarını açık tutun."
+    - "Altı adımı (parçala, göm, sakla, ara, isteme koy, cevapla) tahtanın bir kenarına yazın; ders boyunca silmeyin."
+  gizli:
+    - "Lisans yönetmeliği 2026-2027'de yürürlüğe girdi ve Geçici Madde 1 daha önce kayıtlı öğrencilerin başarı durumunu eski mevzuata bağlıyor. Sınıftakilerin çoğu için bu kurallar geçerli olmayabilir. Biri “bana uygulanmıyor” derse haklı olabilir; bu, RAG'in sınırına iyi bir örnektir: doğru madde, yanlış kişi."
+    - "“Final notu en az 50” gibi maddeler tartışma çıkarabilir; dersin konusu yönetmeliğin kendisi değil, onu bulan sistem. Kişisel sorular için öğrenci işlerine yönlendirin."
+    - "Bilge ile bge-m3 arasındaki 82–84 farkını “bge-m3 daha iyi” diye anlatmayın: 100 soruda ayrıştıkları 10 sorunun 6'sını biri, 4'ünü öteki buldu. Ayrıca Bilge bir sürüm uyarısıyla çalıştı."
+    - "qwen3.5:2b küçük bir model; doğru parçayla bile yanlış okuyabiliyor. Bunu gizlemeyin, dersin parçası. “Büyük model olsa olmazdı” diyene: Kesik parçada eksik olan bilgi büyük modelde de eksiktir."
+    - "Chroma'nın 2024 tablosunda satırlar arası geri çağırma farkı sapmaların içinde; “400/0 en iyi ayardır” demeyin."
+
+kapak:
+  soyle: |
+    Günaydın, vizeden sonra yeniden hoş geldiniz. Bugün modele hiç görmediği belgelerden cevap verdireceğiz.
+    bge-m3'ü indirmemiş olan varsa şimdi başlatsın.
+  gecis: |
+    Hafta 6'nın bir cümlesiyle başlayalım.
+
+gecen-hafta:
+  soyle: |
+    Pencerede olmayan şey, model için yoktur. Hafta 6'da pencereye neyin gireceğine biz karar veriyorduk.
+    Bugün elimizde sayfalarca belge var; hangi parçanın gireceğine bir arama sistemi karar verecek.
+  gecis: |
+    Somut bir soruyla başlayalım.
+
+bugunun-sorusu:
+  soyle: |
+    Bilgisayarınızdaki model bizim yönetmeliğimizi hiç okumadı. Ona yönetmelikten bir soru sorsanız ne olur?
+  sor: "Kim “bilmiyorum der” diyor, kim “cevap verir” diyor?"
+  beklenen:
+    - "Hafta 6'dan sonra çoğu “uydurur” diyecek; bu iyi bir işaret."
+  gecis: |
+    Deneyelim.
+
+canli-deneme:
+  soyle: |
+    (demo.ipynb, H8·1'i çalıştırın; slaytı sonra açın.) Soru: Aldığım nota itiraz etmek için ne kadar sürem var?
+    Belgesiz cevap: on iş günü. Ne kadar emin yazıyor, bakın.
+    Şimdi aynı soruyu, yönetmeliğin ilgili fıkrasını da vererek soruyorum. Üç iş günü. Doğrusu bu; Madde 40.
+  sor: "İki istek arasında ne değişti?"
+  beklenen:
+    - "Yalnızca bağlam. Model aynı, soru aynı."
+    - "Biri “fıkrayı siz buldunuz” diyebilir: Tam da bugünün konusu, o işi kime yaptıracağız?"
+  gecis: |
+    Haritada neredeyiz?
+
+neredeyiz:
+  soyle: |
+    (Videoyu oynatın.) Hâlâ bağlam katmanındayız. Soru artık şu: Doğru metni pencereye kim, nasıl getirecek?
+
+hedefler:
+  soyle: |
+    Dört hedef var. En önemlisi üçüncüsü: Belgeyi nasıl böleceğimize tahminle değil, cevabını bildiğimiz sorularla karar vereceğiz.
+
+bugunun-plani:
+  soyle: |
+    Dört kısa bölüm, sonra lab. Lab'da bizim üç yönetmeliğimizden cevap veren bir sistem kuracaksınız.
+  gecis: |
+    Önce adını koyalım.
+
+bolum-1:
+  soyle: |
+    Birinci bölüm: RAG nedir, neden var?
+
+rag:
+  soyle: |
+    RAG, soruyla ilgili parçaları bulup modele soruyla birlikte vermek. Terim 2020 tarihli bir makaleden.
+    Kitap açık sınavı düşünün. Kitabı ezberlemezsiniz; doğru sayfayı bulursunuz. Yanlış sayfayı açarsanız, düzgün okusanız bile yanlış cevaplarsınız.
+  gecis: |
+    Neden buna ihtiyacımız var?
+
+neden-rag:
+  soyle: |
+    Dört sorun, dört karşılık. İkinci satır önemli: Yönetmelik değişince modeli eğitmiyoruz, dosyayı değiştiriyoruz.
+    Üçüncü satırda “azaltır” yazıyor, “bitirir” değil. Birazdan kaynağını gösterip yanlış cevap veren bir örnek göreceksiniz.
+  gecis: |
+    Hattın tamamını izleyelim.
+
+m8-1:
+  soyle: |
+    (Videoyu oynatın.) Üstteki şerit bir kez çalışır: parçala, göm, sakla. Alttaki her soruda: ara, isteme koy, cevapla.
+  sor: "Cevabı yazan dil modeli kaçıncı adımda devreye giriyor?"
+  beklenen:
+    - "Yalnızca altıncı adımda. İlk beş adım arama işi."
+    - "“Gömme de model değil mi?” diyen haklı: O da bir model, ama cümle yazmaz; yalnızca sayı üretir."
+  gecis: |
+    Bunun bir benzerini Hafta 6'da yaptık.
+
+hafta6-bagi:
+  soyle: |
+    Hafta 6'da model altı belgenin başlığına bakıp doğrusunu seçmişti. Altı bin belge olsaydı başlıklar bile sığmazdı. RAG aynı fikrin aramayla yapılanı.
+
+ne-zaman-ne:
+  soyle: |
+    Her soruna RAG gerekmez. İkinci satıra bakın: Tek ve kısa bir belgeniz varsa onu doğrudan bağlama koyun, bitsin.
+    RAG, belge çok olduğunda, sık değiştiğinde ya da pencereye sığmadığında gerekir.
+  sor: "Projenizi düşünün: Hangi satırdasınız?"
+  beklenen:
+    - "Çoğu RAG diyecek; belge sayısını ve uzunluğunu sorun. Bir kısmı ikinci satıra düşecek."
+
+kontrol-rag:
+  soyle: |
+    (Otuz saniye düşünsünler, harf kaldırsınlar.) Cevap C.
+    Model eski kuralı bilmiyor ki; ona eski parçayı veren biziz.
+  gecis: |
+    Şimdi hattın kalbine: Bilgisayar iki metnin yakın anlamlı olduğunu nasıl anlıyor?
+
+bolum-2:
+  soyle: |
+    İkinci bölüm: arama gömmesi.
+
+gomme:
+  soyle: |
+    Bir metni sabit uzunlukta bir sayı listesine çeviriyoruz. Bizim modelimizde 1.024 sayı. Tek cümle de olsa, bir sayfa da olsa 1.024.
+    Harita koordinatı gibi: Isparta ile Burdur'un yakın olduğunu adlarından anlayamazsınız, koordinatlarından anlarsınız.
+
+iki-gomme:
+  soyle: |
+    Hafta 2'de de “gömme” demiştik; karıştırmayalım. Orada tek bir token'ın vektörü vardı ve modelin içindeydi. Burada bütün bir metnin tek vektörü var ve ayrı bir modelden çıkıyor.
+
+m8-3:
+  soyle: |
+    (Videoyu oynatın.) Üç cümle, üç ok. “Okulu bıraktım” ile “Üniversiteden ayrıldım” tek ortak kelime taşımıyor ama okları birbirine yakın.
+  gecis: |
+    Hep böyle mi? Ölçtük.
+
+olculen-benzerlik:
+  soyle: |
+    (demo.ipynb, H8·2.) İlk iki satırda anlam kazanıyor. Üçüncü satıra geçmeden tahmin alın.
+    Kaydımı dondurmak. Model “dondurma yemek”i daha yakın buldu. Kelimeye takıldı.
+    On üçlü denedik, altısında anlam kazandı. Yani bu araç güçlü ama kusursuz değil; o yüzden ölçüyoruz.
+  sor: "Alakasız cümle neden sıfır değil de 0,66 alıyor?"
+  beklenen:
+    - "İkisi de kısa Türkçe cümle, birinci tekil şahıs; ortak yönleri çok. Bu yüzden sayının kendisine değil sırasına bakılır."
+  gecis: |
+    Kendiniz deneyin.
+
+v8-2:
+  soyle: |
+    İkişerli, dört dakika. Göreviniz modelin yanıldığı bir soru bulmak. Bulan söylesin.
+
+gomme-tuzaklari:
+  soyle: |
+    Dört tuzak. Birincisi: Soruyu ve belgeyi aynı modelle gömün.
+    İkincisi: Bazı modeller metnin başında görev etiketi ister. Unutunca 76 yerine 63. Hata mesajı yok.
+    Üçüncüsü: (H8·3'ü gösterin.) Yönetmeliğin tamamını verdim; model 2.048 token okudu, gerisini attı. Belgenin tamamıyla yarısının vektörü aynı çıktı. Hafta 6'daki sessiz kırpmanın aynısı.
+    Dördüncüsü: “36. madde” deyince doğru madde 38. sırada geldi. Numaralar anlam taşımaz. Bunu gelecek hafta çözeceğiz.
+
+hangi-model:
+  soyle: |
+    Yüz soru yazdık, cevabı hangi maddede biliyoruz. Her modele aynı soruları sorduk.
+    İlk üç satır birbirinden ayırt edilemiyor; aradaki fark bu sayıda soruyla şans olabilir.
+    TÜBİTAK'ın Türkçe modeli çok dilli modelle aynı düzeyde. Lab'da bge-m3'ü seçmemizin nedeni kolay kurulması ve etiket istememesi.
+    En alttaki satıra dikkat: Hiç model kullanmadan, yalnızca harfleri sayarak 57. Bir sayıyı değerlendirmeden önce tabanını sorun.
+
+kontrol-gomme:
+  soyle: |
+    (Harf kaldırsınlar.) Cevap B. Her modelin haritası ayrı. En tehlikelisi, vektör uzunlukları aynıysa hiçbir hata almamanız.
+  gecis: |
+    Şimdi haftanın omurgasına geldik.
+
+bolum-3:
+  soyle: |
+    Üçüncü bölüm: Belgeyi nereden böleceğiz?
+
+parcalama:
+  soyle: |
+    Arama belgeyi bulmaz, parçayı bulur. O hâlde parça tek başına anlaşılır olmalı.
+    Ders notunu fişlere böldüğünüzü düşünün: Çok küçükse yarım cümle, çok büyükse kalabalık.
+
+m8-2:
+  soyle: |
+    (Videoyu oynatın.) Bu kesik uydurma değil. Sekiz yüz karakterlik dilim, Madde 26'yı gerçekten tam burada bölüyor.
+  sor: "İkinci parçada “en fazla 50 AKTS” yazıyor. Kimin için?"
+  beklenen:
+    - "Belli değil; koşul öbür parçada kaldı."
+
+stratejiler:
+  soyle: |
+    Beş satır, ama son satır bir bölme yolu değil: Hangi yolu seçerseniz seçin parçanın yanına belgeyi ve maddeyi yazın; kaynak göstermek için gerekecek.
+    Anlamsal bölme kulağa en akıllıca geleni. 2024'te ölçmüşler; maliyetine değen tutarlı bir kazanç bulamamışlar.
+
+v8-1:
+  soyle: |
+    Beş dakika. Üç bölmeyi de deneyin; sonunda bana “tek başına anlaşılan” bir parça gösterin.
+
+chroma-olcum:
+  soyle: |
+    Yayımlanmış bir ölçüm. Geri çağırma: Gereken metnin ne kadarı geldi. IoU: Gelen metnin ne kadarı gerekliydi.
+    İlk sütun neredeyse aynı. İkinci sütunda dört kattan fazla fark var: Bazı araçların varsayılan ayarı, tablodaki en çok gereksiz metin getiren ayar.
+  gecis: |
+    Bu İngilizce ve 2024. Bizim yönetmelikte?
+
+bizim-olcum:
+  soyle: |
+    Aynı yüz soru, beş bölme. Önce “ilk 3” sütununa bakın: Büyük ve örtüşmeli olan 82, madde madde 84. Neredeyse eşit.
+    Şimdi son sütun. Herkese eşit yer verdim, iki bin dört yüz karakter. Büyük parça 55'e düştü, madde madde 82'de kaldı.
+  sor: "Büyük parça neden iyi görünüyordu?"
+  beklenen:
+    - "Üç büyük parça, belgelerin çok daha büyük bir kısmını veriyor; ağ büyüyünce balık da artar."
+    - "Bedeli: daha çok token, daha yavaş, daha gürültülü bağlam (Hafta 6)."
+
+kesik-cevap:
+  soyle: |
+    Bugünün en önemli slaytı. Bir dakika sessizce okuyun.
+    Parça “3,00 ve üzerinde olan öğrenciler için” deyip bitiyor. Model devamını bilmiyor; bir üst satırdaki 40'ı almış. Üstelik kaynağını da göstermiş: Madde 26, beşinci fıkra, c bendi. Kaynak doğru, cevap yanlış. Doğrusu 50.
+  sor: "Bu cevaba güvenir miydiniz? Hatayı nasıl yakalardınız?"
+  beklenen:
+    - "Çoğu güvenirdi: Akıcı, ayrıntılı, kaynaklı."
+    - "Yakalamanın tek yolu parçayı açıp okumak."
+    - "“Daha büyük model yapmazdı”: Belki “bulamadım” derdi, ama 50'yi o da bilemezdi; bilgi parçada yok."
+
+kontrol-parca:
+  soyle: |
+    (Harf kaldırsınlar.) Cevap C. Bir ayarı överken bedelini de aynı tabloya yazın.
+  gecis: |
+    Parçalar hazır. Saklayalım, arayalım, cevaplayalım.
+
+bolum-4:
+  soyle: |
+    Son bölüm: hattın geri kalanı.
+
+chroma-kod:
+  soyle: |
+    Vektör veritabanı iki iş yapar: saklar, en yakını bulur. Dört alan veriyoruz: numara, vektör, metin, kaynak bilgisi.
+    Yüz otuz beş parça için veritabanı şart değil; milyonlarca parçada şart.
+
+istem-kod:
+  soyle: |
+    (demo.ipynb, H8·5.) Modele giden istemin tamamı bu. Üç kural var: yalnızca parçalara dayan, numara göster, yoksa söyle.
+    Etiketleri Hafta 3'ten tanıyorsunuz. Talimatın en sonda durduğuna dikkat.
+  sor: "Neden sonda?"
+  beklenen:
+    - "Hafta 6: Uzun bağlamda son bölge güçlü."
+
+hatirlatma:
+  soyle: |
+    Bunu da ölçtük. Aynı talimat yalnızca başta durunca on iki sorunun ikisinde doğru kaynağı gösterdi. Sonda yineleyince yedisinde.
+    Yedi hâlâ düşük; küçük bir model kullanıyoruz. Ama tek bir cümleyi sona ekleyerek kazandık.
+
+v8-3:
+  soyle: |
+    Üç dakika. Bu sayfa cevap üretmez; modelin ne göreceğini gösterir. Hata ayıklarken bakmanız gereken yer tam burasıdır.
+
+cevap-neden-yanlis:
+  soyle: |
+    (Adımları tek tek açın.) Cevap yanlışsa istemle oynamaya başlamayın. Baştan sona bakın.
+    Belgede var mı? Parça bütün mü? Geldi mi? Doğru belgeden mi? En son: Model doğru okudu mu?
+    Dördüncünün gerçek örneği: Güz dönemi devam zorunluluğunu sorduk, model yaz okulu yönetmeliğine dayanıp yüzde 70 dedi. Sayı doğru, dayanak yanlış.
+
+kontrol-kaynak:
+  soyle: |
+    (Harf kaldırsınlar.) Cevap C. Kaynak göstermenin bütün değeri, gidip bakabilmenizdir.
+  gecis: |
+    On dakika mola. Dönünce kendi sisteminizi kuruyorsunuz.
+
+mola:
+  soyle: |
+    Molada ollama list'e bakın: bge-m3 ve qwen3.5:2b görünüyor mu?
+
+lab:
+  soyle: |
+    Beş adım. Kod hazır; işiniz çalıştırmak, okumak ve karar vermek.
+
+lab-ac:
+  soyle: |
+    Yalnızca not defterini değil, klasörün tamamını indirin; içinde belgeler ve sorular var.
+    Komutlar ilk hücrede. Chroma kurulamazsa panik yok, defter onsuz da çalışıyor.
+  sor: "Vektörü gelmeyen var mı?"
+  beklenen:
+    - "“belgeler” bulunamadı hatası: Defter hafta-08 klasörünün dışından açılmış."
+    - "“not found” hatası: bge-m3 inmemiş."
+
+adim-benzerlik:
+  soyle: |
+    Önce kâğıda tahmin. Sonra modeli yanıltan bir üçlü bulun; bulan tahtaya yazsın.
+
+adim-hat:
+  soyle: |
+    Üç soruya cevap alın ve gösterilen maddeyi belgede açıp okuyun. Üçüncü sorunun cevabı belgede yok; model ne dedi, not edin.
+  sor: "Staj sorusuna modeliniz ne cevap verdi?"
+  beklenen:
+    - "Kimi “Belgede bulamadım”, kimi uydurma bir sayı görecek. Hoca ölçümünde model bu adımda “on altı iş günü” dedi ve kaynak gösterdi."
+    - "Ders: “Yoksa söyle” talimatı olasılığı artırır, garanti etmez."
+
+adim-olc:
+  soyle: |
+    Çalıştırmadan önce iki sütun için tahmin yazın. Sonra on iki cevabı tek tek okuyun. Tik yalnızca beklenen sayının geçtiğini söylüyor, cevabın doğru olduğunu değil.
+  sor: "Tik almış ama yanlış olan bir cevap bulan var mı?"
+  beklenen:
+    - "Bulacaklar; bunları toplayın, kapanışta kullanın."
+
+adim-karar:
+  soyle: |
+    Gerekçenizi bir sütuna dayandırın. “Bence” değil, “şu sütunda şu fark var”.
+
+sinif-tablosu:
+  soyle: |
+    Herkes sonucunu söylesin.
+  sor: "“Ortalamam 3,20” sorusuna 40 diyen çıktı mı?"
+  beklenen:
+    - "Arama tabloları neredeyse aynı çıkar: aynı model, aynı belge."
+    - "Cevaplar farklılaşabilir; kimi 50, kimi 40 görebilir."
+
+cevap:
+  soyle: |
+    Baştaki soruya dönelim. Okumadığı belgeden sorarsanız uydurur. Doğru parçayı verirseniz okur. Yarım parça verirseniz yarısını uydurur.
+
+ozet:
+  soyle: |
+    (Bir öğrenci okusun.) Beşinci maddeyi iki kez okutun.
+
+sozluk:
+  soyle: |
+    Dokuz terim. “Altın soru seti” değerlendirme haftasında geri gelecek.
+
+odev:
+  soyle: |
+    Lab teslimi, kendi belgenizle beş soru ve proje taslağı. Taslakta en zor soru sonuncusu: Doğru cevabı nereden bileceksiniz?
+    Kişisel ya da gizli belge kullanmayın; teslim GitHub'a gidiyor.
+    Gelecek hafta, bugün aramanın kaçırdığı soruları yakalayacağız.
+
+kaynaklar:
+  soyle: |
+    Teşekkürler. Haftaya görüşürüz.
+
+yedek-demo:
+  soyle: |
+    (Yalnızca canlı demo çalışmazsa.) Ders öncesi aldığım sonuçlar bunlar.
