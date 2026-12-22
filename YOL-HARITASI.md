@@ -739,6 +739,15 @@ Toplam 170 dk.
 
 **Hedef:** Hibrit arama, RRF, yeniden sıralama, sorgu dönüşümü ve RAG değerlendirmesi.
 
+**Hafta 9 planı için kararlar (hoca onayı, 22.12.2026; ayrıntılı plan henüz yapılmadı):**
+
+- **Uygulama + ölçüm (sırayla, Hafta 8'in aynı 100 sorusunda):** (1) hibrit arama · (2) yeniden sıralama · (3) sorgu yeniden yazma · (4) **başlık ekleme** = basit bağlamsal erişim: gömmeden önce parçanın başına "Lisans yönetmeliği · Madde 30 · başlık" yazılır, dil modeli gerekmez.
+- **Yalnızca kavram, kodsuz (toplam 5–7 dk):** geç parçalama (bir slayt; uzun bağlamlı, ortalama havuzlamalı gömme modeli ister, bge-m3 + Ollama ile kurulamıyor görünüyor: slayta yazmadan önce doğrulanacak) · anlamsal parçalama (Hafta 8'e tek cümlelik atıf; Qu vd. 2024: maliyeti tutarlı kazançla karşılanmıyor).
+- **Başlangıç noktası:** madde madde (en çok 800), ilk 3 → doğru parça 89/100; 9B 81, 2B 49 doğru. **Asıl test seti:** ilk 3'te gelmeyen 11 soru (`sorular.json` sırası, 0'dan: 5, 15, 19, 35, 43, 50, 51, 67, 79, 83, 84). İkisinde kelime uyuşmazlığı belirgin: "Finalden" ↔ "dönem sonu sınavı", "turnuva" ↔ "görevlendirme"; bunlarda umut sorgu yeniden yazmada.
+- **Başlık eklemenin gerekçesi:** 800 sınırıyla bölünen maddelerde ikinci ve sonraki parçalar başlığını kaybediyor (örnek: geç kalma kuralını taşıyan parça "(5) Dönem sonu ve bütünleme sınavları…" diye başlıyor).
+- **Ölçüm disiplini:** 11 soruyu kurtarırken öbür 89'dan kaçının kaybedildiği de raporlanacak; 2–3 soruluk fark kazanç sayılmaz.
+- **Anthropic sayıları (kendi ölçümleri; ilk 20'de kaçırma oranı):** bağlamsal gömme −%35, + BM25 −%49, + yeniden sıralama −%67. Slaytta "öneren şirketin ölçümü" notuyla verilecek.
+
 | Manim | Ne gösterir | Süre | Ö |
 |-------|-------------|------|---|
 | M9.1 | **Hibrit arama + RRF:** BM25 ve vektör listeleri; 1/(k+sıra) formülüyle birleşip yeni sıranın oluşması | 60 sn | Ö1 |
