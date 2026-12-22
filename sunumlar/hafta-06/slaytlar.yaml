@@ -669,8 +669,9 @@ slaytlar:
       - "Konum tablonuzu grafik olarak sonuclar.md'ye ekleyin (V6.2 ekran görüntüsü yeterli)."
       - "Yarım sayfa: Kendi projenizde ya da stajınızda hangi kısıt geçerli, hangi stratejiyi seçerdiniz?"
       - "Gelecek hafta vize: Hafta 1–6. Her haftanın özet ve sözlük slaytları iyi bir başlangıç."
+      - "Hafta 8 dersinden önce evde indirin: ollama pull bge-m3 (1,2 GB)."
     not: |
-      [168] Vize kapsamını ve biçimini burada duyurun.
+      [168] Vize kapsamını ve biçimini burada duyurun. Son madde Hafta 8 lab'ı için: O hafta sınıfta herkes aynı anda indirirse lab başlayamaz. Vizeden sonra bir kez daha hatırlatın.
 
   - id: kaynaklar
     tur: kaynak

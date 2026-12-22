@@ -451,6 +451,7 @@ sozluk:
 odev:
   soyle: |
     Lab teslimi Hafta 8 dersine kadar. Gelecek hafta vize: ilk altı hafta.
+    Vizeden sonraki derse gelmeden önce evde bge-m3'ü indirin: ollama pull bge-m3, 1,2 GB. O gün sınıfta indirmeye vaktimiz olmayacak.
 
 kaynaklar:
   soyle: |

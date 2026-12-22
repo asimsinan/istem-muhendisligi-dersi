@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""hafta-08/gomme-deneme.ipynb üreticisi: hangi gömme modeli SDÜ yönetmeliklerinde doğru maddeyi buluyor?
+"""sunumlar/_uretici/h08-gomme-deneme.ipynb üreticisi: hangi gömme modeli SDÜ yönetmeliklerinde doğru maddeyi buluyor?
 
 Hoca kendi makinesinde çalıştırır (Ollama; Bilge için isteğe bağlı sentence-transformers).
 Kullanım (proje kökünden):  python3 sunumlar/_uretici/h08_deneme_uret.py
@@ -35,7 +35,8 @@ import json, math, os, re, time, urllib.request, urllib.error
 from pathlib import Path
 
 ADRES = "http://localhost:11434/api/embed"
-BELGE_KLASORU = Path("belgeler")
+KLASOR = next(p for p in (Path("."), Path("../../hafta-08")) if (p / "sorular.json").exists())
+BELGE_KLASORU = KLASOR / "belgeler"
 
 def ollama_gom(metinler, model, kes=True):
     """Metin listesini vektör listesine çevirir. Döner: (vektörler, okunan token sayısı)."""
@@ -61,7 +62,7 @@ def benzerlik(a, b):                                           # iki birim vekt�
     return sum(x * y for x, y in zip(a, b))
 
 BELGELER = {p.name: p.read_text(encoding="utf-8") for p in sorted(BELGE_KLASORU.glob("*.txt"))}
-SORULAR = json.loads(Path("sorular.json").read_text(encoding="utf-8"))["sorular"]
+SORULAR = json.loads((KLASOR / "sorular.json").read_text(encoding="utf-8"))["sorular"]
 for ad, m in BELGELER.items(): print(f"{ad:32} {len(m):6} karakter")
 print(len(SORULAR), "soru")
 '''
@@ -243,7 +244,7 @@ for x in secili:
 print("\n" + "\n".join(satirlar[satirlar.index('## Soru türüne göre (madde madde, ilk 3)'):]))
 
 # İlk 12 soru (ilk denemenin çekirdek seti) ile geri kalanı ayrı ayrı
-C = json.loads(Path("sorular.json").read_text(encoding="utf-8")).get("cekirdek", 12)
+C = json.loads((KLASOR / "sorular.json").read_text(encoding="utf-8")).get("cekirdek", 12)
 satirlar += ["", "## Çekirdek 12 soru / yeni sorular (madde madde, ilk 3)", ""]
 for x in secili:
     satirlar.append(f"- {x['model']}: çekirdek {sum(r <= 3 for r in x['siralar'][:C])}/{C} · yeni {sum(r <= 3 for r in x['siralar'][C:])}/{N - C}")
@@ -277,10 +278,10 @@ ollama pull embeddinggemma-2:570m
 ollama pull bge-m3
 ```
 
-Çalıştırmak için (`hafta-08` klasöründe):
+Çalıştırmak için (`sunumlar/_uretici` klasöründe):
 
 ```
-jupyter nbconvert --to notebook --execute gomme-deneme.ipynb --output gomme-deneme-cikti.ipynb --ExecutePreprocessor.timeout=3600
+jupyter nbconvert --to notebook --execute h08-gomme-deneme.ipynb --output h08-gomme-deneme-cikti.ipynb --ExecutePreprocessor.timeout=3600
 ```
 """)
     d.kod(KURULUM)
@@ -295,7 +296,7 @@ jupyter nbconvert --to notebook --execute gomme-deneme.ipynb --output gomme-dene
     d.kod(BILGE)
     d.md("## 5 · Sonuç\nGüven aralığı ve eşli karşılaştırma: iki model aynı 100 soruda sınandığı için, yalnızca **ayrıştıkları** sorulara bakılır. `p` küçükse (kabaca 0,05 altı) fark şansla açıklanamayacak kadar tek yönlüdür.")
     d.kod(OZET)
-    d.yaz(KOK / "hafta-08" / "gomme-deneme.ipynb")
+    d.yaz(KOK / "sunumlar" / "_uretici" / "h08-gomme-deneme.ipynb")
 
 
 if __name__ == "__main__":
